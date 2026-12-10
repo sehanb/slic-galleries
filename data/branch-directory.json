@@ -1,0 +1,200 @@
+{
+  "quick": [
+    "Head Office",
+    "Kandy",
+    "Galle",
+    "Kurunegala",
+    "Matara",
+    "Jaffna",
+    "Anuradhapura"
+  ],
+  "provinces": [
+    {
+      "name": "Western",
+      "branches": [
+        ["Head Office", 64],
+        ["Aluthgama", 0],
+        ["Avissawella", 17],
+        ["Bambalapitiya", 0],
+        ["Bandaragama", 13],
+        ["Battaramulla", 9],
+        ["Beruwala", 39],
+        ["Borella", 10],
+        ["Dehiwala", 19],
+        ["Divulapitiya", 31],
+        ["Gampaha", 27],
+        ["Grandpass", 11],
+        ["Hanwella", 22],
+        ["Homagama", 15],
+        ["Horana", 39],
+        ["Ingiriya", 17],
+        ["Ja-Ela", 9],
+        ["Kadawatha", 10],
+        ["Kaduwela", 36],
+        ["Kalutara", 0],
+        ["Kandana", 27],
+        ["Katunayake", 7],
+        ["Kelaniya", 19],
+        ["Kiribathgoda", 13],
+        ["Kollupitiya", 13],
+        ["Kottawa", 10],
+        ["Kotte", 5],
+        ["Maharagama", 12],
+        ["Malabe", 24],
+        ["Matugama", 38],
+        ["Minuwangoda", 14],
+        ["Mirigama", 8],
+        ["Moratuwa", 20],
+        ["Negombo", 11],
+        ["Nittambuwa", 0],
+        ["Nugegoda", 0],
+        ["Padukka", 29],
+        ["Panadura", 24],
+        ["Pettah", 17],
+        ["Piliyandala", 13],
+        ["Ragama", 25],
+        ["Ratmalana", 13],
+        ["Veyangoda", 23],
+        ["Wattala", 0],
+        ["Wellawatte", 26],
+        ["Yakkala", 15]
+      ]
+    },
+    {
+      "name": "Central",
+      "branches": [
+        ["Kandy", 28],
+        ["Matale", 0],
+        ["Nuwara Eliya", 13],
+        ["Dambulla", 10],
+        ["Gampola", 22],
+        ["Nawalapitiya", 6],
+        ["Hatton", 39],
+        ["Peradeniya", 20],
+        ["Katugastota", 11],
+        ["Kundasale", 24],
+        ["Digana", 15],
+        ["Akurana", 40],
+        ["Galagedara", 13],
+        ["Talawakelle", 16],
+        ["Rattota", 32],
+        ["Wattegama", 17]
+      ]
+    },
+    {
+      "name": "Southern",
+      "branches": [
+        ["Galle", 0],
+        ["Matara", 13],
+        ["Hambantota", 21],
+        ["Ambalangoda", 26],
+        ["Elpitiya", 32],
+        ["Hikkaduwa", 9],
+        ["Baddegama", 21],
+        ["Karapitiya", 0],
+        ["Akuressa", 0],
+        ["Weligama", 29],
+        ["Dickwella", 39],
+        ["Deniyaya", 20],
+        ["Tangalle", 20],
+        ["Tissamaharama", 21],
+        ["Ambalantota", 14],
+        ["Beliatta", 31]
+      ]
+    },
+    {
+      "name": "Northern",
+      "branches": [
+        ["Jaffna", 14],
+        ["Chavakachcheri", 35],
+        ["Point Pedro", 38],
+        ["Kilinochchi", 31],
+        ["Mannar", 24],
+        ["Vavuniya", 0],
+        ["Mullaitivu", 17],
+        ["Nelliady", 19]
+      ]
+    },
+    {
+      "name": "Eastern",
+      "branches": [
+        ["Trincomalee", 31],
+        ["Batticaloa", 39],
+        ["Ampara", 0],
+        ["Kalmunai", 26],
+        ["Akkaraipattu", 8],
+        ["Kantale", 21],
+        ["Valaichchenai", 26],
+        ["Eravur", 9],
+        ["Pottuvil", 37]
+      ]
+    },
+    {
+      "name": "North Western",
+      "branches": [
+        ["Kurunegala", 5],
+        ["Kuliyapitiya", 30],
+        ["Puttalam", 28],
+        ["Chilaw", 13],
+        ["Wennappuwa", 11],
+        ["Nikaweratiya", 0],
+        ["Narammala", 0],
+        ["Pannala", 0],
+        ["Marawila", 34],
+        ["Dankotuwa", 10],
+        ["Wariyapola", 6],
+        ["Galgamuwa", 22],
+        ["Giriulla", 0],
+        ["Mawathagama", 13]
+      ]
+    },
+    {
+      "name": "North Central",
+      "branches": [
+        ["Anuradhapura", 33],
+        ["Polonnaruwa", 10],
+        ["Kekirawa", 0],
+        ["Medawachchiya", 8],
+        ["Tambuttegama", 8],
+        ["Eppawala", 19],
+        ["Hingurakgoda", 0],
+        ["Medirigiriya", 21]
+      ]
+    },
+    {
+      "name": "Uva",
+      "branches": [
+        ["Badulla", 17],
+        ["Bandarawela", 30],
+        ["Monaragala", 14],
+        ["Welimada", 7],
+        ["Mahiyanganaya", 7],
+        ["Haputale", 0],
+        ["Wellawaya", 15],
+        ["Passara", 0],
+        ["Bibile", 20],
+        ["Buttala", 24]
+      ]
+    },
+    {
+      "name": "Sabaragamuwa",
+      "branches": [
+        ["Ratnapura", 24],
+        ["Kegalle", 9],
+        ["Balangoda", 28],
+        ["Embilipitiya", 37],
+        ["Pelmadulla", 21],
+        ["Eheliyagoda", 36],
+        ["Kuruwita", 22],
+        ["Kahawatta", 33],
+        ["Mawanella", 24],
+        ["Warakapola", 27],
+        ["Ruwanwella", 20],
+        ["Rambukkana", 0],
+        ["Deraniyagala", 24],
+        ["Kalawana", 19],
+        ["Godakawela", 33]
+      ]
+    }
+  ]
+}

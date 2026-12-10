@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Information Technology",
+    "short": "IT",
+    "photoCount": 184
+  },
+  {
+    "name": "Marketing",
+    "short": "Marketing",
+    "photoCount": 226
+  },
+  {
+    "name": "Human Resources",
+    "short": "HR",
+    "photoCount": 312
+  },
+  {
+    "name": "Finance",
+    "short": "Finance",
+    "photoCount": 98
+  },
+  {
+    "name": "Motor Claims",
+    "short": "Motor Claims",
+    "photoCount": 141
+  },
+  {
+    "name": "Underwriting",
+    "short": "Underwriting",
+    "photoCount": 87
+  },
+  {
+    "name": "Operations",
+    "short": "Operations",
+    "photoCount": 156
+  },
+  {
+    "name": "Customer Service",
+    "short": "Customer Service",
+    "photoCount": 133
+  },
+  {
+    "name": "Administration",
+    "short": "Administration",
+    "photoCount": 74
+  },
+  {
+    "name": "Regional Operations",
+    "short": "Regional Ops",
+    "photoCount": 205
+  }
+]

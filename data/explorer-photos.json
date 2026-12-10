@@ -1,0 +1,56 @@
+[
+  {
+    "photo": "tr-1",
+    "caption": "Tree planting",
+    "event": "Green Sri Lanka",
+    "height": 210
+  },
+  {
+    "photo": "an-cake1",
+    "caption": "Anniversary cake cutting",
+    "event": "65th Anniversary",
+    "height": 190
+  },
+  {
+    "photo": "aw-handshake",
+    "caption": "Excellence awards",
+    "event": "Branch Excellence Awards",
+    "height": 180
+  },
+  {
+    "photo": "an-team",
+    "caption": "Team photograph",
+    "event": "65th Anniversary",
+    "height": 200
+  },
+  {
+    "photo": "an-lamp",
+    "caption": "Lighting the oil lamp",
+    "event": "65th Anniversary",
+    "height": 380
+  },
+  {
+    "photo": "fa-1",
+    "caption": "Family moments",
+    "event": "Family Day 2026",
+    "height": 180
+  },
+  {
+    "photo": "sp-relay2",
+    "caption": "Sports day relay",
+    "event": "Sports Day",
+    "height": 180
+  },
+  {
+    "photo": "ny-games",
+    "caption": "Avurudu games",
+    "event": "New Year",
+    "height": 170
+  },
+  {
+    "photo": "xm-team",
+    "caption": "Christmas portrait",
+    "event": "Christmas",
+    "height": 190
+  }
+]

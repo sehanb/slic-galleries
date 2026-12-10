@@ -1,0 +1,1260 @@
+{
+ "competitions": [
+  {
+   "id": "road-safety-art-2026",
+   "slug": "road-safety-art-2026",
+   "title": "Children's Road Safety Art Competition",
+   "short": "Children's Art",
+   "type": "public",
+   "category": "Art",
+   "year": 2026,
+   "date": "2026-10-01",
+   "dateLabel": "October 2026",
+   "description": "Young artists from our customer and staff families painted their vision of safer roads across Sri Lanka.",
+   "visibility": "public",
+   "featuredOrder": 1,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Celebrating young talent",
+    "pre": "Children's ",
+    "hi": "Road Safety Art",
+    "post": " Competition",
+    "sub": "Little hands. Big dreams. A safer tomorrow."
+   },
+   "theme": {
+    "bg": "linear-gradient(110deg,#DCEFFB 0%,#EEEBFA 50%,#FBF0DB 100%)",
+    "eye": "#C49A43",
+    "title": "#304D80",
+    "hiC": "#C49A43",
+    "sub": "#5C6B85",
+    "btnBg": "#304D80",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "kd-paint",
+   "collage": [
+    "kd-paint"
+   ],
+   "labels": {
+    "entries": "All Artworks",
+    "entryNoun": "artworks"
+   },
+   "stats": [
+    [
+     "170",
+     "artworks"
+    ],
+    [
+     "30",
+     "winners"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [
+    {
+     "id": "a1",
+     "name": "03–05 Years",
+     "type": "age",
+     "order": 1
+    },
+    {
+     "id": "a2",
+     "name": "06–10 Years",
+     "type": "age",
+     "order": 2
+    },
+    {
+     "id": "a3",
+     "name": "11–15 Years",
+     "type": "age",
+     "order": 3
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "title": "Winners"
+    },
+    {
+     "id": "merit",
+     "title": "Recognised Winners"
+    }
+   ],
+   "entries": [
+    {
+     "id": "rs1",
+     "media": "kd-paint",
+     "name": "Nethmi P.",
+     "title": "Stop, Look, Listen",
+     "category": "a2",
+     "visibility": "public"
+    },
+    {
+     "id": "rs2",
+     "media": "fa-2",
+     "name": "Senuth W.",
+     "title": "Safe Crossing",
+     "category": "a1",
+     "visibility": "public"
+    },
+    {
+     "id": "rs3",
+     "media": "fa-3",
+     "name": "Ayeli R.",
+     "title": "Helmet Hero",
+     "category": "a1",
+     "visibility": "public"
+    },
+    {
+     "id": "rs4",
+     "media": "ny-games",
+     "name": "Dulain K.",
+     "title": "Zebra Friends",
+     "category": "a1",
+     "visibility": "public"
+    },
+    {
+     "id": "rs5",
+     "media": "sp-relay1",
+     "name": "Hiruni S.",
+     "title": "Walk on the Left",
+     "category": "a1",
+     "visibility": "public"
+    },
+    {
+     "id": "rs6",
+     "media": "fa-1",
+     "name": "Kavin S.",
+     "title": "The Careful Driver",
+     "category": "a2",
+     "visibility": "public"
+    },
+    {
+     "id": "rs7",
+     "media": "sp-relay2",
+     "name": "Tharushi M.",
+     "title": "School Bus Morning",
+     "category": "a2",
+     "visibility": "public"
+    },
+    {
+     "id": "rs8",
+     "media": "tr-3",
+     "name": "Methum D.",
+     "title": "Green Means Go",
+     "category": "a2",
+     "visibility": "public"
+    },
+    {
+     "id": "rs9",
+     "media": "ny-pot",
+     "name": "Sanuli A.",
+     "title": "Signals of Life",
+     "category": "a3",
+     "visibility": "public"
+    },
+    {
+     "id": "rs10",
+     "media": "tr-1",
+     "name": "Yohan F.",
+     "title": "Rainy Road",
+     "category": "a3",
+     "visibility": "public"
+    },
+    {
+     "id": "rs11",
+     "media": "sp-tug",
+     "name": "Amaya D.",
+     "title": "Seat Belts Save",
+     "category": "a3",
+     "visibility": "public"
+    },
+    {
+     "id": "rs12",
+     "media": "vs-workshop",
+     "name": "Dinithi K.",
+     "title": "Lights at Night",
+     "category": "a3",
+     "visibility": "public"
+    },
+    {
+     "id": "rs13",
+     "media": "tr-2",
+     "name": "Isuru P.",
+     "title": "Road Rules Town",
+     "category": "a3",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "rs2",
+     "title": "First Place",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "rs3",
+     "title": "Second Place",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "rs4",
+     "title": "Third Place",
+     "group": "top",
+     "rank": 3,
+     "order": 3
+    },
+    {
+     "entry": "rs5",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 4
+    },
+    {
+     "entry": "rs1",
+     "title": "First Place",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "rs6",
+     "title": "Second Place",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "rs7",
+     "title": "Third Place",
+     "group": "top",
+     "rank": 3,
+     "order": 3
+    },
+    {
+     "entry": "rs8",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 4
+    },
+    {
+     "entry": "rs9",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 1
+    },
+    {
+     "entry": "rs10",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 2
+    },
+    {
+     "entry": "rs11",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 3
+    },
+    {
+     "entry": "rs12",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 4
+    }
+   ],
+   "presentation": "artwork"
+  },
+  {
+   "id": "staff-photography-2026",
+   "slug": "staff-photography-2026",
+   "title": "Employee Photography Competition",
+   "short": "Employee Photography",
+   "type": "employee",
+   "category": "Photography",
+   "year": 2026,
+   "date": "2026-11-01",
+   "dateLabel": "November 2026",
+   "description": "Our people captured the island they love: its light, its people and its quiet moments.",
+   "visibility": "public",
+   "featuredOrder": 3,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Capturing our world",
+    "pre": "Employee ",
+    "hi": "Photography",
+    "post": " Competition",
+    "sub": "Extraordinary moments through the eyes of our people."
+   },
+   "theme": {
+    "bg": "linear-gradient(180deg,#123447 0%,#0E2A3A 100%)",
+    "eye": "#C9A45C",
+    "title": "#FFFFFF",
+    "hiC": "#D9B76F",
+    "sub": "#C3D3DB",
+    "btnBg": "#E2C277",
+    "btnFg": "#0E2A3A"
+   },
+   "cover": "vs-lamp",
+   "collage": [
+    "vs-lamp",
+    "tr-2",
+    "ny-tug2",
+    "vs-lotus",
+    "of-1"
+   ],
+   "labels": {
+    "entries": "All Photographs",
+    "entryNoun": "photographs"
+   },
+   "stats": [
+    [
+     "86",
+     "photographs"
+    ],
+    [
+     "7",
+     "awards"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [
+    {
+     "id": "p1",
+     "name": "People",
+     "type": "theme",
+     "order": 1
+    },
+    {
+     "id": "p2",
+     "name": "Places",
+     "type": "theme",
+     "order": 2
+    },
+    {
+     "id": "p3",
+     "name": "Nature",
+     "type": "theme",
+     "order": 3
+    }
+   ],
+   "groups": [
+    {
+     "id": "overall",
+     "title": "Overall Winner"
+    },
+    {
+     "id": "cat",
+     "title": "Category Winners"
+    },
+    {
+     "id": "hc",
+     "title": "Highly Commended"
+    }
+   ],
+   "entries": [
+    {
+     "id": "ph1",
+     "media": "vs-lamp",
+     "name": "Ruwan Jayasinghe",
+     "title": "Light of Vesak",
+     "category": null,
+     "branch": "Kandy",
+     "visibility": "public"
+    },
+    {
+     "id": "ph2",
+     "media": "ny-tug2",
+     "name": "Shehani Perera",
+     "title": "Pull Together",
+     "category": "p1",
+     "branch": "Galle",
+     "visibility": "public"
+    },
+    {
+     "id": "ph3",
+     "media": "ny-tug1",
+     "name": "Chamara Silva",
+     "title": "Every Hand Counts",
+     "category": "p1",
+     "branch": "Head Office",
+     "visibility": "public"
+    },
+    {
+     "id": "ph4",
+     "media": "of-1",
+     "name": "Nadeesha Fernando",
+     "title": "Morning at the Office",
+     "category": "p2",
+     "branch": "Head Office",
+     "visibility": "public"
+    },
+    {
+     "id": "ph5",
+     "media": "of-2",
+     "name": "Kasun Bandara",
+     "title": "City Branch",
+     "category": "p2",
+     "branch": "Negombo",
+     "visibility": "public"
+    },
+    {
+     "id": "ph6",
+     "media": "tr-2",
+     "name": "Dilini Wickramasinghe",
+     "title": "New Roots",
+     "category": "p3",
+     "branch": "Kurunegala",
+     "visibility": "public"
+    },
+    {
+     "id": "ph7",
+     "media": "vs-lotus",
+     "name": "Asela Gunawardena",
+     "title": "Lotus Calm",
+     "category": "p3",
+     "branch": "Matara",
+     "visibility": "public"
+    },
+    {
+     "id": "ph8",
+     "media": "ny-tug3",
+     "name": "Pradeep Kumara",
+     "title": "The Final Pull",
+     "category": "p1",
+     "branch": "Jaffna",
+     "visibility": "public"
+    },
+    {
+     "id": "ph9",
+     "media": "an-lamp",
+     "name": "Malsha Rathnayake",
+     "title": "First Light",
+     "category": "p2",
+     "branch": "Head Office",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "ph1",
+     "title": "Overall Winner",
+     "group": "overall",
+     "rank": 1,
+     "order": 1,
+     "pinned": true
+    },
+    {
+     "entry": "ph2",
+     "title": "Category Winner",
+     "group": "cat",
+     "order": 1
+    },
+    {
+     "entry": "ph4",
+     "title": "Category Winner",
+     "group": "cat",
+     "order": 1
+    },
+    {
+     "entry": "ph6",
+     "title": "Category Winner",
+     "group": "cat",
+     "order": 1
+    },
+    {
+     "entry": "ph3",
+     "title": "Highly Commended",
+     "group": "hc",
+     "order": 2
+    },
+    {
+     "entry": "ph7",
+     "title": "Highly Commended",
+     "group": "hc",
+     "order": 2
+    },
+    {
+     "entry": "ph9",
+     "title": "Highly Commended",
+     "group": "hc",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "womens-day-2026",
+   "slug": "womens-day-2026",
+   "title": "Women's Day Celebrations",
+   "short": "Women's Day",
+   "type": "public",
+   "category": "Talent",
+   "year": 2026,
+   "date": "2026-03-01",
+   "dateLabel": "March 2026",
+   "description": "A celebration of the creativity, strength and leadership of women in our community.",
+   "visibility": "public",
+   "featuredOrder": 3,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Celebrating her talent",
+    "pre": "Women's Day ",
+    "hi": "Celebrations",
+    "post": "",
+    "sub": "Recognising creativity, strength and inspiration."
+   },
+   "theme": {
+    "bg": "linear-gradient(100deg,#EEE7F8 0%,#F8EEF3 55%,#F8EBD6 100%)",
+    "eye": "#A8803A",
+    "title": "#5B3F78",
+    "hiC": "#C2687F",
+    "sub": "#6E6280",
+    "btnBg": "#7A4F8F",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "aw-selfie",
+   "collage": [],
+   "labels": {
+    "entries": "Highlights",
+    "entryNoun": "photographs"
+   },
+   "stats": [
+    [
+     "42",
+     "photographs"
+    ],
+    [
+     "6",
+     "award recipients"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": false,
+   "categories": [],
+   "groups": [
+    {
+     "id": "aw",
+     "title": "Award Recipients"
+    }
+   ],
+   "entries": [
+    {
+     "id": "wd1",
+     "media": "aw-selfie",
+     "name": "Thilini Senanayake",
+     "title": "Inspiring Leader",
+     "category": null,
+     "visibility": "public"
+    },
+    {
+     "id": "wd2",
+     "media": "aw-trophy-selfie",
+     "name": "Ishara Madushani",
+     "title": "Community Champion",
+     "category": null,
+     "visibility": "public"
+    },
+    {
+     "id": "wd3",
+     "media": "an-team",
+     "name": "Women in Motor Claims",
+     "title": "Team Spirit",
+     "category": null,
+     "type": "team",
+     "members": "Claims Unit, Head Office",
+     "visibility": "public"
+    },
+    {
+     "id": "wd4",
+     "media": "aw-bluegold",
+     "name": "Nimali Herath",
+     "title": "Creative Voice",
+     "category": null,
+     "visibility": "public"
+    },
+    {
+     "id": "wd5",
+     "media": "aw-group-certs",
+     "name": "Sachini Abeysekara",
+     "title": "Rising Star",
+     "category": null,
+     "visibility": "public"
+    },
+    {
+     "id": "wd6",
+     "media": "aw-crystal",
+     "name": "Kumudini Rajapaksha",
+     "title": "Lifetime of Service",
+     "category": null,
+     "visibility": "public"
+    },
+    {
+     "id": "wd7",
+     "media": "an-winners",
+     "name": "",
+     "title": "",
+     "category": null,
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "wd1",
+     "title": "Inspiring Leader Award",
+     "group": "aw",
+     "order": 1
+    },
+    {
+     "entry": "wd2",
+     "title": "Community Champion Award",
+     "group": "aw",
+     "order": 2
+    },
+    {
+     "entry": "wd3",
+     "title": "Team Spirit Award",
+     "group": "aw",
+     "order": 3
+    },
+    {
+     "entry": "wd4",
+     "title": "Creative Voice Award",
+     "group": "aw",
+     "order": 4
+    },
+    {
+     "entry": "wd5",
+     "title": "Rising Star Award",
+     "group": "aw",
+     "order": 5
+    },
+    {
+     "entry": "wd6",
+     "title": "Lifetime of Service Award",
+     "group": "aw",
+     "order": 6
+    }
+   ]
+  },
+  {
+   "id": "branch-christmas-decor-2025",
+   "slug": "branch-christmas-decor-2025",
+   "title": "Branch Christmas Décor Competition",
+   "short": "Branch Décor",
+   "type": "employee",
+   "category": "Décor",
+   "year": 2025,
+   "date": "2025-12-01",
+   "dateLabel": "December 2025",
+   "description": "Branches across the island transformed their offices with colour, light and festive creativity.",
+   "visibility": "public",
+   "featuredOrder": 1,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Celebrating our people",
+    "pre": "Branch ",
+    "hi": "Christmas Décor",
+    "post": " Competition",
+    "sub": "Recognising creativity, teamwork and festive spirit."
+   },
+   "theme": {
+    "bg": "linear-gradient(100deg,#DCEFE4 0%,#EEF7F1 55%,#F8EBCB 100%)",
+    "eye": "#A97C1E",
+    "title": "#1E4D3A",
+    "hiC": "#B8861E",
+    "sub": "#4F6B5E",
+    "btnBg": "#1E5B43",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "xm-decor",
+   "collage": [
+    "xm-decor",
+    "xm-team",
+    "xm-santa",
+    "xm-carols",
+    "xm-family"
+   ],
+   "labels": {
+    "entries": "Branch Displays",
+    "entryNoun": "branch displays"
+   },
+   "stats": [
+    [
+     "24",
+     "participating branches"
+    ],
+    [
+     "5",
+     "winners"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [
+    {
+     "id": "b1",
+     "name": "Island-wide",
+     "type": "branch",
+     "order": 1
+    },
+    {
+     "id": "b2",
+     "name": "Regional Awards",
+     "type": "branch",
+     "order": 2
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "title": "Island-wide Winners"
+    },
+    {
+     "id": "sr",
+     "title": "Special Recognition"
+    }
+   ],
+   "entries": [
+    {
+     "id": "bd1",
+     "media": "xm-decor",
+     "name": "Kandy Branch",
+     "title": "Lights of the Hills",
+     "category": "b1",
+     "type": "branch",
+     "region": "Central Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd2",
+     "media": "xm-team",
+     "name": "Galle Branch",
+     "title": "Seaside Christmas",
+     "category": "b1",
+     "type": "branch",
+     "region": "Southern Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd3",
+     "media": "xm-santa",
+     "name": "Negombo Branch",
+     "title": "Santa’s Lagoon",
+     "category": "b1",
+     "type": "branch",
+     "region": "Western Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd4",
+     "media": "xm-carols",
+     "name": "Jaffna Branch",
+     "title": "Carols of the North",
+     "category": "b2",
+     "type": "branch",
+     "region": "Northern Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd5",
+     "media": "xm-family",
+     "name": "Kurunegala Branch",
+     "title": "A Family Christmas",
+     "category": "b2",
+     "type": "branch",
+     "region": "North Western Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd6",
+     "media": "xm-cake",
+     "name": "Matara Branch",
+     "title": "Sweet Season",
+     "category": "b2",
+     "type": "branch",
+     "region": "Southern Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd7",
+     "media": "xm-csr",
+     "name": "Badulla Branch",
+     "title": "Giving Tree",
+     "category": "b2",
+     "type": "branch",
+     "region": "Uva Province",
+     "visibility": "public"
+    },
+    {
+     "id": "bd8",
+     "media": "xm-selfie",
+     "name": "Head Office",
+     "title": "Joy at Work",
+     "category": "b1",
+     "type": "branch",
+     "region": "Western Province",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "bd1",
+     "title": "First Place",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "bd2",
+     "title": "Second Place",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "bd3",
+     "title": "Third Place",
+     "group": "top",
+     "rank": 3,
+     "order": 3
+    },
+    {
+     "entry": "bd4",
+     "title": "Special Recognition",
+     "group": "sr",
+     "order": 1
+    },
+    {
+     "entry": "bd7",
+     "title": "Special Recognition",
+     "group": "sr",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "innovation-challenge-2026",
+   "slug": "innovation-challenge-2026",
+   "title": "Employee Innovation Challenge",
+   "short": "Innovation",
+   "type": "employee",
+   "category": "Innovation",
+   "year": 2026,
+   "date": "2026-08-01",
+   "dateLabel": "August 2026",
+   "description": "Departments presented ideas that make insurance simpler, faster and kinder for our customers.",
+   "visibility": "public",
+   "featuredOrder": 2,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Ideas that shape our future",
+    "pre": "Employee ",
+    "hi": "Innovation",
+    "post": " Challenge",
+    "sub": "Celebrating the ideas of our people."
+   },
+   "theme": {
+    "bg": "linear-gradient(100deg,#DDF3FA 0%,#EDF8FA 55%,#F6EAC9 100%)",
+    "eye": "#B8861E",
+    "title": "#08465B",
+    "hiC": "#B8861E",
+    "sub": "#526C7A",
+    "btnBg": "#007F8A",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "tm-2",
+   "collage": [
+    "tm-2",
+    "tm-3",
+    "an-trophy-team",
+    "aw-presentation"
+   ],
+   "labels": {
+    "entries": "Highlights",
+    "entryNoun": "photographs"
+   },
+   "stats": [
+    [
+     "12",
+     "department teams"
+    ],
+    [
+     "4",
+     "awards"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [],
+   "groups": [
+    {
+     "id": "top",
+     "title": "Winners"
+    },
+    {
+     "id": "merit",
+     "title": "Merit Awards"
+    }
+   ],
+   "entries": [
+    {
+     "id": "in1",
+     "media": "an-trophy-team",
+     "name": "Information Technology",
+     "title": "Claim in a Click",
+     "category": null,
+     "type": "department",
+     "members": "Digital Solutions Team",
+     "visibility": "public"
+    },
+    {
+     "id": "in2",
+     "media": "tm-3",
+     "name": "Motor Claims",
+     "title": "Same-day Assessment",
+     "category": null,
+     "type": "department",
+     "visibility": "public"
+    },
+    {
+     "id": "in3",
+     "media": "tm-2",
+     "name": "Marketing",
+     "title": "Customer Voice Hub",
+     "category": null,
+     "type": "department",
+     "visibility": "public"
+    },
+    {
+     "id": "in4",
+     "media": "aw-presentation",
+     "name": "Finance",
+     "title": "Paperless Premiums",
+     "category": null,
+     "type": "department",
+     "visibility": "public"
+    },
+    {
+     "id": "in5",
+     "media": "tm-1",
+     "name": "Human Resources",
+     "title": "Grow With Us",
+     "category": null,
+     "type": "department",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "in1",
+     "title": "Winning Department",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "in2",
+     "title": "Runner-up",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "in3",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 1
+    },
+    {
+     "entry": "in4",
+     "title": "Merit Award",
+     "group": "merit",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "vesak-lantern-2025",
+   "slug": "vesak-lantern-2025",
+   "title": "Vesak Lantern Competition",
+   "short": "Vesak Lanterns",
+   "type": "employee",
+   "category": "Décor",
+   "year": 2025,
+   "date": "2025-05-01",
+   "dateLabel": "May 2025",
+   "description": "Handmade lanterns crafted by our teams to share the light of Vesak.",
+   "visibility": "public",
+   "featuredOrder": 4,
+   "galleryUrl": null,
+   "display": {
+    "eyebrow": "Sharing the light",
+    "pre": "Vesak ",
+    "hi": "Lantern",
+    "post": " Competition",
+    "sub": "Light, compassion and togetherness."
+   },
+   "theme": {
+    "bg": "linear-gradient(100deg,#F8EFD6 0%,#FBF6EA 55%,#E5F3F7 100%)",
+    "eye": "#A97C1E",
+    "title": "#5A3E12",
+    "hiC": "#C98F1E",
+    "sub": "#6E6450",
+    "btnBg": "#9A6A12",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "vs-lotus",
+   "collage": [
+    "vs-lotus",
+    "vs-lamp",
+    "vs-workshop"
+   ],
+   "labels": {
+    "entries": "All Lanterns",
+    "entryNoun": "lanterns"
+   },
+   "stats": [
+    [
+     "18",
+     "lanterns"
+    ],
+    [
+     "3",
+     "winners"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [],
+   "groups": [
+    {
+     "id": "top",
+     "title": "Winners"
+    }
+   ],
+   "entries": [
+    {
+     "id": "vl1",
+     "media": "vs-lotus",
+     "name": "Anuradhapura Branch",
+     "title": "Thousand Petals",
+     "category": null,
+     "type": "branch",
+     "region": "North Central Province",
+     "visibility": "public"
+    },
+    {
+     "id": "vl2",
+     "media": "vs-lamp",
+     "name": "Kandy Branch",
+     "title": "Temple Glow",
+     "category": null,
+     "type": "branch",
+     "region": "Central Province",
+     "visibility": "public"
+    },
+    {
+     "id": "vl3",
+     "media": "vs-workshop",
+     "name": "Head Office IT",
+     "title": "Paper and Light",
+     "category": null,
+     "type": "team",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "vl1",
+     "title": "First Place",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "vl2",
+     "title": "Second Place",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "vl3",
+     "title": "Third Place",
+     "group": "top",
+     "rank": 3,
+     "order": 3
+    }
+   ]
+  },
+  {
+   "id": "island-lens-2025",
+   "slug": "island-lens-2025",
+   "title": "Island Through the Lens Photography Competition",
+   "short": "Photography",
+   "type": "public",
+   "category": "Photography",
+   "year": 2025,
+   "date": "2025-09-01",
+   "dateLabel": "September 2025",
+   "description": "Photographers from across the community shared the people, festivals and landscapes of Sri Lanka.",
+   "visibility": "public",
+   "featuredOrder": 2,
+   "galleryUrl": null,
+   "presentation": "photo",
+   "display": {
+    "eyebrow": "Capturing our island",
+    "pre": "Island ",
+    "hi": "Through the Lens",
+    "post": "",
+    "sub": "Every frame tells a story of home."
+   },
+   "theme": {
+    "bg": "linear-gradient(110deg,#DCEFFB 0%,#EEEBFA 50%,#FBF0DB 100%)",
+    "eye": "#C49A43",
+    "title": "#304D80",
+    "hiC": "#C49A43",
+    "sub": "#5C6B85",
+    "btnBg": "#304D80",
+    "btnFg": "#FFFFFF"
+   },
+   "cover": "tr-2",
+   "collage": [
+    "tr-2",
+    "ny-tug3",
+    "tr-1",
+    "sp-relay1",
+    "vs-workshop"
+   ],
+   "labels": {
+    "entries": "All Photographs",
+    "entryNoun": "photographs"
+   },
+   "stats": [
+    [
+     "64",
+     "photographs"
+    ],
+    [
+     "5",
+     "winners"
+    ]
+   ],
+   "showEntries": true,
+   "showEntryInfo": true,
+   "categories": [
+    {
+     "id": "l1",
+     "name": "People & Culture",
+     "type": "theme",
+     "order": 1
+    },
+    {
+     "id": "l2",
+     "name": "Nature",
+     "type": "theme",
+     "order": 2
+    }
+   ],
+   "groups": [
+    {
+     "id": "top",
+     "title": "Winners"
+    },
+    {
+     "id": "hc",
+     "title": "Highly Commended"
+    }
+   ],
+   "entries": [
+    {
+     "id": "il1",
+     "media": "tr-2",
+     "name": "R. Wijesinghe",
+     "title": "Roots of Tomorrow",
+     "category": "l2",
+     "visibility": "public"
+    },
+    {
+     "id": "il2",
+     "media": "ny-tug3",
+     "name": "M. Fernando",
+     "title": "Strength in Unity",
+     "category": "l1",
+     "visibility": "public"
+    },
+    {
+     "id": "il3",
+     "media": "tr-1",
+     "name": "S. Perera",
+     "title": "Planting Hope",
+     "category": "l2",
+     "visibility": "public"
+    },
+    {
+     "id": "il4",
+     "media": "sp-relay1",
+     "name": "A. Silva",
+     "title": "The Handover",
+     "category": "l1",
+     "visibility": "public"
+    },
+    {
+     "id": "il5",
+     "media": "vs-workshop",
+     "name": "K. Jayawardena",
+     "title": "Hands of Light",
+     "category": "l1",
+     "visibility": "public"
+    },
+    {
+     "id": "il6",
+     "media": "tr-3",
+     "name": "D. Herath",
+     "title": "Green Circle",
+     "category": "l2",
+     "visibility": "public"
+    }
+   ],
+   "recognitions": [
+    {
+     "entry": "il1",
+     "title": "First Place",
+     "group": "top",
+     "rank": 1,
+     "order": 1
+    },
+    {
+     "entry": "il2",
+     "title": "Second Place",
+     "group": "top",
+     "rank": 2,
+     "order": 2
+    },
+    {
+     "entry": "il3",
+     "title": "Third Place",
+     "group": "top",
+     "rank": 3,
+     "order": 3
+    },
+    {
+     "entry": "il5",
+     "title": "Highly Commended",
+     "group": "hc",
+     "order": 4
+    },
+    {
+     "entry": "il4",
+     "title": "Highly Commended",
+     "group": "hc",
+     "order": 5
+    }
+   ]
+  }
+ ]
+}

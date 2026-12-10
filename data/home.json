@@ -1,0 +1,148 @@
+{
+  "hero": [
+    {
+      "event": "ann",
+      "label": "65th Anniversary",
+      "eyebrow": "Celebrating our legacy",
+      "pre": "",
+      "hi": "65th",
+      "post": " Anniversary Celebrations",
+      "bg": "linear-gradient(100deg,#DDF3FA 0%,#EDF8FA 55%,#F6EAC9 100%)",
+      "eye": "#B8861E",
+      "title": "#08465B",
+      "hiC": "#D49B22",
+      "sub": "#526C7A",
+      "btn": "View Full Anniversary Gallery",
+      "btnBg": "#007F8A",
+      "btnFg": "#fff",
+      "photos": [
+        "an-lamp",
+        "an-cake1",
+        "an-team",
+        "an-award",
+        "an-winners"
+      ]
+    },
+    {
+      "event": "awards",
+      "label": "Excellence Awards",
+      "eyebrow": "Honouring our people",
+      "pre": "Excellence ",
+      "hi": "Awards",
+      "post": " 2026",
+      "bg": "linear-gradient(180deg,#123447 0%,#0E2A3A 100%)",
+      "eye": "#C9A45C",
+      "title": "#FFFFFF",
+      "hiC": "#D9B76F",
+      "sub": "#C3D3DB",
+      "btn": "View Excellence Awards Gallery",
+      "btnBg": "#123447",
+      "btnFg": "#F3DFA9",
+      "photos": [
+        "aw-gala",
+        "aw-handshake",
+        "aw-group",
+        "aw-crystal",
+        "aw-trophy-selfie",
+        "aw-bluegold"
+      ]
+    },
+    {
+      "event": "family",
+      "label": "Family Day",
+      "eyebrow": "One team · one family",
+      "pre": "",
+      "hi": "Family",
+      "post": " Day 2026",
+      "bg": "linear-gradient(100deg,#FFF7E5 0%,#FDF0D3 55%,#E3F4F2 100%)",
+      "eye": "#B87A14",
+      "title": "#087F8C",
+      "hiC": "#D9A23A",
+      "sub": "#5C6B62",
+      "btn": "Explore Family Day Gallery",
+      "btnBg": "#087F8C",
+      "btnFg": "#fff",
+      "photos": [
+        "fa-3",
+        "fa-1",
+        "fa-2",
+        "sp-tug"
+      ]
+    },
+    {
+      "event": "xmas",
+      "label": "Christmas",
+      "eyebrow": "Season of joy",
+      "pre": "",
+      "hi": "Christmas",
+      "post": " Celebrations",
+      "bg": "linear-gradient(180deg,#174B3A 0%,#113A2D 100%)",
+      "eye": "#C6A15B",
+      "title": "#F7F1E7",
+      "hiC": "#D9B872",
+      "sub": "#CBDCD2",
+      "btn": "Discover Christmas Celebrations",
+      "btnBg": "#174B3A",
+      "btnFg": "#F3E2B6",
+      "photos": [
+        "xm-team",
+        "xm-closing",
+        "xm-carols",
+        "xm-santa",
+        "xm-dinner",
+        "xm-decor",
+        "xm-selfie"
+      ]
+    }
+  ],
+  "showcase": [
+    {
+      "id": "sc-ann",
+      "type": "event",
+      "ref": "ann",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "sc-art",
+      "type": "publicCompetition",
+      "ref": "road-safety-art-2026",
+      "enabled": true,
+      "order": 2,
+      "label": "Children's Art",
+      "sub": "Discover our award-winning young artists.",
+      "awardLabels": true
+    },
+    {
+      "id": "sc-awards",
+      "type": "event",
+      "ref": "awards",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "sc-decor",
+      "type": "employeeCompetition",
+      "ref": "branch-christmas-decor-2025",
+      "enabled": true,
+      "order": 4,
+      "eyebrow": "Recognising our people",
+      "sub": "Celebrating our winning branches.",
+      "awardLabels": true
+    },
+    {
+      "id": "sc-family",
+      "type": "event",
+      "ref": "family",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "sc-xmas",
+      "type": "event",
+      "ref": "xmas",
+      "enabled": true,
+      "order": 6
+    }
+  ]
+}

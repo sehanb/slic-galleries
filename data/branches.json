@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Jaffna Branch",
+    "short": "Jaffna",
+    "province": "Northern Province",
+    "mapX": 21.8,
+    "mapY": 4.4,
+    "photoCount": 214
+  },
+  {
+    "name": "Anuradhapura Branch",
+    "short": "Anuradhapura",
+    "province": "North Central Province",
+    "mapX": 40.5,
+    "mapY": 33.9,
+    "photoCount": 186
+  },
+  {
+    "name": "Trincomalee Branch",
+    "short": "Trincomalee",
+    "province": "Eastern Province",
+    "mapX": 64,
+    "mapY": 32,
+    "photoCount": 152
+  },
+  {
+    "name": "Kurunegala Branch",
+    "short": "Kurunegala",
+    "province": "North Western Province",
+    "mapX": 32.9,
+    "mapY": 56.8,
+    "photoCount": 240
+  },
+  {
+    "name": "Kandy Branch",
+    "short": "Kandy",
+    "province": "Central Province",
+    "mapX": 43.9,
+    "mapY": 62.2,
+    "photoCount": 260
+  },
+  {
+    "name": "Batticaloa Branch",
+    "short": "Batticaloa",
+    "province": "Eastern Province",
+    "mapX": 79.5,
+    "mapY": 52.5,
+    "photoCount": 128
+  },
+  {
+    "name": "Negombo Branch",
+    "short": "Negombo",
+    "province": "Western Province",
+    "mapX": 15.9,
+    "mapY": 64.4,
+    "photoCount": 174
+  },
+  {
+    "name": "Colombo Head Office",
+    "short": "Head Office",
+    "province": "Western Province",
+    "mapX": 17,
+    "mapY": 70.8,
+    "photoCount": 642
+  },
+  {
+    "name": "Ratnapura Branch",
+    "short": "Ratnapura",
+    "province": "Sabaragamuwa Province",
+    "mapX": 33.6,
+    "mapY": 76.3,
+    "photoCount": 142
+  },
+  {
+    "name": "Badulla Branch",
+    "short": "Badulla",
+    "province": "Uva Province",
+    "mapX": 63.4,
+    "mapY": 64.4,
+    "photoCount": 118
+  },
+  {
+    "name": "Galle Branch",
+    "short": "Galle",
+    "province": "Southern Province",
+    "mapX": 29,
+    "mapY": 90.3,
+    "photoCount": 263
+  },
+  {
+    "name": "Matara Branch",
+    "short": "Matara",
+    "province": "Southern Province",
+    "mapX": 41.1,
+    "mapY": 92.4,
+    "photoCount": 197
+  }
+]

@@ -1,0 +1,161 @@
+/* SLIC General — Gallery 2 (alternative design, route #/gallery-2).
+   One consolidated stylesheet. Everything is scoped to .g2 / .g2-hero / body.is-g2, so Gallery 1, the Branch
+   Explorer and every other page are unaffected. Remove this file with js/gallery2.js to drop the design. */
+
+.g2,.g2-hero{
+  /* brand */
+  --g2-ocean:#08465D;--g2-teal:#008493;--g2-gold:#C49B4A;--g2-ink:#123F4A;--g2-muted:#5E7F88;
+  /* surfaces */
+  --g2-panel:linear-gradient(145deg,#E4F3F9 0%,#FFFFFF 100%);
+  --g2-control:linear-gradient(100deg,#EAF5F9 0%,#F7FBFC 60%,#FFFFFF 100%);
+  --g2-control-hover:linear-gradient(100deg,#DDEFF5 0%,#EFF8FB 60%,#FFFFFF 100%);
+  --g2-border:#CFE5EC;--g2-border-soft:#DFEDF2;--g2-hover:#EAF4F7;
+  /* map */
+  --g2-sea:#E7F4F9;--g2-land:#C5E5E5;--g2-coast:#85B8C1;--g2-province:#9FCBD0;
+  --g2-pin:#008D9C;--g2-cluster:#08768A;--g2-pin-sel:#D4A037;--g2-pin-off:#BAC9CF;
+  /* layout */
+  --g2-margin:24px;--g2-gap:18px;--g2-radius:12px;--g2-radius-sm:8px;
+}
+body.is-g2{background:#FFFFFF}
+
+/* ---------- title: blue-dominant, compact (background set in js/gallery2.js) ---------- */
+.g2-hero.hero-tight{padding-top:clamp(14px,2vw,22px)}
+.g2-hero .eyebrow{font-size:11px;letter-spacing:.32em}
+.g2-hero h1{font-size:clamp(28px,2.8vw,40px);margin:8px auto 4px}
+.g2-hero p{font-size:14.5px}
+
+/* ---------- layout: 24px outer margins, panel + gallery ---------- */
+.g2.xp{grid-template-columns:clamp(300px,22vw,340px) minmax(0,1fr);gap:var(--g2-gap);padding-left:var(--g2-margin);padding-right:var(--g2-margin)}
+.g2 .xp-main{min-width:0}
+
+/* ---------- left explorer panel: one cohesive card ---------- */
+.g2 .g2-panel{gap:10px;padding:12px;background:var(--g2-panel);border:1px solid var(--g2-border);border-radius:var(--g2-radius);box-shadow:0 10px 30px -22px rgba(8,70,93,.35)}
+.g2 .g2-panel>[hidden]{display:none}
+.g2 .g2-panel>.xp-branch:not([hidden]),.g2 .g2-panel>.xp-dept:not([hidden]){display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.g2 .g2-sec{display:flex;flex-direction:column;gap:6px}
+.g2 .g2-label{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--g2-muted)}
+
+/* Branch / Department segmented control */
+.g2 .g2-toggle{padding:3px;border:1px solid var(--g2-border-soft);border-radius:var(--g2-radius-sm);background:#EAF4F8;box-shadow:none}
+.g2 .g2-toggle button{height:40px;border-radius:6px;font:600 13px var(--sans);color:var(--g2-ink);background:none;box-shadow:none;transition:background-color .2s ease,color .2s ease}
+.g2 .g2-toggle .ic{width:15px;height:15px;color:var(--g2-teal)}
+.g2 .g2-toggle button:not(.on):hover{background:#FFFFFF}
+.g2 .g2-toggle button.on{background:linear-gradient(135deg,#08465D,#008493);color:#fff;box-shadow:0 2px 6px -3px rgba(8,70,93,.6)}
+.g2 .g2-toggle button.on .ic{color:#fff}
+
+/* Event & Year and Branch rows: the same control style */
+.g2 .g2-event .gfs-bar,.g2 .g2-row .xp-directory-button{background:var(--g2-control);border:1px solid var(--g2-border);border-radius:var(--g2-radius-sm);box-shadow:none;transition:background-color .2s ease,border-color .2s ease}
+.g2 .g2-event .gfs{border-right:0;background:none}
+.g2 .g2-event .gfs:hover{background:none}
+.g2 .g2-event .gfs-bar:hover,.g2 .g2-event .gfs.open,.g2 .g2-row .xp-directory-button:hover,.g2 .g2-row .xp-directory-button[aria-expanded="true"]{background:var(--g2-control-hover);border-color:#A9D3DE}
+.g2 .g2-event .gfs-t{height:52px;padding-left:12px;gap:10px;border-radius:var(--g2-radius-sm)}
+.g2 .g2-event .gfs-t .ic,.g2 .g2-row .xp-directory-button .ic,.g2 .g2-row .xp-directory-clear .ic{width:17px;height:17px;color:var(--g2-teal)}
+.g2 .g2-event .gfs-l{font-size:10px;letter-spacing:.16em;color:var(--g2-muted)}
+.g2 .g2-event .gfs-v{font-size:14px;font-weight:600;color:var(--g2-ink)}
+.g2 .g2-event .gf-chev,.g2 .xp-sort .gf-chev{border-color:var(--g2-teal)}
+.g2 .g2-event .gfs.on{background:none}
+.g2 .g2-event .gfs.on::after{left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--g2-teal),var(--g2-gold))}
+.g2 .g2-event .gfs.on .gfs-v{color:var(--g2-teal)}
+.g2 .g2-row{border:0}
+.g2 .g2-row .xp-directory-button{height:44px;padding:0 12px;gap:10px;font:600 13.5px var(--sans);color:var(--g2-ink)}
+.g2 .g2-row .xp-directory-button i{display:none}
+.g2 .g2-row .g2-arrow{margin-left:auto;color:var(--g2-teal)!important;transition:transform .2s ease}
+.g2 .g2-row .xp-directory-button:hover .g2-arrow{transform:translateX(3px)}
+.g2 .g2-row:has(.xp-directory-clear:not([hidden])) .g2-arrow{display:none}
+.g2 .g2-row:has(.xp-directory-clear:not([hidden])) .xp-directory-button{border-color:#8CC6D0;box-shadow:inset 3px 0 0 var(--g2-teal)}
+.g2 .g2-row .xp-directory-clear:not([hidden]){right:8px}
+.g2 .g2-row .xp-directory-clear:hover{background:#DCEEF3}
+
+/* ---------- map: blue sea, aqua land, crisp markers; takes the remaining panel height ---------- */
+.g2 .xp-mapbox{padding:0;background:none;overflow:hidden}
+.g2 .xp-map-content{gap:6px}
+.g2 .xp-map{min-height:220px;border:1px solid var(--g2-border-soft);border-radius:var(--g2-radius-sm);background:var(--g2-sea);box-shadow:none}
+.g2 .xp-vector path{fill:var(--g2-land);stroke:var(--g2-province);stroke-width:.8}
+.g2 .xp-vector{filter:drop-shadow(0 0 .7px var(--g2-coast)) drop-shadow(0 0 .7px var(--g2-coast))}   /* outer edge = coastline */
+.g2 .bpin,.g2 .xp-pin{--pin-color:var(--g2-pin)}
+.g2 .bpin.off,.g2 .xp-pin.off{--pin-color:var(--g2-pin-off)}
+.g2 .bpin.sel,.g2 .xp-pin.sel{--pin-color:var(--g2-pin-sel)}
+.g2 .xp-pin{width:22px;height:22px;color:var(--g2-ink)}
+.g2 .xp-pin::before{width:10px;height:10px;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(8,70,93,.3);transition:transform .2s ease}
+.g2 .xp-pin:not(.cluster):hover::before{transform:scale(1.25)}
+.g2 .xp-pin.sel::before{width:14px;height:14px;box-shadow:0 0 0 4px rgba(212,160,55,.25),0 1px 3px rgba(0,0,0,.25);animation:g2-pick .35s ease-out}
+.g2 .xp-pin.cluster{width:23px;height:23px;border:1.5px solid #fff;background:var(--g2-cluster);color:#fff;font:600 10.5px/1 var(--sans);box-shadow:0 1px 3px rgba(8,70,93,.35)}
+.g2 .xp-pin.cluster.off{background:var(--g2-pin-off)}
+.g2 .xp-pin.cluster.sel{background:var(--g2-pin-sel);box-shadow:0 0 0 3px rgba(212,160,55,.25)}
+@keyframes g2-pick{from{transform:scale(.4)}to{transform:scale(1)}}
+.g2 .xp-map-controls{top:8px;left:8px;gap:0;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(8,70,93,.2)}
+.g2 .xp-map-controls button{width:28px;height:28px;border:0;border-bottom:1px solid #E1ECEF;border-radius:0;background:#fff;color:var(--g2-ocean);font:400 17px/1 var(--sans)}
+.g2 .xp-map-controls button:last-child{border-bottom:0}
+.g2 .xp-map-controls button:hover:not(:disabled){background:var(--g2-hover);color:var(--g2-teal)}
+.g2 .xp-map-tip,.g2 .xp-map-group{border-color:var(--g2-border);border-radius:6px;box-shadow:0 8px 20px -10px rgba(8,70,93,.35)}
+.g2 .xp-map-tip b{color:var(--g2-ink)}
+.g2 .xp-map-group button:hover,.g2 .xp-map-group button:focus-visible{background:var(--g2-hover)}
+/* legend in one row; mapping completeness lives in the small print */
+.g2 .g2-legend{flex-wrap:nowrap;gap:12px;font-size:11px;color:var(--g2-muted);white-space:nowrap}
+.g2 .g2-legend .bpin{width:8px;height:8px;border:0;box-shadow:none;background:var(--pin-color)}
+.g2 .g2-attrib{margin:0;font-size:9.5px;line-height:1.4;color:#9AAFB5}.g2 .g2-attrib a{color:inherit}
+.g2 .g2-mapnote:not([hidden])::after{content:' · '}
+
+/* ---------- department directory ---------- */
+.g2 .g2-search{padding:0}
+.g2 .g2-search .fp-search{height:40px;border-radius:var(--g2-radius-sm);border-color:var(--g2-border);background:#fff}
+.g2 .g2-dirlist{gap:0;margin:0;padding:0;flex:1;max-height:none;border:1px solid var(--g2-border-soft);border-radius:var(--g2-radius-sm);background:#fff}
+.g2 .g2-dirlist .fp-item{min-height:42px;border-radius:0;border-bottom:1px solid #EEF4F6;color:var(--g2-ink)}
+.g2 .g2-dirlist .fp-item:last-child{border-bottom:0}
+.g2 .g2-dirlist .fp-item:hover:not([disabled]){background:var(--g2-hover)}
+.g2 .g2-dirlist .fp-ic{color:var(--g2-teal)}
+.g2 .g2-dirlist .fp-count{background:#E8F2F5;color:var(--g2-muted)}
+.g2 .g2-dirlist .fp-item.on{background:#E3F2F5;color:var(--g2-ink)}
+.g2 .g2-dirlist .fp-item.on .fp-count{background:var(--g2-ocean);color:#fff}
+.g2 .g2-dirlist .fp-check{color:var(--g2-teal)}
+
+/* ---------- gallery toolbar: compact white bar, top aligned with the panel ---------- */
+.g2 .g2-toolbar{min-height:0;margin:0 0 12px;padding:8px 8px 8px 18px;background:#fff;border:1px solid var(--g2-border);border-radius:var(--g2-radius-sm);box-shadow:0 8px 24px -22px rgba(8,70,93,.35)}
+.g2 .g2-toolbar h2{font-size:clamp(20px,1.6vw,24px);color:var(--g2-ink)}
+.g2 .g2-toolbar p{margin-top:1px;font-size:13px;color:var(--g2-muted)}
+.g2 .xp-sort .gfs-bar{border:0;background:none;box-shadow:none}
+.g2 .xp-sort .gfs{border:1px solid var(--g2-border-soft);border-radius:6px;background:var(--g2-control)}
+.g2 .xp-sort .gfs:hover,.g2 .xp-sort .gfs.open{background:var(--g2-control-hover)}
+.g2 .xp-sort .gfs-t{height:38px;min-width:0;gap:8px;padding-left:12px}
+.g2 .xp-sort .gfs-l{display:none}
+.g2 .xp-sort .gfs-v{font-size:13.5px;color:var(--g2-ink)}
+.g2 .xp-sort .gfs .ic{width:17px;height:17px;color:var(--g2-teal)}
+.g2 .xp-sort .gfs.on::after{display:none}.g2 .xp-sort .gfs.on .gfs-v{color:var(--g2-teal)}
+
+/* ---------- shared filter panels opened from Gallery 2 ---------- */
+.g2 .fp-panel{border-color:var(--g2-border);border-radius:var(--g2-radius);box-shadow:0 30px 60px -30px rgba(8,70,93,.45)}
+.g2 .fp-head{background:linear-gradient(110deg,#D9F1F8 0%,#EEF8FB 65%,#FAF5EA 100%)}
+.g2 .fp-head-ic,.g2 .fp-ic,.g2 .fp-check{color:var(--g2-teal)}
+.g2 .fp-title h3{color:var(--g2-ink)}
+.g2 .fp-group h4{color:var(--g2-gold)}
+.g2 .fp-nav{background:#F3F9FB}
+.g2 .fp-nav button.on{background:var(--g2-ocean)}
+.g2 .fp-item:hover:not([disabled]){background:var(--g2-hover)}
+.g2 .fp-item.on{background:#E3F2F5;color:var(--g2-ink)}.g2 .fp-item.on .fp-count{background:var(--g2-ocean)}
+.g2 .fp-event .fp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}   /* event names need the room */
+
+/* ---------- photographs: same masonry, lighter bottom-only overlay, gentle entrance ---------- */
+.g2 .ig-masonry>.ph{border-radius:6px}
+.g2 .ig-info{padding:22px 13px 10px;background:linear-gradient(to top,rgba(8,40,52,.62) 0%,rgba(8,40,52,.28) 45%,rgba(8,40,52,0) 100%)}
+.g2 .ig-event{font-size:13.5px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.g2 .ig-desc{font-size:11.5px;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.g2 .ig-tile{animation:g2-fade .45s ease both}
+@keyframes g2-fade{from{opacity:0}to{opacity:1}}   /* opacity only: tile positions are set with transform */
+.g2 .ig-end{color:var(--g2-gold)}
+
+/* ---------- motion preference ---------- */
+@media (prefers-reduced-motion:reduce){
+  .g2 *,.g2 *::before,.g2 *::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.g2.xp{grid-template-columns:280px minmax(0,1fr);--g2-gap:16px}}
+@media (max-width:900px){
+  .g2.xp{grid-template-columns:1fr;--g2-margin:12px;gap:12px}
+  .g2 .g2-panel{gap:9px;padding:12px}
+  .g2 .xp-mapbox summary{height:38px;padding:0 4px;border:0;border-radius:0;color:var(--g2-ink)}
+  .g2 .xp-mapbox summary::after{border-color:var(--g2-teal)}
+  .g2 .g2-legend{flex-wrap:wrap}
+  .g2 .g2-toolbar{padding:8px 8px 8px 12px}
+  .g2-hero .eyebrow{letter-spacing:.18em;gap:8px;font-size:10.5px}.g2-hero .eyebrow::before,.g2-hero .eyebrow::after{width:18px}
+}
