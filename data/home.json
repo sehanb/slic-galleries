@@ -107,7 +107,7 @@
       "id": "sc-art",
       "type": "openCompetition",
       "ref": "road-safety-art-2026",
-      "enabled": true,
+      "enabled": false,
       "order": 2,
       "label": "Children's Art",
       "sub": "Discover our award-winning young artists.",
