@@ -1,0 +1,140 @@
+/* SLIC General — mobile app shell (≤767px). Loaded with media="(max-width:767px)" in index.html, so none of this
+   reaches desktop. Header, bottom navigation, bottom sheets, safe areas, footer and viewer. Page layouts: mobile-pages.css. */
+:root{--m-nav-h:66px;--m-safe:env(safe-area-inset-bottom,0px);--m-pad:12px;--m-teal:#008493;--m-navy:#0B3F52;--m-grad:linear-gradient(135deg,#00A6B2,#007F8A)}
+
+/* ---- header: centred dual logo, scrolls away (not sticky), no menu / search ---- */
+.site-header{position:relative!important;top:auto;height:64px;justify-content:center;padding:0 var(--m-pad);border-bottom:1px solid #E3EFF2}
+.site-header .nav,.site-header .search,.site-header .burger,.mobile-nav,.mobile-nav.open{display:none!important}
+.brand{gap:12px;margin:0 auto}
+.brand .logo{height:40px;width:auto}.brand .anniv{height:34px;width:auto}
+.brand .sep{height:30px}
+@media (max-width:359px){.brand{gap:9px}.brand .logo{height:34px}.brand .anniv{height:29px}}
+
+/* ---- room for the fixed bottom navigation (incl. the raised search button and home indicator) ---- */
+body.m-app{padding-bottom:calc(var(--m-nav-h) + var(--m-safe))}
+body.m-app .public-app{min-height:calc(100dvh - var(--m-nav-h) - var(--m-safe))}
+html,body{overflow-x:hidden}
+
+/* ---- fixed bottom navigation: Home · Events · Search · Gallery · Competitions ---- */
+.m-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:calc(var(--m-nav-h) + var(--m-safe));padding:0 6px var(--m-safe);
+  background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px -10px rgba(8,50,70,.28),0 -1px 0 rgba(8,50,70,.05)}
+.m-nav-i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;height:var(--m-nav-h);padding:0;border:0;background:none;color:#20485A;font:500 10.5px/1.1 var(--sans);letter-spacing:.01em;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .15s}
+.m-nav-i svg{width:23px;height:23px;transition:transform .12s}
+.m-nav-i.on{color:var(--m-teal);font-weight:700}
+.m-nav-i.on svg{stroke-width:1.9}
+.m-nav-i:active svg{transform:scale(.9)}
+.m-nav-i:focus-visible{outline:2px solid #4FB3BB;outline-offset:-4px;border-radius:10px}
+.m-nav-s{position:relative;justify-content:flex-end;padding-bottom:9px}
+.m-nav-s .m-fab{position:absolute;top:-20px;left:50%;width:52px;height:52px;margin-left:-26px;display:grid;place-items:center;border-radius:50%;background:var(--m-grad);color:#fff;border:3px solid #fff;box-shadow:0 8px 18px -6px rgba(0,110,120,.6);transition:transform .12s}
+.m-nav-s .m-fab svg{width:22px;height:22px}
+.m-nav-s:active .m-fab{transform:scale(.92)}
+.m-nav-s.on{color:var(--m-teal)}
+body:has(.viewer) .m-nav{display:none}
+body:has(.viewer){padding-bottom:0}
+
+/* ---- bottom sheets (search, competitions, filters) ---- */
+.m-backdrop{position:fixed;inset:0;z-index:120;background:rgba(4,24,32,.42);opacity:0;transition:opacity .25s}
+.m-backdrop.in{opacity:1}
+.m-sheet{position:fixed;left:0;right:0;bottom:0;z-index:121;display:flex;flex-direction:column;max-height:82dvh;padding-bottom:var(--m-safe);background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -14px 40px -14px rgba(4,30,40,.45);
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),max-height .25s}
+.m-sheet.in{transform:none}
+.m-sheet.full{max-height:96dvh;height:96dvh}
+.m-sheet.dragging{transition:none}
+.m-grab{flex:none;display:grid;place-items:center;height:22px;touch-action:none;cursor:grab}
+.m-grab::before{content:"";width:40px;height:5px;border-radius:3px;background:#D3E2E7}
+.m-sh-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 10px;touch-action:none}
+.m-sh-head h2{font:600 20px var(--serif);color:var(--m-navy)}
+.m-sh-x{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#EFF6F8;color:var(--m-navy);cursor:pointer}
+.m-sh-x svg{width:18px;height:18px}
+.m-link{border:0;background:none;padding:6px 4px;font:600 14px var(--sans);color:var(--m-teal);cursor:pointer}
+.m-sh-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 16px 12px}
+.m-sh-foot{flex:none;padding:10px 16px 12px;border-top:1px solid #EEF4F6;background:#fff}
+.m-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:14px;background:var(--m-grad);color:#fff;font:600 16px var(--sans);box-shadow:0 10px 22px -12px rgba(0,110,120,.8);cursor:pointer;transition:transform .12s}
+.m-primary:active{transform:scale(.98)}
+.m-primary svg{width:18px;height:18px}
+body.m-sheet-open{overflow:hidden}
+
+/* search field */
+.m-field{display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 14px;border:1.5px solid #CFE3E8;border-radius:14px;background:#F7FBFC;transition:border-color .15s,box-shadow .15s}
+.m-field:focus-within{border-color:var(--m-teal);background:#fff;box-shadow:0 0 0 4px rgba(0,132,147,.12)}
+.m-field svg{width:20px;height:20px;color:var(--m-teal);flex:none}
+.m-field input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font:400 16px var(--sans);color:var(--m-navy)}
+.m-field input::-webkit-search-cancel-button{display:none}
+.m-field .m-clear{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:#E3EFF2;color:var(--m-navy)}
+.m-field .m-clear svg{width:14px;height:14px;color:inherit}
+
+/* chips, segmented control, rows */
+.m-sec{margin-top:16px}
+.m-sec h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#6E8790}
+.m-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.m-chips::-webkit-scrollbar{display:none}
+.m-chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.m-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid #D3E4E9;border-radius:19px;background:#fff;font:500 14px var(--sans);color:#24495A;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.m-chip svg{width:16px;height:16px}
+.m-chip.on{background:var(--m-navy);border-color:var(--m-navy);color:#fff;font-weight:600}
+.m-chip.on::after{content:"";width:6px;height:10px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.m-cats .m-chip.on{background:var(--m-grad);border-color:transparent}
+.m-cats .m-chip.on::after{display:none}
+.m-seg{display:flex;padding:3px;border-radius:12px;background:#EDF5F7}
+.m-seg button{flex:1;height:38px;border:0;border-radius:10px;background:none;font:600 13.5px var(--sans);color:#4D6B76;cursor:pointer}
+.m-seg button.on{background:#fff;color:var(--m-navy);box-shadow:0 2px 8px -3px rgba(8,50,70,.35)}
+.m-rows{display:flex;flex-direction:column;border:1px solid #E3EEF1;border-radius:14px;overflow:hidden}
+.m-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border:0;border-bottom:1px solid #EEF4F6;background:#fff;text-align:left;font:500 15px var(--sans);color:var(--m-navy);cursor:pointer}
+.m-row:last-child{border-bottom:0}
+.m-row small{display:block;font-size:12.5px;font-weight:400;color:#6E8790}
+.m-row span{flex:1;min-width:0}
+.m-row svg{width:18px;height:18px;color:var(--m-teal);flex:none}
+.m-row.on{background:#E8F5F6;font-weight:700}
+.m-row.on::after{content:"";width:7px;height:12px;border-right:2px solid var(--m-teal);border-bottom:2px solid var(--m-teal);transform:rotate(45deg) translateY(-2px)}
+.m-row b{font-size:12px;color:#6E8790;font-weight:600}
+.m-more{display:block;margin:8px auto 0;border:0;background:none;font:600 13.5px var(--sans);color:var(--m-teal)}
+.m-sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.m-tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border-radius:15px;background:#E5F3F4;color:#00596A;font:600 12.5px var(--sans)}
+.m-tag button{width:22px;height:22px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#00596A;cursor:pointer}
+.m-tag button svg{width:11px;height:11px}
+
+/* competitions chooser */
+.m-choice{display:flex;align-items:center;gap:14px;padding:16px 14px;border:1px solid #E1ECF0;border-radius:16px;background:#fff;color:var(--m-navy);margin-bottom:10px}
+.m-choice .m-ic{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:14px}
+.m-choice .m-ic svg{width:24px;height:24px}
+.m-choice b{display:block;font:600 17px var(--serif)}
+.m-choice small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#5E7883}
+.m-choice > svg{width:18px;height:18px;margin-left:auto;color:#8AA3AC;flex:none}
+.m-choice.open .m-ic{background:linear-gradient(135deg,#DCEFFB,#EEEBFA);color:#304D80}
+.m-choice.internal .m-ic{background:linear-gradient(135deg,#D9EDF4,#E7F3F3);color:#007F89}
+.m-choice:active{background:#F5FAFB}
+
+/* compact filter summary shown above lists / galleries */
+.m-summary{display:flex;align-items:center;gap:8px;margin:0 0 12px;min-width:0}
+.m-summary .m-chips{flex:1;margin:0;padding:0}
+.m-summary .m-tag{flex:none}
+.m-summary .m-none{flex:1;font-size:13px;color:#6E8790}
+.m-filter{flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:0;border-radius:19px;background:var(--m-navy);color:#fff;font:600 13.5px var(--sans);cursor:pointer}
+.m-filter svg{width:16px;height:16px}
+
+/* ---- footer: keep the skyline proportional and above the navigation ---- */
+.site-footer{--footer-h:58px}
+.footer-skyline{width:min(100%,640px)}
+
+/* ---- viewer: native-app feel ---- */
+.viewer .strip{scrollbar-width:none}.viewer .strip::-webkit-scrollbar{display:none}
+.viewer .vt-close{width:44px;height:44px}
+
+@media (prefers-reduced-motion:reduce){.m-sheet,.m-backdrop,.m-nav-i svg,.m-primary,.m-fab{transition:none!important}}
+/* both official logos stay visible on phones (the desktop stylesheet hides the anniversary logo below 1100px) */
+.site-header .brand .anniv,.site-header .brand .sep{display:block!important}
+
+/* ---- seamless top: the header shares the title section's colour layer (set by mobile-nav.js as --m-top-bg) ----
+   Dark themes get a light wash behind the logos that fades out by the header's lower edge, so the colour still
+   flows into the title without a break. ::before holds the previous theme and fades out when the slide changes. */
+.site-header{--m-top-bg:linear-gradient(110deg,#D9F1F8 0%,#EAF5F6 55%,#F5EBD0 100%);background:var(--m-top-bg)!important;border-bottom:0!important;box-shadow:none!important;isolation:isolate}
+.site-header.m-dark{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 100%),var(--m-top-bg)!important}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--m-prev-bg,transparent);opacity:0;pointer-events:none}
+.site-header.m-swap::before{animation:mTopFade .6s ease forwards}
+@keyframes mTopFade{from{opacity:1}to{opacity:0}}
+.site-header + * .home-band,.site-header + .page-hero,.site-header ~ .home-screen .home-band{border-top:0}
+@media (prefers-reduced-motion:reduce){.site-header.m-swap::before{animation:none}}
+/* dark themes: show only the start of the title's gradient behind the logos so the colour meets the title without a step */
+.site-header.m-dark{background-size:100% 100%,100% 600%!important;background-position:0 0,0 0!important}
+/* the anniversary artwork has a white box; blend it into the gradient */
+.site-header .brand .anniv{mix-blend-mode:multiply}

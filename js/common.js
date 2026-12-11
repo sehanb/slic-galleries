@@ -22,9 +22,24 @@
     ALBUMS[e.key] = { ...e, ...h, key: e.key, name: h.label || e.name, show: h.photos.length, photos: first.concat(all.filter(t => !h.photos.includes(t[0]))) };
   });
   EVENTS.forEach(e => { if (!ALBUMS[e.key] && e.photos.length) EXTRA[e.key] = tuples(e); });
+  /* Competition classifications: one place for ids, labels, routes and legacy aliases.
+     Older data / stored configs may still say public / employee / staff (or PublicCompetition …) — compType() maps them. */
+  const COMP_TYPES = {
+    open: { id: 'OpenCompetition', showcase: 'openCompetition', label: 'Open Competitions', singular: 'Open Competition', short: 'Open',
+      desc: 'Celebrating creativity and talent across our community.', route: 'competitions/open',
+      icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 20.5c-1.5 0-2-1-2-2s1-1.8 2.2-1.8h1.6a3.2 3.2 0 0 0 3.2-3.2"/>' },
+    internal: { id: 'InternalCompetition', showcase: 'internalCompetition', label: 'Internal Competitions', singular: 'Internal Competition', short: 'Internal',
+      desc: 'Recognising creativity, excellence and achievements across our teams.', route: 'competitions/internal',
+      icon: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>' }
+  };
+  const LEGACY_COMP_TYPE = { public: 'open', employee: 'internal', staff: 'internal', OpenCompetition: 'open', InternalCompetition: 'internal', PublicCompetition: 'open', EmployeeCompetition: 'internal', StaffCompetition: 'internal' };
+  const compType = t => COMP_TYPES[t] ? t : LEGACY_COMP_TYPE[t] || t;
+  /* homepage showcase content types (legacy publicCompetition / employeeCompetition still accepted) */
+  const SHOWCASE_TYPES = [['event', 'Event'], ...Object.values(COMP_TYPES).map(t => [t.showcase, t.singular])];
+  const showcaseType = t => ({ publicCompetition: 'openCompetition', employeeCompetition: 'internalCompetition', staffCompetition: 'internalCompetition' })[t] || t;
   const DATA = {
     past: EVENTS.filter(e => e.date), branches: load('branches.json'), departments: load('departments.json'),
-    explorer: load('explorer-photos.json'), branchDirectory: load('branch-directory.json'), branchMaster: load('branches-master.json').branches, competitions: load('competitions.json').competitions, submissions: load('submissions.json')
+    explorer: load('explorer-photos.json'), branchDirectory: load('branch-directory.json'), branchMaster: load('branches-master.json').branches, competitions: load('competitions.json').competitions.map(c => ({ ...c, type: compType(c.type) })), submissions: load('submissions.json')
   };
   const ALL = [].concat(...Object.values(ALBUMS).map(a => a.photos), ...Object.values(EXTRA));
 
@@ -56,9 +71,8 @@
   }))));
 
   function header(active) {
-    const items = [['Home', 'home'], ['Events', 'events'], ['Branch Explorer', 'explorer'], ['Gallery', 'gallery'], ['Gallery 2', 'gallery-2'], ['Competitions', 'competitions']]   // Gallery 2: temporary alternative design for comparison;
-    const COMP = [['Public Competitions', 'Celebrating creativity in our community.', 'competitions/public', '<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 20.5c-1.5 0-2-1-2-2s1-1.8 2.2-1.8h1.6a3.2 3.2 0 0 0 3.2-3.2"/>'],
-      ['Employee Competitions', 'Recognising talent across our teams.', 'competitions/employee', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>']];
+    const items = [['Home', 'home'], ['Events', 'events'], ['Gallery', 'gallery'], ['Competitions', 'competitions']];
+    const COMP = Object.values(COMP_TYPES).map(t => [t.label, t.desc, t.route, t.icon]);
     const ddIc = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const link = ([n, r]) => r === 'competitions'
       ? `<div class="nav-dd${n === active ? ' on' : ''}"><button type="button" class="nav-dd-t${n === active ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${n}<span class="nav-dd-chev" aria-hidden="true"></span></button>
@@ -243,7 +257,7 @@
 
   /* masonry layout settings (one place; CSS reads the margins/gap/radius from the custom properties set below) */
   const galleryLayoutConfig = {
-    columns: [[1140, 5], [880, 4], [640, 3], [330, 2], [0, 1]],   // [min gallery width (px), columns] — the gallery's own width, so narrower layouts (Explorer) get fewer columns
+    columns: [[1140, 5], [880, 4], [640, 3], [280, 2], [0, 1]],   // [min gallery width (px), columns] — the gallery's own width, so narrower layouts (Explorer) get fewer columns
     desktopGap: 10, mobileGap: 6,
     desktopMargin: 28, mobileMargin: 10,
     borderRadius: 7,
@@ -395,13 +409,14 @@
     const draft = /[?&]showcase=draft/.test(location.search);
     return (draft && readStore(SHOWCASE_KEYS.draft)) || readStore(SHOWCASE_KEYS.published) || HOME.showcase || HOME.hero.map((h, i) => ({ id: 'h' + i, type: 'event', ref: h.event, enabled: true }));
   }
-  const TYPE_OF = { event: 'event', publicCompetition: 'public', employeeCompetition: 'employee' };
+  const TYPE_OF = { event: 'event', ...Object.fromEntries(Object.entries(COMP_TYPES).map(([k, t]) => [t.showcase, k])) };
   const todayLK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   function resolveShowcaseItem(it) {          // → slide for the homepage slider, or { error } explaining why it can't be shown
     const today = todayLK();
     if (it.enabled === false) return { error: 'Disabled' };
     if (it.start && today < it.start) return { error: 'Starts ' + it.start };
     if (it.end && today > it.end) return { error: 'Ended ' + it.end };
+    it = { ...it, type: showcaseType(it.type) };
     if (it.type === 'event') {
       const e = byKey[it.ref], p = (e && e.publishing) || {};
       if (!e || (p.status || 'published') !== 'published' || (p.visibility || 'public') !== 'public') return { error: 'Event not published' };
@@ -424,11 +439,11 @@
     const d = c.display || {}, th = { ...(c.theme || {}), ...(it.theme || {}) };
     return { key: c.slug, kind: type, name: it.label || c.short || c.title, eyebrow: it.eyebrow || d.eyebrow || '', pre: it.title ? '' : d.pre || '', hi: it.title || d.hi || c.title, post: it.title ? '' : d.post || '',
       slogan: it.sub || d.sub || c.description || '', bg: th.bg, eye: th.eye, title: th.title, hiC: th.hiC, sub: th.sub, btnBg: th.btnBg, btnFg: th.btnFg,
-      btn: it.action || (type === 'public' ? `Explore ${c.short || c.title} Competition` : 'View Competition Winners'),
+      btn: it.action || (type === 'open' ? `Explore ${c.short || c.title} Competition` : 'View Competition Winners'),
       href: c.galleryUrl || '#/competition?id=' + encodeURIComponent(c.slug), photos: media.map(m => [m, award(m)]), show: media.length, awards: !!it.awardLabels,
       art: c.presentation === 'artwork', layout: it.layout || 0, duration: it.duration || 0 };
   }
   const showcaseSlides = items => (items || showcaseConfig()).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(resolveShowcaseItem).filter(s => !s.error);
 
-  window.SLIC = { galleryConfig, galleryLayoutConfig, PHOTOS, countGalleryPhotos, fetchGalleryPhotos, infiniteGallery, newSeed, branchPicker, EVENTS, HOME, DATA, ALBUMS, EXTRA, ALL, LAYOUTS, src, ph, esc, preload, header, footer, openViewer, photoSize: id => SIZES[id], showcaseConfig, resolveShowcaseItem, showcaseSlides, SHOWCASE_KEYS };
+  window.SLIC = { galleryConfig, galleryLayoutConfig, PHOTOS, countGalleryPhotos, fetchGalleryPhotos, infiniteGallery, newSeed, branchPicker, EVENTS, HOME, DATA, ALBUMS, EXTRA, ALL, LAYOUTS, src, ph, esc, preload, header, footer, openViewer, photoSize: id => SIZES[id], showcaseConfig, resolveShowcaseItem, showcaseSlides, SHOWCASE_KEYS, COMP_TYPES, compType, SHOWCASE_TYPES, showcaseType };
 })();

@@ -1,7 +1,7 @@
 SLIC General — Corporate Event Gallery (static HTML prototype)
 
 Open in a browser:
-  index.html   Public website (Home, Events, Event gallery, Gallery, Branch/Department Explorer, Competitions, photo viewer)
+  index.html   Public website (Home, Events, Event gallery, Gallery, Open & Internal Competitions, photo viewer)
   portal.html  Employee portal (Dashboard, Upload photographs, Competition entry, Submission history)
   admin.html   Administration + Gallery Design Studio
                (#/studio, #/studio/title, #/studio/palettes, #/studio/theme, #/studio/backgrounds, #/studio/home, #/studio/preview)

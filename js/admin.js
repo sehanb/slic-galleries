@@ -36,7 +36,7 @@
     const evBody = `<div class="opt-grid">${opts.map(([n, s], i) => `<button class="opt ${i === S.part ? 'on' : ''}" data-p="${i}"><b>${n}</b><span>${s}</span></button>`).join('')}</div>
       <div class="field">Selected regions<div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${regions.map(([n, on, c]) => `<label class="check" style="height:42px;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);color:var(--navy);text-transform:none;letter-spacing:0"><input type="checkbox" ${on ? 'checked' : ''}>${n}<small style="margin-left:auto;color:#8AA0A9">${c} br.</small></label>`).join('')}</div></div>`;
     const ppl = l => l.map(([i, n, r]) => `<div style="display:flex;align-items:center;gap:10px;font-size:14px"><span class="avatar" style="width:30px;height:30px;font-size:11px">${i}</span>${n}<small style="margin-left:auto;color:#8AA0A9">${r}</small></div>`).join('');
-    const compBody = `<div class="form-grid"><div class="panel" style="display:flex;flex-direction:column;gap:10px"><span class="lbl">ENTRY REVIEWERS</span>${ppl([['AK', 'Asanka Kumara', 'Marketing'], ['NF', 'Nadeesha Fernando', 'HR']])}</div><div class="panel" style="display:flex;flex-direction:column;gap:10px"><span class="lbl">JUDGING PANEL</span>${ppl([['PW', 'Priyanka W.', 'Panel chair'], ['RJ', 'Rohan Jayasuriya', 'External artist'], ['MS', 'Mala S.', 'Brand']])}</div></div>
+    const compBody = `<div class="field">Competition classification<div class="seg" style="align-self:flex-start">${Object.values(SLIC.COMP_TYPES).map((t, i) => `<button class="${i === (S.ctype || 0) ? 'on' : ''}" data-ct="${i}" title="${t.desc}">${t.singular}</button>`).join('')}</div><small style="color:var(--slate)">${Object.values(SLIC.COMP_TYPES)[S.ctype || 0].desc} Who may enter is set under Participation.</small></div><div class="form-grid"><div class="panel" style="display:flex;flex-direction:column;gap:10px"><span class="lbl">ENTRY REVIEWERS</span>${ppl([['AK', 'Asanka Kumara', 'Marketing'], ['NF', 'Nadeesha Fernando', 'HR']])}</div><div class="panel" style="display:flex;flex-direction:column;gap:10px"><span class="lbl">JUDGING PANEL</span>${ppl([['PW', 'Priyanka W.', 'Panel chair'], ['RJ', 'Rohan Jayasuriya', 'External artist'], ['MS', 'Mala S.', 'Brand']])}</div></div>
       <div class="field">Approval levels<div class="seg" style="align-self:flex-start">${['Single-level', 'Multi-level (review → judge → publisher)'].map((n, i) => `<button class="${i === S.lvl ? 'on' : ''}" data-l="${i}">${n}</button>`).join('')}</div></div>
       <div class="field">Award structure (this competition only)<div style="display:flex;gap:8px;flex-wrap:wrap">${['Overall Winner', 'Gold', 'Silver', 'Bronze', 'Merit × 5', "People's Choice"].map((a, i) => `<span class="pill" style="padding:9px 14px;background:${i < 2 ? '#F6EAC9' : '#F2F6F7'};color:${i < 2 ? '#6B4E12' : '#3E5560'};text-transform:none;letter-spacing:0">${a}</span>`).join('')}<span class="pill" style="padding:9px 14px;border:1px dashed #C9A45C;color:#8A6A1E">+ Add award</span></div></div>
       <div class="panel" style="background:#FFF8EE;border-color:#F3DDB8;font-size:13.5px;color:#5E4A26">Results are never published automatically when judging closes. A Publisher must preview and schedule them.</div>`;
@@ -47,6 +47,7 @@
       <div class="panel" style="display:flex;flex-direction:column;gap:10px">${ph(isEv ? 'xm-team' : 'an-lamp', { style: 'height:130px;border-radius:10px' })}<b style="font:600 18px var(--serif)">${isEv ? 'Christmas Celebrations 2026' : 'Anniversary Poster Competition'}</b>${(isEv ? [['Dates', '1 – 25 Dec 2026'], ['Uploads', '12 Dec, 23:59 close'], ['Limit', '20 photos / branch'], ['Organiser', 'HR · Ruwani Silva']] : [['Categories', 'Employees · Under 16'], ['Entries', '1 per participant'], ['Closes', '15 Jan 2027'], ['Consent', 'Guardian required < 16']]).map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding-top:8px;border-top:1px solid #EEF4F6"><span style="color:var(--muted)">${k}</span><b>${v}</b></div>`).join('')}<span class="pill s-draft" style="white-space:normal;line-height:1.3">Submission: Not yet open · Gallery: Draft</span></div></div>`);
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.part = +b.dataset.p; wizard(isEv); });
     document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { S.lvl = +b.dataset.l; wizard(isEv); });
+    document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { S.ctype = +b.dataset.ct; wizard(isEv); });
   }
 
   const RV = [['an-lamp', 'Kandy', 'Pending'], ['an-cake1', 'Kandy', 'Pending'], ['an-team', 'Matale', 'Approved'], ['an-award', 'Kandy', 'Pending'], ['an-winners', 'Nuwara Eliya', 'Changes'], ['an-trophy-team', 'Kandy', 'Pending'], ['an-cake3', 'Matale', 'Pending'], ['an-cake2', 'Kandy', 'Approved'], ['tm-1', 'Gampola', 'Pending'], ['tm-3', 'Kandy', 'Pending'], ['ny-games', 'Kandy', 'Rejected'], ['fa-1', 'Matale', 'Pending'], ['tr-1', 'Kandy', 'Pending'], ['sp-relay2', 'Gampola', 'Approved'], ['vs-lotus', 'Kandy', 'Pending']];
@@ -224,19 +225,19 @@
 
   /* ---------------- router ---------------- */
   /* ---------------- HOMEPAGE SHOWCASE ----------------
-     Ordered list of events / public / employee competitions for the homepage slider. Items reference their record;
+     Ordered list of events / open / internal competitions for the homepage slider. Items reference their record;
      overrides are optional. Prototype storage: draft + published copies in this browser (SLIC.SHOWCASE_KEYS) —
      replace load/save with the publishing API. Publishing validates every enabled item with SLIC.resolveShowcaseItem. */
   const HS = { items: null, msg: '', addType: 'event', addQ: '', open: '' };
-  const HS_TYPES = [['event', 'Event'], ['publicCompetition', 'Public Competition'], ['employeeCompetition', 'Employee Competition']];
+  const HS_TYPES = SLIC.SHOWCASE_TYPES;
   const hsStore = { get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
   const hsCatalog = type => type === 'event'
     ? SLIC.EVENTS.filter(e => e.photos.length && ((e.publishing || {}).visibility || 'public') === 'public').map(e => ({ ref: e.key, title: e.name, cover: e.cover, media: e.photos.map(([f]) => f.split('/').pop()) }))
-    : SLIC.DATA.competitions.filter(c => c.visibility === 'public' && c.type === (type === 'publicCompetition' ? 'public' : 'employee'))
+    : SLIC.DATA.competitions.filter(c => c.visibility === 'public' && c.type === (Object.entries(SLIC.COMP_TYPES).find(([, t]) => t.showcase === type) || [])[0])
       .map(c => ({ ref: c.slug, title: c.title, cover: c.cover, media: [...new Set((c.entries || []).filter(x => x.visibility === 'public' && x.media).map(x => x.media))] }));
   function showcase() {
     if (!HS.items) HS.items = JSON.parse(JSON.stringify(hsStore.get(SLIC.SHOWCASE_KEYS.draft) || hsStore.get(SLIC.SHOWCASE_KEYS.published) || SLIC.HOME.showcase || []));
-    HS.items.forEach((it, i) => it.order = i + 1);
+    HS.items.forEach((it, i) => { it.order = i + 1; it.type = SLIC.showcaseType(it.type); });   // older saved lists used public/employee ids
     const pub = hsStore.get(SLIC.SHOWCASE_KEYS.published), dirty = JSON.stringify(HS.items) !== JSON.stringify(pub || SLIC.HOME.showcase || []);
     const typeLabel = t => (HS_TYPES.find(x => x[0] === t) || [, t])[1];
     const row = (it, i) => {

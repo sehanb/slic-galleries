@@ -1,0 +1,142 @@
+/* SLIC General — mobile page layouts (≤767px; loaded with a media attribute, desktop never sees it).
+   Homepage + competition showcases, Events, Gallery, competition directories / pages, Winners Wall. */
+
+/* ---- featured showcase (homepage + competition landing pages): compact title, portrait collage templates ---- */
+.home-band{padding:14px var(--m-pad) 46px!important}
+.home-band .eyebrow{font-size:10px;letter-spacing:.22em;gap:8px}
+.home-band .eyebrow::before,.home-band .eyebrow::after{width:18px}
+.home-band h1{font-size:clamp(23px,6.6vw,29px)!important;line-height:1.15;margin:8px 0 4px!important}
+.home-band p{font-size:13.5px!important;line-height:1.4}
+.cp-landing .cp-band{padding-top:34px!important}
+.stage{margin-top:-36px!important;padding:0 var(--m-pad)!important}
+.stage .arrow{display:none}
+.stage-frame{padding:6px!important;border-radius:16px!important}
+/* the collage keeps one stable height; the template is chosen by how many approved images the slide has */
+.home-screen .collage{height:clamp(300px,118vw,60dvh);grid-template-columns:1fr 1fr!important;grid-auto-rows:auto!important;gap:7px!important}
+.home-screen .collage .ph{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;height:auto!important;border-radius:10px!important;min-height:0}
+.home-screen .collage .ph:nth-child(n+6){display:none!important}
+/* D · single image */
+.home-screen .collage:has(> .ph:only-child){grid-template-rows:1fr!important}
+.home-screen .collage:has(> .ph:only-child) > .ph{grid-column:1 / -1!important}
+/* two images: stacked */
+.home-screen .collage:has(> .ph:nth-child(2):last-child){grid-template-rows:1fr 1fr!important}
+.home-screen .collage:has(> .ph:nth-child(2):last-child) > .ph{grid-column:1 / -1!important}
+/* A · main image + two supporting */
+.home-screen .collage:has(> .ph:nth-child(3):last-child){grid-template-rows:1.35fr 1fr!important}
+.home-screen .collage:has(> .ph:nth-child(3):last-child) > .ph:first-child{grid-column:1 / -1!important}
+/* C · four-image 2×2 */
+.home-screen .collage:has(> .ph:nth-child(4):last-child){grid-template-rows:1fr 1fr!important}
+/* A+ · main image + four supporting (5 or more images; extra images are not shown on mobile) */
+.home-screen .collage:has(> .ph:nth-child(5)){grid-template-rows:1.3fr 1fr 1fr!important}
+.home-screen .collage:has(> .ph:nth-child(5)) > .ph:first-child{grid-column:1 / -1!important}
+/* B · artwork: shown whole on a light mat, never cropped */
+.home-screen .collage.hs-art .ph,.home-screen .collage.cp-art .ph{padding:6px!important;background:#F7F2E7}
+.home-screen .collage.hs-art .ph .main,.home-screen .collage.cp-art .ph .main{object-fit:contain!important}
+.home-screen .collage .hs-award{left:6px;top:6px;padding:4px 8px;font-size:9px}
+/* controls: names (scrollable), dots + play, full-width action */
+.home-bar{flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px var(--m-pad) 6px!important}
+.home-bar .bar-left{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+.home-bar .bar-left > span[style],.cp-sep{display:none!important}
+.home-bar .ev-nav{display:flex;flex-wrap:nowrap!important;gap:14px!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important;padding:2px 2px 4px;scroll-snap-type:x proximity}
+.home-bar .ev-nav::-webkit-scrollbar{display:none}
+.home-bar .ev-nav button{font-size:15px!important;scroll-snap-align:center}
+.home-bar .ev-nav .dia{flex:none}
+.home-bar .dots{align-self:center}
+.home-bar .bar-left{position:relative}
+.home-bar .play{position:absolute;right:0;bottom:-6px;width:32px!important;height:32px!important}
+.home-bar .btn,.cp-actions .btn{width:100%;height:48px;border-radius:14px}
+.cp-actions{flex-direction:column-reverse!important;align-items:stretch!important;gap:8px!important}
+.cp-actions .cp-all{text-align:center;font-size:13.5px}
+.cp-kicker{font-size:10.5px!important}
+.cp-explore{display:none}
+.collage{transition:opacity .35s ease,transform .4s ease}
+
+/* ---- Events ---- */
+.evp:not(.cpp):not(.cpl) .evp-filters .gfs{display:none}
+.evp .evp-filters .gfs-bar{overflow:visible;border-radius:12px}
+.evp:not(.cpp):not(.cpl) .evp-status{flex:1;margin:5px;display:flex}
+.evp:not(.cpp):not(.cpl) .evp-status button{flex:1;height:38px;padding:0 6px;font-size:13px}
+.wrap.wide.evp .evp-filters{margin-bottom:10px}
+.evp-head{gap:10px}
+.evp-head h2{font-size:19px!important}
+.evp-feat{border-radius:14px}
+.evp-feat-info{padding:14px!important;gap:8px!important}
+.evp-feat-info h3{font-size:21px!important}
+.evp-btn{width:100%;justify-content:center;height:44px}
+.evp-grid{gap:10px!important}
+.evp-card{border-radius:10px;box-shadow:none}
+.evp-sec{margin-bottom:22px}
+@media (max-width:339px){.evp-grid{grid-template-columns:1fr!important}}
+
+/* ---- competition directories: the mobile Filter sheet replaces the toolbar ---- */
+.cpp .evp-filters{display:none}
+.cpp{padding-top:14px}
+
+/* ---- Gallery (branch / department explorer) ---- */
+.g2.wrap.wide{padding-left:10px!important;padding-right:10px!important}
+.g2 .g2-panel{padding:10px!important;gap:8px!important}
+.g2 .xp-mapbox:not([open]) .xp-map-content{display:none}
+.g2 .xp-mapbox summary{display:flex!important;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:1px solid #D3E8EE;border-radius:10px;background:#fff;font:600 14px var(--sans);color:var(--m-navy);list-style:none;cursor:pointer}
+.g2 .xp-mapbox summary::-webkit-details-marker{display:none}
+.g2 .xp-mapbox summary::after{content:"Show map";width:auto!important;height:auto!important;margin:0!important;border:0!important;transform:none!important;white-space:nowrap;font:600 12.5px var(--sans);color:var(--m-teal)}
+.g2 .xp-mapbox[open] summary::after{content:"Hide map"}
+.g2 .xp-mapbox[open] summary{margin-bottom:8px}
+.g2 .xp-map{aspect-ratio:3 / 4;height:auto!important;min-height:0!important;touch-action:none}
+.g2 .g2-toolbar .xp-sort{display:none}
+.g2 .g2-toolbar{padding:10px 12px!important}
+.g2 #xg .ig-grid{margin-top:2px}
+
+/* ---- competition page ---- */
+.cpd.wrap.wide{padding-left:10px!important;padding-right:10px!important}
+.cpd-panel{border-radius:14px!important}
+.cpd-main{padding:10px 8px 2px!important}
+.cpw-wall .t-overall{column-span:all;margin-bottom:16px}
+.cpw-head h2{font-size:20px!important}
+.cpw-lede{font-size:12.5px;margin-bottom:12px}
+.cpw-tag{left:6px;top:6px;height:22px;padding:0 7px;font-size:9px;letter-spacing:.08em}
+.cpw-t{font-size:14.5px!important}
+.cpw-w{font-size:12px}
+
+/* page titles: compact on phones */
+.page-hero h1{font-size:clamp(24px,7vw,30px)!important}
+.page-hero p{font-size:13.5px}
+/* single-image slides: size the frame to a photo-friendly ratio instead of a tall empty mat */
+.home-screen .collage:has(> .ph:only-child){height:auto!important;aspect-ratio:4 / 3}
+
+/* ---- Gallery: photography first. The filter panel + Sort live in the Search & Filter sheet (js/mobile/mobile-gallery.js);
+   the page keeps only a compact borderless heading with a small filter icon, then the photographs. ---- */
+.g2.xp > .g2-panel,.g2 .g2-toolbar .xp-sort{display:none!important}
+.g2.wrap.wide{padding-left:10px!important;padding-right:10px!important;margin-top:0!important;padding-top:4px!important}
+.g2 .g2-toolbar{display:flex!important;align-items:center!important;gap:10px;padding:2px 2px 8px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.g2 .g2-toolbar .xp-info{flex:1;min-width:0}
+.g2 .g2-toolbar h2{margin:0!important;font:600 23px/1.15 var(--serif)!important;color:var(--m-navy)}
+.g2 .g2-toolbar p{margin:3px 0 0!important;font-size:12.5px!important;color:#6E8790!important}
+.m-gsum{margin:0 2px 8px!important}
+.m-gsum .m-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.m-gsum .m-chips::-webkit-scrollbar{display:none}
+.g2 #xg .ig-grid{margin-top:0}
+.g2 #xg .ig-grid,.g2 #xg .ig-col{gap:7px!important}
+/* inside the sheet: the real panel, without its desktop card / sticky sizing */
+.m-g2.g2{display:block;padding:0;margin:0}
+.m-g2 .g2-panel{position:static!important;height:auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;gap:12px!important}
+.m-g2 .xp-mapbox[open] .xp-map{aspect-ratio:4 / 5}
+.m-g2 .m-gsort{margin-top:14px}
+.m-gsheet .m-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+.m-gsheet .m-more svg{width:16px;height:16px}
+/* Filter pill (right of the gallery heading); a gold dot marks active filters */
+.m-gfilter{flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border:0;border-radius:19px;background:linear-gradient(135deg,#08465D,#00707D);color:#fff;font:600 13.5px var(--sans);box-shadow:0 6px 14px -8px rgba(8,70,93,.65);cursor:pointer;transition:transform .15s ease}
+.m-gfilter:active{transform:scale(.96)}
+.m-gfilter svg{width:16px;height:16px}
+.m-gfilter .m-dot{display:none;position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:#E0B85C;box-shadow:0 0 0 2px #0A5566}
+.m-gfilter.on{background:linear-gradient(135deg,#008493,#00A3AE)}
+.m-gfilter.on .m-dot{display:block}
+/* compact Gallery banner: content appears sooner */
+body.is-g2 .site-header{padding-bottom:0!important}
+body.is-g2 .page-hero{padding-top:6px!important;padding-bottom:14px!important;min-height:0!important}
+body.is-g2 .page-hero .eyebrow{margin-bottom:4px!important}
+body.is-g2 .page-hero h1{margin:4px 0 2px!important;font-size:clamp(24px,7vw,28px)!important}
+body.is-g2 .page-hero p{margin:0!important;font-size:13px!important;line-height:1.35}
+body.is-g2 .g2.wrap.wide{padding-top:2px!important}
+.g2 .g2-toolbar{padding:0 2px 8px!important}
+.g2 .g2-toolbar h2{font-size:22px!important}
+.g2 .g2-toolbar p{margin-top:1px!important}

@@ -1,7 +1,6 @@
-/* SLIC General — Gallery 2: alternative editorial design of the Branch & Department Explorer (route #/gallery-2).
-   Temporary, for comparing designs. It only supplies markup + wording; all behaviour (filters, map, shuffle,
-   infinite scrolling, viewer) is the shared explorer in public.js, and all styling is scoped under .g2 in css/gallery2.css.
-   To remove: delete this file, css/gallery2.css, their two tags in index.html and the 'Gallery 2' nav item in common.js.
+/* SLIC General — Gallery page (route #/gallery): branch / department photo explorer (formerly "Gallery 2").
+   It only supplies markup + wording; all behaviour (filters, map, shuffle, infinite scrolling, viewer) is the shared
+   explorer logic in public.js, and all styling is scoped under .g2 in css/gallery2.css.
    Load order: after common.js / branch-map.js, before public.js. */
 (function () {
   const ic = (d, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -19,8 +18,8 @@
   };
 
   SLIC.pageVariants = SLIC.pageVariants || {};
-  SLIC.pageVariants['gallery-2'] = {
-    key: 'g2', nav: 'Gallery 2', bodyClass: 'is-g2', allEvents: 'All events',
+  SLIC.pageVariants['gallery'] = {
+    key: 'g2', nav: 'Gallery', bodyClass: 'is-g2', allEvents: 'All events',
     branchLabel: (b, total) => b || `All ${total} branches`,
     mapStatus: (n, total) => n ? `${n} of ${total} locations shown` : 'Map locations unavailable',
     /* same element ids / data attributes as the Branch Explorer, so the shared logic drives it */

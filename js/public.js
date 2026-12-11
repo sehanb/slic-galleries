@@ -48,7 +48,7 @@
   function show(i, first) {
     i = (i + EVS.length) % EVS.length; state.ev = i; const tok = ++state.tok; const ev = EVS[i];
     paint(); const col = document.getElementById('collage'); if (!col) return; col.classList.add('fade');
-    clearInterval(state.timer); state.timer = setInterval(() => { if (state.playing && document.getElementById('collage')) show(state.ev + 1); }, ev.duration || 6500);   // per-slide duration
+    clearInterval(state.timer); state.timer = setInterval(() => { if (state.playing && document.getElementById('collage') && !document.body.classList.contains('m-sheet-open')) show(state.ev + 1); }, ev.duration || 6500);   // per-slide duration
     const n = Math.max(1, Math.min(9, ev.show, ev.photos.length)), list = ev.photos.slice(0, n), L = LAYOUTS[n] || { 1: ['1/1/3/13'], 2: ['1/1/3/8', '1/8/3/13'] }[n];
     const slow = setTimeout(() => tok === state.tok && document.getElementById('loader')?.classList.remove('hidden'), first ? 0 : 350);
     Promise.all([preload(list.flatMap(([p]) => [src(p), src(p, true)])), new Promise(r => setTimeout(r, first ? 0 : 420))]).then(() => {
@@ -278,20 +278,6 @@
   const applied = () => { FP.active = null; renderFilters(); onApplied && onApplied(); };
   const clearAll = () => { Object.values(DEFAULTS).forEach(f => f()); applied(); };
 
-  function gallery() {
-    FP.active = null; FP.ui = {};
-    app.innerHTML = header('Gallery') + pageHero({ eyebrow: 'Memories that bring us together', hi: 'Our', post: ' Photo Gallery', sub: 'Explore moments captured by our branches, departments and people.' }) + `
-      <main class="wrap wide overlap" style="padding-bottom:40px"><div class="gf-wrap" id="gf"></div><div id="gGrid"></div></main>` + footer();
-    MOUNTS = []; F = G; onApplied = () => G.feed && G.feed.reload();
-    mountFilters(document.getElementById('gf'), ['event', 'branch', 'dept', 'sort']);
-    document.getElementById('gGrid').addEventListener('click', e => { if (e.target.closest('[data-fp-clearall]')) clearAll(); });
-    G.feed = SLIC.infiniteGallery(document.getElementById('gGrid'), {
-      title: 'Photo Gallery', showEvent: true,
-      query: () => ({ eventId: G.event, year: G.year, branchId: G.branch, departmentId: G.dept, sort: G.sort, seed: G.seed }),
-      empty: `<div class="gf-empty">${icon('album')}<h3>No photographs match these filters</h3><p>Try removing a filter to see more of the gallery.</p><button class="btn ghost" data-fp-clearall>Clear all filters</button></div>`
-    });
-    renderFilters();
-  }
   /* outside click / Escape close the active panel; the selection is kept */
   document.addEventListener('click', e => { if (FP.active && MOUNTS.some(m => document.body.contains(m.el)) && !MOUNTS.some(m => m.el.contains(e.target))) setPanel(null); });
   document.addEventListener('keydown', e => {
@@ -415,43 +401,6 @@
   const MASTER = SLIC.DATA.branchMaster;                       // 142 branches with coordinates (data/branches-master.json)
   const byName = Object.fromEntries(MASTER.map(b => [b.branchName, b]));
 
-  /* Branch Explorer page configuration. Other designs (e.g. Gallery 2 in js/gallery2.js) supply their own
-     markup with the same element ids and reuse every behaviour below. */
-  const EXPLORER_V = {
-    key: 'explorer', nav: 'Branch Explorer',
-    markup: () => pageHero({ cls: 'hero-tight', eyebrow: 'Connected across Sri Lanka', hi: 'Explore', post: ' Our Branches', sub: 'Discover memorable moments from our branches across the island.' }) + `
-      <div class="wrap wide overlap xp">
-        <aside class="xp-panel" aria-label="Choose what to explore">
-          <div class="gf-wrap xp-event" id="xf"></div>
-          <div class="xp-toggle" role="tablist" aria-label="Explore by">
-            <button role="tab" data-xm="branch">${icon('branch')}By Branch</button><button role="tab" data-xm="dept">${icon('dept')}By Department</button>
-          </div>
-          <section class="xp-branch">
-            <div class="xp-directory">
-              <button type="button" class="xp-directory-button" data-xall aria-haspopup="dialog" aria-expanded="false">${icon('branch')}<span id="xBranchLabel">View all ${MASTER.length} branches</span><i aria-hidden="true"></i></button>
-              <button type="button" class="xp-directory-clear" data-xreset aria-label="Clear branch selection" hidden>${icon('x')}</button>
-            </div>
-            <details class="xp-mapbox" open><summary>Choose on the map</summary>
-              <div class="xp-map-content">
-                <div class="xp-map" id="xmap" role="region" aria-label="Map of SLIC General branches in Sri Lanka"><div class="xp-map-msg">Loading map…</div></div>
-                <div class="xp-legend"><span><i class="bpin on"></i>Available</span><span><i class="bpin sel"></i>Selected</span><span><i class="bpin off"></i>No photos</span></div>
-                <p class="xp-map-status" id="xmap-status" hidden></p>
-              </div>
-            </details>
-          </section>
-          <section class="xp-dept" hidden>
-            <div class="xp-search"><label class="fp-search">${icon('search')}<input id="xdq" placeholder="Search departments…" autocomplete="off" aria-label="Search departments"><button class="fp-clear-q" data-xclear="d" aria-label="Clear search" hidden>${icon('x')}</button></label></div>
-            <div class="xp-dirlist" id="xdl" role="listbox" aria-label="Departments"></div>
-          </section>
-        </aside>
-        <section class="xp-main">
-          <div class="xp-head"><div class="xp-info"><h2 id="xTitle"></h2><p id="xSub"></p></div><div class="gf-wrap xp-sort" id="xs"></div></div>
-          <div id="xg"></div>
-        </section>
-      </div>`
-  };
-  const explorer = () => explorerPage(EXPLORER_V);
-
   function explorerPage(V) {
     X = XS[V.key] || (XS[V.key] = makeX());
     FP.active = null; FP.ui = {}; MOUNTS = []; F = X; X.focused = null;
@@ -552,7 +501,7 @@
     $('xdq').addEventListener('input', e => { X.dq = e.target.value; app.querySelector('[data-xclear="d"]').hidden = !X.dq; deptList(d0()); });
 
     X.feed = SLIC.infiniteGallery($('xg'), {
-      showEvent: true, get title() { return $('xTitle') ? $('xTitle').textContent : 'Branch Explorer'; },
+      showEvent: true, get title() { return $('xTitle') ? $('xTitle').textContent : 'Photo Gallery'; },
       query: () => ({ eventId: X.event, year: X.year, branchId: X.branch, departmentId: X.dept, sort: X.sort, seed: X.seed }),
       empty: `<div class="gf-empty">${icon('album')}<h3>No photographs here yet</h3><p>Try another event, branch or department.</p></div>`
     });
@@ -561,15 +510,15 @@
 
   /* ---------------- COMPETITIONS ---------------- */
   /* Public showcase only (no entry / judging / deadline status). Two experiences share every component:
-       #/competitions/public · #/competitions/employee            full-screen featured slider
-       #/competitions/public/all · #/competitions/employee/all    directory
+       #/competitions/open · #/competitions/internal            full-screen featured slider
+       #/competitions/open/all · #/competitions/internal/all    directory   (old /public and /employee links redirect)
        #/competition?id=<slug>                                    one reusable competition page
      Data: data/competitions.json — details + presentation (display, theme, collage, featuredOrder, labels, galleryUrl)
      + categories + entries (approved public fields only) + recognitions (title, optional rank, order). */
   const CTYPE = {
-    public: { label: 'Public Competitions', short: 'Public', hi: 'Public', tag: 'Celebrating creativity in our community.', interval: 7000,
+    open: { ...SLIC.COMP_TYPES.open, hi: 'Open', tag: SLIC.COMP_TYPES.open.desc, interval: 7000,
       theme: { bg: 'linear-gradient(110deg,#DCEFFB 0%,#EEEBFA 50%,#FBF0DB 100%)', eye: '#B08A3A', title: '#304D80', hiC: '#C49A43', sub: '#5C6B85', btnBg: '#304D80', btnFg: '#FFFFFF' } },
-    employee: { label: 'Employee Competitions', short: 'Employee', hi: 'Employee', tag: 'Recognising talent across our teams.', interval: 7000,
+    internal: { ...SLIC.COMP_TYPES.internal, hi: 'Internal', tag: SLIC.COMP_TYPES.internal.desc, interval: 7000,
       theme: { bg: 'linear-gradient(110deg,#D9EDF4 0%,#E7F3F3 65%,#E8EEF6 100%)', eye: '#A9852F', title: '#103F55', hiC: '#B8913A', sub: '#4E6873', btnBg: 'linear-gradient(135deg,#103F55,#007F89)', btnFg: '#FFFFFF' } }
   };
   const COMPS = SLIC.DATA.competitions.filter(c => c.visibility === 'public' && CTYPE[c.type]);
@@ -631,7 +580,7 @@
     const step = d => { const sets = collageSets(FEAT[CS.i]); if (d > 0 && CS.set + 1 < sets.length) show(CS.i, CS.set + 1); else show(CS.i + d); };
     const restart = () => { clearInterval(CS.timer); CS.timer = setInterval(() => {
       if (!$('cpCollage')) return clearInterval(CS.timer);
-      if (CS.playing && !document.querySelector('.viewer') && !matchMedia('(prefers-reduced-motion: reduce)').matches) step(1); }, (FEAT[CS.i] && FEAT[CS.i].interval) || T.interval); };
+      if (CS.playing && !document.querySelector('.viewer') && !document.body.classList.contains('m-sheet-open') && !matchMedia('(prefers-reduced-motion: reduce)').matches) step(1); }, (FEAT[CS.i] && FEAT[CS.i].interval) || T.interval); };
     const manual = fn => { fn(); restart(); };          // manual navigation restarts the countdown
     if (!FEAT.length) { const t = T.theme; $('cpEye').textContent = T.tag; $('cpEye').style.color = t.eye; $('cpTitle').innerHTML = `<em style="font-style:italic;color:${t.hiC}">${esc(T.hi)}</em> Competitions`; $('cpTitle').style.color = t.title; return; }
     $('cpPrev').onclick = () => manual(() => show(CS.i - 1)); $('cpNext').onclick = () => manual(() => show(CS.i + 1));
@@ -697,7 +646,7 @@
   function competition() {
     const id = new URLSearchParams(location.hash.split('?')[1] || '').get('id');
     const c = COMPS.find(x => x.slug === id);
-    if (!c) { app.innerHTML = header('Competitions') + `<main class="wrap" style="padding:60px 0"><div class="gf-empty"><h3>Competition not found</h3><a class="btn ghost" href="#/competitions/public">Public competitions</a></div></main>` + footer(); return; }
+    if (!c) { app.innerHTML = header('Competitions') + `<main class="wrap" style="padding:60px 0"><div class="gf-empty"><h3>Competition not found</h3><a class="btn ghost" href="#/competitions/open">${SLIC.COMP_TYPES.open.label}</a></div></main>` + footer(); return; }
     if (CD.key !== c.slug) Object.assign(CD, { key: c.slug, mode: '', cat: '', q: '', wi: 0 });
     const T = CTYPE[c.type], t = { ...T.theme, ...(c.theme || {}) }, d = c.display || {}, L = c.labels || {};
     const entries = (c.entries || []).filter(e => e.visibility === 'public' && e.media), byId = Object.fromEntries(entries.map(e => [e.id, e]));
@@ -774,11 +723,17 @@
   }
 
   /* ---------------- router ---------------- */
-  const ROUTES = { home, events, event: eventGallery, gallery, explorer, competition,
-    competitions: () => location.replace('#/competitions/public'),
-    'competitions/public': () => compLanding('public'), 'competitions/employee': () => compLanding('employee'),
-    'competitions/public/all': () => compDirectory('public'), 'competitions/employee/all': () => compDirectory('employee') };
-  const VARIANTS = { explorer: EXPLORER_V, ...(SLIC.pageVariants || {}) };
+  const ROUTES = { home, events, event: eventGallery, competition,
+    explorer: () => location.replace('#/gallery'), 'gallery-2': () => location.replace('#/gallery'),   // old links → the Gallery
+    competitions: () => location.replace('#/competitions/open'),
+    'competitions/open': () => compLanding('open'), 'competitions/internal': () => compLanding('internal'),
+    'competitions/open/all': () => compDirectory('open'), 'competitions/internal/all': () => compDirectory('internal') };
+  /* backward-compatible aliases for the previous classification routes */
+  [['public', 'open'], ['employee', 'internal'], ['staff', 'internal']].forEach(([o, n]) => {
+    ROUTES['competitions/' + o] = () => location.replace('#/competitions/' + n);
+    ROUTES['competitions/' + o + '/all'] = () => location.replace('#/competitions/' + n + '/all');
+  });
+  const VARIANTS = { ...(SLIC.pageVariants || {}) };   // the Gallery (js/gallery2.js) runs on the shared explorer page logic
   Object.entries(SLIC.pageVariants || {}).forEach(([route, V]) => { ROUTES[route] = () => explorerPage(V); });
   function route() {
     const r = (location.hash.replace('#/', '') || 'home').split('?')[0];
@@ -787,13 +742,12 @@
     X.disposePanel?.();
     X.disposePanel = null;
     if (r !== 'home') clearInterval(state.timer);
-    const landing = /^competitions\/(public|employee)$/.test(r);   // competition showcases use the homepage full-screen layout
+    const landing = /^competitions\/(open|internal)$/.test(r);   // competition showcases use the homepage full-screen layout
     document.body.classList.toggle('is-home', !ROUTES[r] || r === 'home' || landing);
     document.body.classList.toggle('is-cp-landing', landing);
     if (r !== 'competition') document.body.classList.remove('cpd-fit');
     if (!landing) CS.keys = null;
     if (r !== 'home') state.keys = null;
-    if (r === 'gallery') G.seed = SLIC.newSeed();
     if (VARIANTS[r]) (XS[VARIANTS[r].key] || (XS[VARIANTS[r].key] = makeX())).seed = SLIC.newSeed();   // fresh shuffle per visit
     Object.values(VARIANTS).forEach(V => V.bodyClass && document.body.classList.toggle(V.bodyClass, VARIANTS[r] === V));
     if (r === 'event') { E.seed = SLIC.newSeed(); E.tab = 'all'; }
@@ -801,5 +755,46 @@
     if (!landing) clearInterval(CS.timer);
     (ROUTES[r] || home)(); window.scrollTo(0, 0);
   }
+
+  /* ---------------- shared search hook (used by the mobile search sheet, js/mobile/mobile-search.js) ----------------
+     The sheet is only a different UI: it writes into the same page filter states (Events, Gallery, competition
+     directories) and opens the existing page, so there is one search / filtering implementation. */
+  SLIC.search = {
+    options() {
+      const V = eventModel();
+      return {
+        years: [...new Set(V.map(v => v.year))].sort().reverse(), months: [...new Set(V.map(v => v.month))].sort(), monthNames: MONTHS,
+        eventCats: [...new Set(V.map(v => v.cat).filter(Boolean))].sort(),
+        galleryEvents: SLIC.EVENTS.filter(e => e.photos.length).map(e => ({ key: e.key, name: e.name, year: e.year })),
+        provinces: SLIC.DATA.branchDirectory.provinces.map(p => ({ name: p.name, branches: p.branches.map(b => b[0]) })),
+        departments: SLIC.DATA.departments.map(d => d.name),
+        compTypes: Object.entries(SLIC.COMP_TYPES).map(([k, t]) => [k, t.label]),
+        compYears: [...new Set(COMPS.map(c => String(c.year)))].sort().reverse(), compCats: [...new Set(COMPS.map(c => c.category).filter(Boolean))].sort()
+      };
+    },
+    state() {                                   // current selections, so the sheet opens with what is applied
+      const g = XS.g2 || makeX();
+      return { events: { q: EVP.q, status: EVP.status, year: EVP.year, month: EVP.month, cat: EVP.cat },
+        gallery: { event: g.event, year: g.year, mode: g.mode, branch: g._b || '', dept: g._d || '' },
+        competitions: { q: CPF.q || '', type: CPF.type || 'open', year: CPF.year || '', cat: CPF.cat || '' } };
+    },
+    apply(scope, o) {
+      let to;
+      if (scope === 'competitions') { Object.assign(CPF, { type: o.type || 'open', q: o.q || '', year: o.year || '', month: '', cat: o.cat || '' }); to = `#/competitions/${CPF.type}/all`; }
+      else if (scope === 'gallery') {
+        const g = XS.g2 || (XS.g2 = makeX());
+        Object.assign(g, { event: o.event || '', year: o.event ? String((SLIC.EVENTS.find(e => e.key === o.event) || {}).year || '') : o.year || '', mode: o.dept && !o.branch ? 'dept' : 'branch' });
+        g.branch = o.branch || null; g._d = o.dept || ''; to = '#/gallery';
+      } else { Object.assign(EVP, { q: o.q || '', status: o.status || '', year: o.year || '', month: o.month || '', cat: o.cat || '' }); to = '#/events'; }
+      if (location.hash === to) route(); else location.hash = to;
+    },
+    count(scope, o) {                            // live result count for the sheet's primary button
+      if (scope === 'competitions') return COMPS.filter(c => c.type === (o.type || 'open') && (!o.year || String(c.year) === o.year) && (!o.cat || c.category === o.cat)
+        && (!o.q || [c.title, c.short, c.description, c.category, c.year].join(' ').toLowerCase().includes(o.q.trim().toLowerCase()))).length;
+      if (scope === 'gallery') return SLIC.countGalleryPhotos({ eventId: o.event || '', year: o.event ? '' : o.year || '', branchId: o.branch || null, departmentId: o.dept || '' });
+      const V = eventModel(); return V.filter(v => evMatch(v, { q: o.q || '', status: o.status || '', year: o.year || '', month: o.month || '', cat: o.cat || '', branch: null, dept: '' })).length;
+    }
+  };
+
   window.addEventListener('hashchange', route); route();
 })();

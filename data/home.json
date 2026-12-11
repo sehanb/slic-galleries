@@ -105,7 +105,7 @@
     },
     {
       "id": "sc-art",
-      "type": "publicCompetition",
+      "type": "openCompetition",
       "ref": "road-safety-art-2026",
       "enabled": true,
       "order": 2,
@@ -122,7 +122,7 @@
     },
     {
       "id": "sc-decor",
-      "type": "employeeCompetition",
+      "type": "internalCompetition",
       "ref": "branch-christmas-decor-2025",
       "enabled": true,
       "order": 4,
