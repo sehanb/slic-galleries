@@ -6,8 +6,7 @@
    public gallery · selection, scores and awards live in the judging module. Approval never publishes anything. */
 (function () {
   const { esc, ic, pill, fmt } = ADM;
-  /* branch → group. Uses the official 16 operational regions once data/GALLERY_REGION_BRANCH.json has them; until then the
-     province directory (SLIC.branchGroups) — never an invented mapping. */
+  /* branch → its official operational region (SLIC.branchGroups → js/data/org.js) — never an invented mapping */
   const groupOf = (() => { let m; return b => { if (!m) { const G = SLIC.branchGroups(); m = { label: G.label, map: {} }; G.groups.forEach(g => g.branches.forEach(([n]) => { m.map[n] = g.name; })); } return b === undefined ? m.label : m.map[b] || '—'; }; })();
   ADM.groupOf = groupOf;
   const typeOf = r => r.kind === 'event' ? 'event' : r.ctype;
@@ -84,7 +83,7 @@
     const JST = { done: 'Fully judged', part: 'Partly judged', none: 'Not judged yet' };
     const jst = (r, i) => { const a = ADM.J.agg(r, i); return a.n && a.complete ? 'done' : a.n ? 'part' : 'none'; };
     const isWin = (r, i) => (r.winners || []).some(w => w.entry === i.id);
-    const GD = SLIC.branchGroups();                                   // official regions once data/GALLERY_REGION_BRANCH.json has them, provinces until then
+    const GD = SLIC.branchGroups();                                   // official operational regions
     const SORTS = [['new', 'Newest first'], ['old', 'Oldest first'], ...(anon ? [['ref', 'Entry reference']] : [['by', 'Participant name'], ['branch', 'Branch']])];
     const CHIP = { text: v => `“${v}”`, rec: v => (recs.find(r => r.kind + ':' + r.id === v) || {}).name, type: v => TYPE_N[v], cat: v => ADM.catName(r0, v), age: ageLbl,
       round: v => 'Shortlisted · ' + ((rounds.find(s => s.id === v) || {}).name || ''), jst: v => JST[v], win: v => v === 'yes' ? 'Winners' : 'Not winners', date: v => 'From ' + fmt(v) };

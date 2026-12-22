@@ -52,6 +52,20 @@ export function validate(ROOT) {
   const mism = [...(T.open_submissions || []).filter(s => ctype[s.competition_id] !== 'OPEN'), ...(T.internal_submissions || []).filter(s => ctype[s.competition_id] !== 'INTERNAL')];
   mism.length ? fail(`${mism.length} submission(s) in the wrong table for their competition type`) : ok('foreign keys resolve; open / internal submissions match their competition type');
 
+  /* region & branch master data: official rows = active with a code and region; inactive legacy rows only keep old references resolving */
+  { const RB = T.region_branch || [], act = RB.filter(b => b.is_active !== false), e = [];
+    const dupOf = f => RB.map(f).filter((v, i, a) => v != null && a.indexOf(v) !== i);
+    if (dupOf(b => b.branch_id).length) e.push('duplicate branch_id ' + dupOf(b => b.branch_id));
+    if (dupOf(b => b.branch_code).length) e.push('duplicate branch_code ' + dupOf(b => b.branch_code));
+    act.filter(b => typeof b.branch_code !== 'string' || (!!b.region_id !== !!b.region_name)).forEach(b => e.push(`${b.branch_name}: active without code, or region id / name incomplete`));
+    const common = act.filter(b => !b.region_id), off = act.filter(b => b.region_id);   // common branches (Head Office) sit outside the regions
+    RB.filter(b => b.is_active === false && b.region_id != null).forEach(b => e.push(`${b.branch_name}: inactive row still has a region`));
+    const rid = {}; act.filter(b => b.region_id).forEach(b => { (rid[b.region_id] = rid[b.region_id] || new Set()).add(b.region_name); });
+    Object.entries(rid).filter(([, s]) => s.size > 1).forEach(([k, s]) => e.push(`region_id ${k} has several names: ${[...s]}`));
+    if (RB.some(b => /miscellaneous/i.test(`${b.branch_name} ${b.region_name}`))) e.push('Miscellaneous is present');
+    act.filter(b => b.location_verified && (b.latitude == null || b.longitude == null)).forEach(b => e.push(`${b.branch_name}: verified without coordinates`));
+    e.length ? e.forEach(fail) : ok(`region & branch master data: ${off.length} branches in ${Object.keys(rid).length} operational regions + ${common.map(b => b.branch_name).join(', ') || 'no'} common branch, ${RB.length - act.length} inactive legacy row(s), ${act.filter(b => !b.location_verified).length} without verified coordinates`); }
+
   /* photographs ↔ folders */
   const parents = [...(T.events || []).map(r => ['event_submissions', 'event_id', r.event_id, r]), ...(T.competitions || []).map(r => [r.competition_type === 'OPEN' ? 'open_submissions' : 'internal_submissions', 'competition_id', r.competition_id, r])];
   const ST = ['pending', 'approved', 'rejected'];

@@ -108,21 +108,22 @@ table; no EPF numbers were invented. Passwords are never stored here. They belon
 
 ### `GALLERY_REGION_BRANCH`
 
-One row per branch. A region is the group of branches sharing a `region_id`.
+One row per branch, from the official master list (`region branches.xls`, rebuilt with `node tools/migrate-branches.mjs`).
+A region is the group of branches sharing a `region_id`; there is no separate regions table. The official structure is
+143 branches in 16 operational regions (Miscellaneous, code 100, is excluded). Head Office is not an operational branch.
+All pages read this table through one utility, `js/data/org.js` (`ORG`).
 
 | Column | Oracle type | Null | Key / notes |
 |---|---|---|---|
-| `branch_id` | VARCHAR2(20) | NOT NULL | **PK**. Existing id (`BR001`…), preserved. |
-| `branch_code` | VARCHAR2(20) | NULL | |
-| `branch_name` | VARCHAR2(120) | NOT NULL | |
-| `region_id` | VARCHAR2(20) | NULL | Official operational region. Pending the official list, so `null` for now. |
-| `region_name` | VARCHAR2(120) | NULL | |
-| `province_name` | VARCHAR2(60) | NULL | Existing data; groups branches until the official regions arrive. |
-| `district_name` | VARCHAR2(60) | NULL | Existing data (the old file called it `region`, but the values are districts). |
-| `latitude` | NUMBER(9,6) | NULL | |
+| `branch_id` | VARCHAR2(20) | NOT NULL | **PK**. Existing ids (`BR001`…) preserved for matched branches; new branches continue the sequence. |
+| `branch_code` | VARCHAR2(20) | NULL | Official branch code, kept as text. Unique. `null` only on inactive legacy rows. |
+| `branch_name` | VARCHAR2(120) | NOT NULL | Official branch name. |
+| `region_id` | NUMBER(3) | NULL | Official operational region (1–16), the same for every branch of a region. |
+| `region_name` | VARCHAR2(120) | NULL | Official region name. |
+| `latitude` | NUMBER(9,6) | NULL | `null` until verified coordinates are added. |
 | `longitude` | NUMBER(9,6) | NULL | |
 | `location_verified` | NUMBER(1) | NOT NULL | 1 when the coordinates match the published branch directions; only these are mapped. |
-| `is_active` | NUMBER(1) | NOT NULL | |
+| `is_active` | NUMBER(1) | NOT NULL | 0 = legacy row kept only so historical records still resolve (no code, no region; never listed). |
 
 ### `GALLERY_DEPARTMENTS`
 

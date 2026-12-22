@@ -48,6 +48,8 @@
     r.part = Object.assign({ branches: 'all', regions: [], branchList: [], depts: 'all', deptList: [], max: r.kind === 'event' ? 20 : 1, reviewers: [], judges: [], online: true, instructions: '',
       aud: 'all', people: [], openAud: ['public'], ageMin: '', ageMax: '', approval: { mode: 'any', min: 2 }, upload: comp ? 'JPG or PNG, up to 10 MB' : 'JPG, PNG or WebP, up to 25 MB' }, r.part || {});
     if (!r.part.approval) r.part.approval = { mode: 'any', min: 2 };
+    /* branches and regions are kept by id (js/data/org.js); older settings that saved a branch name are converted, unknown values are kept as they are */
+    r.part.branchList = (r.part.branchList || []).map(v => ORG.idOf(v) || v); r.part.regions = (r.part.regions || []).map(String);
     r.categories = r.categories || []; r.awards = r.awards || (comp ? ['Winner'] : []);
     r.categories.forEach(c => { if (c.max === undefined) Object.assign(c, { min: 0, max: comp ? 1 : 10, required: false, note: '' }); });
     r.uploads = Object.assign({ mode: r.categories.length ? 'category' : 'general', scope: comp ? 'participant' : 'participant' }, r.uploads || {});
@@ -157,17 +159,16 @@
           ${(r.items || []).some(i => i.status === 'Approved') ? `<button type="button" class="a-btn ghost sm" data-coverpick>${ic('photos', 15)}Choose from photos</button>` : ''}
           ${r.cover ? `<button type="button" class="a-link danger-t" data-coverrm>Remove</button>` : ''}</div></div></div>`); };
 
-  S.part = (r) => { const P = r.part, comp = r.kind === 'competition', open = comp && r.ctype === 'open', G = SLIC.branchGroups(), regionsReady = G.kind === 'region';
+  S.part = (r) => { const P = r.part, comp = r.kind === 'competition', open = comp && r.ctype === 'open';
     if (open) return sec('cfPart', 'corp', 'user', 'Participation & eligibility', '',
       `<div class="a-field">Eligible participants<div class="a-tgl">${[['public', 'General public'], ['customers', 'Customers'], ['families', 'Employee families'], ['children', 'Children'], ['age', 'Specified age groups']].map(([v, n]) => `<label class="a-tg${P.openAud.includes(v) ? ' on' : ''}"><input type="checkbox" data-oa value="${v}"${P.openAud.includes(v) ? ' checked' : ''}>${n}</label>`).join('')}</div></div>
       ${P.openAud.includes('age') || P.openAud.includes('children') ? `<div class="a-g2">${fld('Minimum age', `<input type="number" min="0" max="120" data-p2="ageMin" value="${esc(P.ageMin)}">`)}${fld('Maximum age', `<input type="number" min="0" max="120" data-p2="ageMax" value="${esc(P.ageMax)}">`)}</div>` : ''}
       ${fld('Eligibility note', `<input data-p2="who" value="${esc(P.who || '')}" placeholder="e.g. Children aged 3–15 of customers and employees">`, '', 'Shown to participants')}`);
-    const AUD = [['all', 'All employees'], ['branches', 'All branches'], ['regions', 'Selected regions', !regionsReady, 'Available once the official 16-region list is added in Settings'], ['selbranches', 'Selected branches'], ['depts', 'Selected departments'], ['ho', 'Head Office'], ['people', 'Authorised employees']];
-    const brOpts = SLIC.DATA.branchMaster.filter(b => b.isActive !== false).map(b => [b.branchName, b.branchName]).sort((a, b) => a[1].localeCompare(b[1]));
+    const AUD = [['all', 'All employees'], ['branches', 'All branches'], ['regions', 'Selected regions'], ['selbranches', 'Selected branches'], ['depts', 'Selected departments'], ['ho', 'Head Office'], ['people', 'Authorised employees']];
+    const brOpts = ORG.selectable().map(b => [b.branch_id, b.branch_name, (b.region_name || 'Common') + ' · ' + b.branch_code]);   // A–Z, searchable by name, region or code
     return sec('cfPart', 'corp', 'user', 'Participation & eligibility', '',
-      `<div class="a-field">Participants<div class="a-tgl r">${AUD.map(([v, n, dis, t]) => `<label class="a-tg${P.aud === v ? ' on' : ''}${dis ? ' dis' : ''}"${t ? ` title="${t}"` : ''}><input type="radio" name="cfaud" data-aud value="${v}"${P.aud === v ? ' checked' : ''}${dis ? ' disabled' : ''}>${n}</label>`).join('')}</div>
-        ${!regionsReady ? '<small class="a-note">Selected regions becomes available once the official 16 operational regions are added.</small>' : ''}</div>
-      ${P.aud === 'regions' && regionsReady ? `<div class="a-field">Regions${msel('regions', G.groups.map(g => [g.key, g.name, g.branches.length + ' branches']), P.regions, 'No regions selected')}</div>` : ''}
+      `<div class="a-field">Participants<div class="a-tgl r">${AUD.map(([v, n, dis, t]) => `<label class="a-tg${P.aud === v ? ' on' : ''}${dis ? ' dis' : ''}"${t ? ` title="${t}"` : ''}><input type="radio" name="cfaud" data-aud value="${v}"${P.aud === v ? ' checked' : ''}${dis ? ' disabled' : ''}>${n}</label>`).join('')}</div></div>
+      ${P.aud === 'regions' ? `<div class="a-field">Regions${msel('regions', ORG.regions().map(g => [String(g.region_id), g.region_name, ORG.countsByRegion()[g.region_id] + ' branches']), P.regions, 'No regions selected')}</div>` : ''}
       ${P.aud === 'selbranches' ? `<div class="a-field">Branches${msel('branchList', brOpts, P.branchList, 'No branches selected')}</div>` : ''}
       ${P.aud === 'depts' ? `<div class="a-field">Departments${msel('deptList', SLIC.DATA.departments.map(d => [d.name, d.name]), P.deptList, 'No departments selected')}</div>` : ''}
       ${P.aud === 'people' ? `<div class="a-field">Authorised employees${picker('people', P.people, 'any', 'Add employees')}</div>` : ''}`); };

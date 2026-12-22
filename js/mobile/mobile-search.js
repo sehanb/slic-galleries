@@ -48,7 +48,7 @@
         const BG = O.branchGroups, provs = BG.groups, inProv = S.prov ? provs.filter(p => p.name === S.prov) : provs;
         let list = inProv.flatMap(p => p.branches.map(b => [b, p.name])).filter(([b, p]) => !qq || b.toLowerCase().includes(qq) || p.toLowerCase().includes(qq));
         const total = list.length; if (!S.more) list = list.slice(0, 12);
-        h += `<div class="m-sec"><h3>${BG.label}</h3>${chips('prov', provs.map(p => p.name), S.prov, x => x.replace(' Province', ''), BG.all)}</div>
+        h += `<div class="m-sec"><h3>${BG.label}</h3>${chips('prov', provs.map(p => p.name), S.prov, x => x, BG.all)}</div>
           <div class="m-sec"><h3>Branch ${S.g.branch ? `<button class="m-link" data-k="g.branch" data-v="">Any branch</button>` : ''}</h3><div class="m-rows">${list.map(([b, p]) => `<button class="m-row${S.g.branch === b ? ' on' : ''}" data-k="g.branch" data-v="${esc(b)}">${ico(IC.pin)}<span>${esc(b)}<small>${esc(p)}</small></span></button>`).join('') || '<div class="m-row"><span>No branches match.</span></div>'}</div>
           ${total > list.length ? `<button class="m-more" data-more>Show all ${total} branches</button>` : ''}</div>`;
       }

@@ -38,8 +38,7 @@
       .sort((a, b) => ['Open', 'Upcoming', 'Closed'].indexOf(ADM.subStatus(a)) - ['Open', 'Upcoming', 'Closed'].indexOf(ADM.subStatus(b)) || String(b.date).localeCompare(String(a.date)));
     const rec = () => { const [k, id] = U.rec.split(/:(.+)/); return k ? ADM.store.get(k, id) : null; };
     const master = SLIC.DATA.branchMaster.filter(b => b.isActive !== false);
-    const G = SLIC.branchGroups();                                // official regions once data/GALLERY_REGION_BRANCH.json has them — never provinces here
-    const regions = G.kind === 'region' ? G.groups : null;
+    const regions = SLIC.branchGroups().groups;                     // official operational regions (js/data/org.js)
     const branchOpts = grp => { const g = regions && grp && regions.find(x => x.name === grp), names = g ? g.branches.map(b => b[0]) : master.map(b => b.branchName); return [...new Set(names)].sort().map(n => [n, n]); };
     const deptOpts = SLIC.DATA.departments.map(d => [d.name, d.name]);
     const empOpts = ADM.EMPLOYEES.map(e => [e.id, e.name + (e.branch ? ' · ' + e.branch : '')]).concat([['__other', 'Someone not in the directory…']]);
@@ -57,7 +56,7 @@
       const branch = open ? '' : eff(f, 'branch'), b = master.find(x => x.branchName === branch);
       const me = ADM.EMPLOYEES.find(x => x.name === ADM.user.name), named = e ? e.name : emp === '__other' ? eff(f, 'other') : '';
       return { by: open ? eff(f, 'by') : named || ADM.user.name, empId: e ? e.id : named ? '' : me ? me.id : '', branch, branchId: b ? b.branchId : '',
-        region: b ? (regions ? (regions.find(g => g.branches.some(x => x[0] === branch)) || {}).name || '' : b.province || '') : '', dept: open ? '' : eff(f, 'dept'), pid: open && eff(f, 'pid') ? 'p:' + pidOf(eff(f, 'pid')) : '' }; };
+        region: b ? b.regionName : '', dept: open ? '' : eff(f, 'dept'), pid: open && eff(f, 'pid') ? 'p:' + pidOf(eff(f, 'pid')) : '' }; };
     const own = f => ['title', 'desc', 'cat', 'emp', 'other', 'by', 'pid', 'branch', 'dept'].some(k => f.meta[k]);
     /* which attribution field carries the upload limit (the record's limit scope) and which fields are required */
     const limited = r => r.uploads.mode === 'category' || +r.part.max > 0;

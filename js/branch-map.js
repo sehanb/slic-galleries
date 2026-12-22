@@ -1,4 +1,5 @@
-/* SLIC General branch map: local province geometry and verified branch coordinates. */
+/* SLIC General branch map: the Sri Lanka land outline (unlabelled; not company regions) and verified branch coordinates.
+   Branches without verified coordinates are left off the map but stay in every list and filter. */
 (function () {
   const svgNS = 'http://www.w3.org/2000/svg';
   const radians = Math.PI / 180;
@@ -56,9 +57,9 @@
     const maxZoom = 24;
 
     function label(point) {
-      const { branchName, province } = point.branch;
+      const { branchName, regionName } = point.branch;
       const count = countFor(branchName);
-      return [branchName, province + ' Province · ' + count.toLocaleString('en-GB') +
+      return [branchName, regionName + ' Region · ' + count.toLocaleString('en-GB') +
         (count === 1 ? ' photograph' : ' photographs')];
     }
 

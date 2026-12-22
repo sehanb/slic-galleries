@@ -13,10 +13,13 @@
   const S = { ws: null, q: {}, evTab: 'All', cpTab: 'Active', hStatus: 'All', hType: 'all', hRec: '' };
   const NAV = [['Dashboard', 'dashboard'], ['Events', 'events'], ['Upload Photographs', 'upload'], ['Competition Entry', 'entry'], ['My Submissions', 'history']];
   const me = () => AUTH.user('employee');                                         // the signed-in employee (js/auth/auth.js)
-  const brIdOf = name => ((SLIC.DATA.branchMaster || []).find(b => b.branchName === name) || {}).branchId || '';
-  const whoOf = e => ({ by: e.name, empId: e.id, branch: e.branch, branchId: brIdOf(e.branch), dept: e.dept });
+  /* the employee's branch comes from the employee master data (branch_id); its region from js/data/org.js */
+  const brIdOf = e => e.branchId || ORG.idOf(e.branch);
+  const regionOf = e => (ORG.regionOf(brIdOf(e)) || {}).region_name || '';
+  const whoOf = e => ({ by: e.name, empId: e.id, branch: e.branch, branchId: brIdOf(e), dept: e.dept });
   const initials = n => n.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
   const PORTAL = window.PORTAL = window.PORTAL || {};
+  PORTAL.regionOf = regionOf;
   PORTAL.me = me; PORTAL.initials = initials; PORTAL.signOut = () => { AUTH.signOut('employee'); location.replace('#/login'); };
 
   /* ---------- shell ---------- */
@@ -103,7 +106,7 @@
     const cRow = r => { const a = SUW.allowance(r, w);
       return `<a class="ep-crow" href="${hrefOf(r)}">${r.cover ? `<img src="${ADM.src(r.cover, true)}" alt="" loading="lazy">` : `<span class="ep-row-ph">${ic('award', 16)}</span>`}<span><b>${esc(r.name)}</b><small>Closes ${fmt(r.sub.close)}${a && a.max ? ` · ${a.left} ${a.left === 1 ? 'entry' : 'entries'} left` : ''}</small></span><em>${a && a.max && !a.left ? 'Entered' : 'Submit'}</em></a>`; };
     const secH = (t, link = '') => `<div class="ep-sec-h"><h2>${t}</h2>${link}</div>`;
-    shell('dashboard', `<section class="ep-hero"><div><small>${greet},</small><h1>${esc(e.name.split(' ')[0])}<span class="ep-hero-rest"> ${esc(e.name.split(' ').slice(1).join(' '))}</span></h1><p>${esc([e.branch, e.dept].filter(Boolean).join(' · '))}</p></div>
+    shell('dashboard', `<section class="ep-hero"><div><small>${greet},</small><h1>${esc(e.name.split(' ')[0])}<span class="ep-hero-rest"> ${esc(e.name.split(' ').slice(1).join(' '))}</span></h1><p>${esc([e.branch, regionOf(e) && regionOf(e) + ' Region', e.dept].filter(Boolean).join(' · '))}</p></div>
         <button type="button" class="suw-btn ep-hero-up" data-upsheet aria-haspopup="dialog">${ic('plus', 18)}Upload Photos</button></section>
       <nav class="ep-stats ep-stats4" aria-label="My activity">${[['Active events', evOpen.length, 'events', 'events', '#/events'], ['Submitted', n('all'), 'all', 'photos', '#/history'], ['Pending', n('Pending'), 'pending', 'clock', '#/history?status=Pending'], ['Approved', n('Approved'), 'approved', 'check', '#/history?status=Approved']]
         .map(([l, v, s, i, h]) => `<a href="${h}" class="ep-stat t-${s}"><span>${ic(i, 18)}</span><b>${v}</b><small>${l}</small></a>`).join('')}</nav>
@@ -158,7 +161,7 @@
     const el = SUW.eligible(r, w), open = SUW.status(r) === 'Open';
     shell(active, SUW.header(r, { side: change }) + `<main class="suw-main" id="suwBody"></main><footer class="suw-actbar" id="suwBar"></footer>`, { ws: true, acc: SUW.theme(r).acc, back: kind === 'event' ? '#/upload' : '#/entry' });
     const body = app.querySelector('#suwBody'), bar = app.querySelector('#suwBar');
-    const summary = `<div class="suw-who-h">${ic('user', 15)}<b>${esc(e.name)}</b></div><dl><div><dt>Branch</dt><dd>${esc(e.branch || '—')}</dd></div><div><dt>Department</dt><dd>${esc(e.dept || '—')}</dd></div></dl>`;
+    const summary = `<div class="suw-who-h">${ic('user', 15)}<b>${esc(e.name)}</b></div><dl><div><dt>Branch</dt><dd>${esc(e.branch || '—')}</dd></div>${regionOf(e) ? `<div><dt>Region</dt><dd>${esc(regionOf(e))}</dd></div>` : ''}<div><dt>Department</dt><dd>${esc(e.dept || '—')}</dd></div></dl>`;
     const noun = n => kind === 'event' ? (n === 1 ? 'Photo' : 'Photos') : (n === 1 ? 'Entry' : 'Entries');
     const mount = () => { S.ws = SUW.mount(body, { r, w, bar, summary, submitLabel: n => n ? `Submit ${n} ${noun(n)}` : 'Submit for Approval', onDone: res => { S.ws = null;
       bar.innerHTML = ''; SUW.success(body, { r: ADM.ensurePart(ADM.store.get(r.kind, r.id)), done: res, actions: `<button type="button" class="suw-btn" data-more>${kind === 'event' ? 'Upload more photographs' : 'Submit another entry'}</button><a class="suw-btn ghost" href="#/history">View My Entries</a>` });

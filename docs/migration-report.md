@@ -48,7 +48,6 @@ Result: **passed**
 
 ## Stage 2 — lightweight photographs, winners, review history, website content (tools/migrate-content.mjs)
 
-- Backup of every data file before the change: `backup/pre-content-refactor/`.
 - Photograph objects keep only `file_name`, `category_id` (when the event or competition uses submission categories), `caption`, `width` / `height` and `approval_level` (pending only). Removed: entry ids, entrant fields, approval / judging history, winner and award fields, `public_visible` (always true), `approved_by` / `approved_at` (never recorded), `source`.
 - Entrant details moved to the submission row: internal entries to the new `internal_submissions.participant_details_json` (`entrant_name`, `entrant_type`, `members`, `region`), open team entries to `open_submissions.participant_details_json`.
 - The Excellence Awards gallery labels (Ceremony, Award winners, Celebrations) became that event's own submission categories (`c1`–`c3`), referenced by `category_id`.

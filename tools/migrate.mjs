@@ -80,6 +80,7 @@ const catId = name => { const n = String(name || '').trim(); if (!n) return null
   if (!c) { c = { category_id: categories.length + 1, category_name: n, category_color: '#5B7385', category_icon: 'tag', display_order: categories.length + 1, is_active: true }; categories.push(c); note(`Category "${n}" (in use, not in the starting list) added as category ${c.category_id}`); }
   return c.category_id; };
 
+/* NOTE: region_branch is now rebuilt from the official list by tools/migrate-branches.mjs — do not re-run this section. */
 /* ---------- 3. region_branch (one row per branch; official 16 regions are still pending, so region_id / region_name stay null) ---------- */
 const officialRegion = Object.fromEntries((REGIONS.regions || []).map(r => [r.regionId, r]));
 const region_branch = MASTER.map(b => { const rid = (REGIONS.branchRegions || {})[b.branchId] || null;

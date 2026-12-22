@@ -1,6 +1,0 @@
-{
-  "note": "SLIC General operational regions (16) and the branch-to-region assignment, keyed by the existing branchId in branches-master.json. Fill from the official HR / operations master list; do not derive from provinces or districts. Every branch selector switches from provinces to these regions automatically once all 16 regions are listed and every active branch is assigned. Head Office and special units take whatever region (or dedicated unit region) the master list gives them.",
-  "status": "pending-official-data",
-  "regions": [],
-  "branchRegions": {}
-}

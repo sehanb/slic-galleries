@@ -1,7 +1,7 @@
 /* SLIC General Galleries — stage 2 migration: lightweight photograph objects, winners_json, review_history, website_content.
    Usage: node tools/migrate-content.mjs [--remove-legacy]
    Runs after tools/migrate.mjs. Repeatable: rows already in the new shape pass through unchanged, so a second run changes nothing.
-   1. On the first run, copies data/*.json to backup/pre-content-refactor/ (never overwritten afterwards).
+   1. On the first run, copies data/*.json to backup/pre-content-refactor/ (one-off; backups have since been removed).
    2. Photograph objects keep only file_name, category_id (category-based submissions), caption, width / height (masonry layout)
       and approval_level (pending only). Participant details move to the submission row, winners to competitions.winners_json,
       approval / judging history to GALLERY_REVIEW_HISTORY.json (only history that really exists — nothing is invented).

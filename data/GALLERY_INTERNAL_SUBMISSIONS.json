@@ -3,7 +3,7 @@
     "submission_id": 2001,
     "competition_id": "staff-photography-2026",
     "epf_no": null,
-    "branch_id": "BR047",
+    "branch_id": "BR144",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Ruwan Jayasinghe"
@@ -117,7 +117,7 @@
     "submission_id": 2006,
     "competition_id": "staff-photography-2026",
     "epf_no": null,
-    "branch_id": "BR096",
+    "branch_id": "BR163",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Dilini Wickramasinghe"
@@ -209,7 +209,7 @@
     "submission_id": 2010,
     "competition_id": "branch-christmas-decor-2025",
     "epf_no": null,
-    "branch_id": "BR047",
+    "branch_id": "BR144",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Kandy Branch",
@@ -309,7 +309,7 @@
     "submission_id": 2014,
     "competition_id": "branch-christmas-decor-2025",
     "epf_no": null,
-    "branch_id": "BR096",
+    "branch_id": "BR163",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Kurunegala Branch",
@@ -409,7 +409,7 @@
     "submission_id": 2018,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": 1,
     "participant_details_json": {
       "entrant_name": "Information Technology",
@@ -433,7 +433,7 @@
     "submission_id": 2019,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": 5,
     "participant_details_json": {
       "entrant_name": "Motor Claims",
@@ -456,7 +456,7 @@
     "submission_id": 2020,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": 2,
     "participant_details_json": {
       "entrant_name": "Marketing",
@@ -479,7 +479,7 @@
     "submission_id": 2021,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": 4,
     "participant_details_json": {
       "entrant_name": "Finance",
@@ -502,7 +502,7 @@
     "submission_id": 2022,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": 3,
     "participant_details_json": {
       "entrant_name": "Human Resources",
@@ -549,7 +549,7 @@
     "submission_id": 2024,
     "competition_id": "vesak-lantern-2025",
     "epf_no": null,
-    "branch_id": "BR047",
+    "branch_id": "BR144",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Kandy Branch",
@@ -573,7 +573,7 @@
     "submission_id": 2025,
     "competition_id": "vesak-lantern-2025",
     "epf_no": null,
-    "branch_id": null,
+    "branch_id": "BR001",
     "department_id": null,
     "participant_details_json": {
       "entrant_name": "Head Office IT",

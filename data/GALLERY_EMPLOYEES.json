@@ -22,7 +22,7 @@
     "employee_name": "Dilani Fernando",
     "email": null,
     "mobile_no": null,
-    "branch_id": "BR047",
+    "branch_id": "BR144",
     "department_id": null,
     "employee_status": "ACTIVE"
   },
@@ -51,6 +51,150 @@
     "mobile_no": null,
     "branch_id": "BR063",
     "department_id": null,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T01",
+    "employee_name": "Nuwan Perera",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR063",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T02",
+    "employee_name": "Ishara Fernando",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR064",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T03",
+    "employee_name": "Tharindu Silva",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR144",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T04",
+    "employee_name": "Kavindi Jayawardena",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR079",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T05",
+    "employee_name": "Sajith Rajapaksha",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR034",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T06",
+    "employee_name": "Dinusha Herath",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR118",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T07",
+    "employee_name": "Ruwan Bandara",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR110",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T08",
+    "employee_name": "Hiruni Wijesinghe",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR128",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T09",
+    "employee_name": "Lahiru Senanayake",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR163",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T10",
+    "employee_name": "Chathurika Dissanayake",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR089",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T11",
+    "employee_name": "Amila Weerasinghe",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR006",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T12",
+    "employee_name": "Gayani Kumari",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR173",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T13",
+    "employee_name": "Pasindu Abeysekara",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR014",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T14",
+    "employee_name": "Sanduni Peris",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR004",
+    "department_id": 8,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T15",
+    "employee_name": "Mahesh Gunasekara",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR098",
+    "department_id": 10,
+    "employee_status": "ACTIVE"
+  },
+  {
+    "epf_no": "SAMPLE-T16",
+    "employee_name": "Kumudu Ekanayake",
+    "email": null,
+    "mobile_no": null,
+    "branch_id": "BR001",
+    "department_id": 3,
     "employee_status": "ACTIVE"
   }
 ]

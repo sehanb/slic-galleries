@@ -2,9 +2,9 @@
   {
     "submission_id": 1001,
     "event_id": "family",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T01",
+    "branch_id": "BR063",
+    "department_id": 10,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -12,13 +12,39 @@
         "caption": "Family picnic",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1017,
+    "event_id": "family",
+    "epf_no": "SAMPLE-T02",
+    "branch_id": "BR064",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "fa-1.jpg",
         "caption": "Families at the park",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1018,
+    "event_id": "family",
+    "epf_no": "SAMPLE-T03",
+    "branch_id": "BR144",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "fa-2.jpg",
         "caption": "Family selfie",
@@ -33,9 +59,9 @@
   {
     "submission_id": 1002,
     "event_id": "kids",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T04",
+    "branch_id": "BR079",
+    "department_id": 10,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -52,9 +78,9 @@
   {
     "submission_id": 1003,
     "event_id": "tree",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T05",
+    "branch_id": "BR034",
+    "department_id": 8,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -62,13 +88,39 @@
         "caption": "Tree planting",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1019,
+    "event_id": "tree",
+    "epf_no": "SAMPLE-T06",
+    "branch_id": "BR118",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "tr-3.jpg",
         "caption": "Planting team",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1020,
+    "event_id": "tree",
+    "epf_no": "SAMPLE-T07",
+    "branch_id": "BR110",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "tr-2.jpg",
         "caption": "Green Sri Lanka",
@@ -83,9 +135,9 @@
   {
     "submission_id": 1004,
     "event_id": "vesak",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T08",
+    "branch_id": "BR128",
+    "department_id": 10,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -93,13 +145,39 @@
         "caption": "Lotus lanterns",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1021,
+    "event_id": "vesak",
+    "epf_no": "SAMPLE-T09",
+    "branch_id": "BR163",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "vs-workshop.jpg",
         "caption": "Lantern workshop",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1022,
+    "event_id": "vesak",
+    "epf_no": "SAMPLE-T10",
+    "branch_id": "BR089",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "vs-lamp.jpg",
         "caption": "Vesak lamps",
@@ -114,9 +192,9 @@
   {
     "submission_id": 1005,
     "event_id": "newyear",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T11",
+    "branch_id": "BR006",
+    "department_id": 8,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -124,25 +202,77 @@
         "caption": "Avurudu games",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1023,
+    "event_id": "newyear",
+    "epf_no": "SAMPLE-T12",
+    "branch_id": "BR173",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "ny-tug3.jpg",
         "caption": "Tug-of-war",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1024,
+    "event_id": "newyear",
+    "epf_no": "SAMPLE-T13",
+    "branch_id": "BR014",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "ny-pot.jpg",
         "caption": "Kotta pora",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1025,
+    "event_id": "newyear",
+    "epf_no": "SAMPLE-T14",
+    "branch_id": "BR004",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "ny-tug1.jpg",
         "caption": "Team spirit",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1026,
+    "event_id": "newyear",
+    "epf_no": "SAMPLE-T15",
+    "branch_id": "BR098",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "ny-tug2.jpg",
         "caption": "New Year tug-of-war",
@@ -157,9 +287,9 @@
   {
     "submission_id": 1006,
     "event_id": "sports",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T16",
+    "branch_id": "BR001",
+    "department_id": 3,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -167,13 +297,39 @@
         "caption": "Relay finish",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1027,
+    "event_id": "sports",
+    "epf_no": "SAMPLE-T01",
+    "branch_id": "BR063",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "sp-relay1.jpg",
         "caption": "Relay race",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1028,
+    "event_id": "sports",
+    "epf_no": "SAMPLE-T02",
+    "branch_id": "BR064",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "sp-tug.jpg",
         "caption": "Tug-of-war",
@@ -188,9 +344,9 @@
   {
     "submission_id": 1013,
     "event_id": "ann",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T03",
+    "branch_id": "BR144",
+    "department_id": 10,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -198,43 +354,134 @@
         "caption": "Oil lamp lighting · Head Office",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1029,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T04",
+    "branch_id": "BR079",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-cake1.jpg",
         "caption": "Anniversary cake cutting · Colombo",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1030,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T05",
+    "branch_id": "BR034",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-team.jpg",
         "caption": "Team portrait · Head Office",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1031,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T06",
+    "branch_id": "BR118",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-award.jpg",
         "caption": "Branch award · 65th",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1032,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T07",
+    "branch_id": "BR110",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-winners.jpg",
         "caption": "Award winners",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1033,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T08",
+    "branch_id": "BR128",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-trophy-team.jpg",
         "caption": "Branch trophy team",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1034,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T09",
+    "branch_id": "BR163",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-cake3.jpg",
         "caption": "Cake cutting · branch",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1035,
+    "event_id": "ann",
+    "epf_no": "SAMPLE-T10",
+    "branch_id": "BR089",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "an-cake2.jpg",
         "caption": "Cake cutting · Head Office",
@@ -249,9 +496,9 @@
   {
     "submission_id": 1014,
     "event_id": "awards",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T11",
+    "branch_id": "BR006",
+    "department_id": 8,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -260,63 +507,180 @@
         "caption": "Branch Excellence Awards gala",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1036,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T12",
+    "branch_id": "BR173",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-handshake.jpg",
         "category_id": "c1",
         "caption": "Award handover",
         "width": 1100,
         "height": 733
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1037,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T13",
+    "branch_id": "BR014",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-group.jpg",
         "category_id": "c2",
         "caption": "Winners group portrait",
         "width": 1100,
         "height": 550
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1038,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T14",
+    "branch_id": "BR004",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-crystal.jpg",
         "category_id": "c2",
         "caption": "Crystal star award",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1039,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T15",
+    "branch_id": "BR098",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-trophy-selfie.jpg",
         "category_id": "c3",
         "caption": "Trophy selfie",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1040,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T16",
+    "branch_id": "BR001",
+    "department_id": 3,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-bluegold.jpg",
         "category_id": "c1",
         "caption": "Blue & gold ceremony",
         "width": 1100,
         "height": 618
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1041,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T01",
+    "branch_id": "BR063",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-ceremony.jpg",
         "category_id": "c1",
         "caption": "Awards ceremony",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1042,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T02",
+    "branch_id": "BR064",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-presentation.jpg",
         "category_id": "c2",
         "caption": "Trophy presentation",
         "width": 1100,
         "height": 618
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1043,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T03",
+    "branch_id": "BR144",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-group-certs.jpg",
         "category_id": "c2",
         "caption": "Team with certificates",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1044,
+    "event_id": "awards",
+    "epf_no": "SAMPLE-T04",
+    "branch_id": "BR079",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "aw-selfie.jpg",
         "category_id": "c3",
@@ -332,9 +696,9 @@
   {
     "submission_id": 1015,
     "event_id": "xmas",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T05",
+    "branch_id": "BR034",
+    "department_id": 8,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -342,55 +706,172 @@
         "caption": "Christmas team portrait",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1045,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T06",
+    "branch_id": "BR118",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-closing.jpg",
         "caption": "Closing ceremony",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1046,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T07",
+    "branch_id": "BR110",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-carols.jpg",
         "caption": "Carols event",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1047,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T08",
+    "branch_id": "BR128",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-santa.jpg",
         "caption": "Santa visits the children",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1048,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T09",
+    "branch_id": "BR163",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-dinner.jpg",
         "caption": "Christmas dinner",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1049,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T10",
+    "branch_id": "BR089",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-decor.jpg",
         "caption": "Branch décor winners",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1050,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T11",
+    "branch_id": "BR006",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-selfie.jpg",
         "caption": "Festive selfie",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1051,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T12",
+    "branch_id": "BR173",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-family.jpg",
         "caption": "Christmas family day",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1052,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T13",
+    "branch_id": "BR014",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-cake.jpg",
         "caption": "Cake cutting",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1053,
+    "event_id": "xmas",
+    "epf_no": "SAMPLE-T14",
+    "branch_id": "BR004",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "xm-csr.jpg",
         "caption": "CSR gift giving",
@@ -405,9 +886,9 @@
   {
     "submission_id": 1016,
     "event_id": "team",
-    "epf_no": null,
-    "branch_id": null,
-    "department_id": null,
+    "epf_no": "SAMPLE-T15",
+    "branch_id": "BR098",
+    "department_id": 10,
     "pending_images_json": [],
     "approved_images_json": [
       {
@@ -415,25 +896,77 @@
         "caption": "Team portrait",
         "width": 1100,
         "height": 618
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1054,
+    "event_id": "team",
+    "epf_no": "SAMPLE-T16",
+    "branch_id": "BR001",
+    "department_id": 3,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "tm-2.jpg",
         "caption": "Team at work",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1055,
+    "event_id": "team",
+    "epf_no": "SAMPLE-T01",
+    "branch_id": "BR063",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "tm-3.jpg",
         "caption": "Branch team",
         "width": 1100,
         "height": 825
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1056,
+    "event_id": "team",
+    "epf_no": "SAMPLE-T02",
+    "branch_id": "BR064",
+    "department_id": 8,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "of-1.jpg",
         "caption": "Customer consultation",
         "width": 1100,
         "height": 619
-      },
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null
+  },
+  {
+    "submission_id": 1057,
+    "event_id": "team",
+    "epf_no": "SAMPLE-T03",
+    "branch_id": "BR144",
+    "department_id": 10,
+    "pending_images_json": [],
+    "approved_images_json": [
       {
         "file_name": "of-2.jpg",
         "caption": "Branch counter",

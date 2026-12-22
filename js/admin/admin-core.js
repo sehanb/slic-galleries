@@ -65,7 +65,7 @@
      Builds management records from the data tables (events, competitions, their submission rows, review_history) and keeps edits in
      this browser only. Nothing here changes the public website or any server. Replace with the gallery API. */
   const STORE_KEY = 'slic.admin.prototype.v2';                       // v2: records are built from the submission tables
-  const BRANCH = Object.fromEntries(SLIC.DATA.branchMaster.map(b => [b.branchId, b]));
+  const BRANCH = { get: id => { const b = ORG.branch(id); return b && { branchName: b.branch_name, regionName: b.region_name || '' }; } };   // legacy rows resolve too
   const DEPT = Object.fromEntries(SLIC.DATA.departments.map(d => [d.id, d.name]));
   const EMP = Object.fromEntries(SLIC.employeeDirectory().map(e => [e.id, e]));
   const hexes = s => (String(s || '').match(/#[0-9a-f]{6}/gi) || []);
@@ -84,11 +84,11 @@
   const REASON = {};
   DB.table('review_history').forEach(h => { if (h.review_type === 'APPROVAL' && h.decision === 'REJECTED' && h.remarks) REASON[h.submission_type + '|' + h.submission_id + '|' + h.file_name] = h.remarks; });
   ADM.itemId = (submissionId, fileName) => submissionId + ':' + fileName;          // a photograph = its submission + its permanent file name
-  const itemOf = (row, { img, sub, status, path }, fallbackDate) => { const b = BRANCH[sub.branch_id], e = EMP[sub.epf_no], p = sub.participant_details_json || {};
+  const itemOf = (row, { img, sub, status, path }, fallbackDate) => { const b = BRANCH.get(sub.branch_id), e = EMP[sub.epf_no], p = sub.participant_details_json || {};
     const reason = status === 'rejected' && REASON[SUBTYPE[DB.kindOf(row)] + '|' + sub.submission_id + '|' + img.file_name];
     return { id: ADM.itemId(sub.submission_id, img.file_name), file: img.file_name, submissionId: sub.submission_id,
       media: status === 'approved' && DB.isPublished(row) ? DB.baseName(img.file_name) : path, by: sub.participant_name || p.entrant_name || (e ? e.name : '') || 'Not recorded', empId: sub.epf_no || '',
-      branch: b ? b.branchName : '', branchId: sub.branch_id || '', region: b ? b.province || '' : '', dept: DEPT[sub.department_id] || '',
+      branch: b ? b.branchName : '', branchId: sub.branch_id || '', region: b ? b.regionName : '', dept: DEPT[sub.department_id] || '',
       date: (sub.submitted_at || '').slice(0, 10) || fallbackDate, desc: img.caption || '', source: sub.submitted_at ? 'Online submission' : 'Imported',
       status: STATUS[status], published: status === 'approved',
       ...(status === 'pending' ? { level: img.approval_level || 1 } : {}), ...(reason ? { reason } : {}) }; };

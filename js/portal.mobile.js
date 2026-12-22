@@ -25,7 +25,7 @@
       <a href="#/entry"><span class="ep-ci c">${ic('award', 24)}</span><b>Submit Competition Entry</b><small>Enter an internal competition</small></a></div>`, 'Upload');
   P.profile = () => { const e = P.me(); if (!e) return;
     const s = sheet(`<div class="ep-prof"><span class="ep-av lg">${esc(P.initials(e.name))}</span><b>${esc(e.name)}</b>${e.empNo ? `<small>Employee no. ${esc(e.empNo)}</small>` : ''}</div>
-      <dl class="ep-prof-d"><div><dt>Branch</dt><dd>${esc(e.branch || '—')}</dd></div><div><dt>Department</dt><dd>${esc(e.dept || '—')}</dd></div></dl>
+      <dl class="ep-prof-d"><div><dt>Branch</dt><dd>${esc(e.branch || '—')}</dd></div>${PORTAL.regionOf(e) ? `<div><dt>Region</dt><dd>${esc(PORTAL.regionOf(e))}</dd></div>` : ''}<div><dt>Department</dt><dd>${esc(e.dept || '—')}</dd></div></dl>
       <a class="ep-prof-l" href="#/history">${ic('photos', 18)}My Entries</a><button type="button" class="ep-prof-l out" data-out>${ic('logout', 18)}Log out <small>(prototype)</small></button>`, 'Profile');
     s.el.querySelector('[data-out]').onclick = () => { s.close(); P.signOut(); }; };
   document.addEventListener('click', e => { if (e.target.closest('[data-upsheet]')) P.uploadSheet(); });

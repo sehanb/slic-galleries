@@ -7,7 +7,7 @@
   const T = name => DB.table(name);
   const catName = cid => (T('categories').find(c => c.category_id === cid) || {}).category_name || '';
   const dateOnly = ts => ts ? String(ts).slice(0, 10) : undefined;
-  const BRANCH = Object.fromEntries(T('region_branch').map(b => [b.branch_id, b]));
+  const BRANCH = Object.fromEntries(T('region_branch').map(b => [b.branch_id, b]));      // every row, legacy included, so historical records keep their name
   const DEPT = Object.fromEntries(T('departments').map(d => [d.department_id, d]));
   const EMPNAME = Object.fromEntries(T('employees').map(e => [e.epf_no, e.employee_name]));
   const subCat = (r, cid) => cid == null ? undefined : (((r.submission_settings_json || {}).categories || []).find(c => c.id === cid) || {}).name;   // a submission category's name
@@ -94,7 +94,7 @@
     const entries = imgs.map(({ img, sub }) => { const b = BRANCH[sub.branch_id], p = sub.participant_details_json || {}, type = p.entrant_type && p.entrant_type !== 'employee' ? p.entrant_type : '';
       return { id: DB.baseName(img.file_name), media: DB.baseName(img.file_name), name: (open ? sub.participant_name : p.entrant_name || EMPNAME[sub.epf_no]) || '', title: img.caption || '',
         category: img.category_id ?? null, ...(type ? { type } : {}),
-        ...(!open && b && type !== 'branch' ? { branch: b.branch_name } : {}), ...(p.region || (!open && b && type === 'branch') ? { region: p.region || (b.province_name ? b.province_name + ' Province' : '') } : {}),
+        ...(!open && b && type !== 'branch' ? { branch: b.branch_name } : {}), ...(!open && b && type === 'branch' && ORG.regionOf(b.branch_id) ? { region: ORG.regionOf(b.branch_id).region_name + ' Region' } : {}),
         ...(p.members ? { members: p.members } : {}), visibility: 'public' }; });
     /* winners come straight from competitions.winners_json (array order = display order), shown only while the results are public */
     const perCat = {};                                           // order = place among the winners of the same category
@@ -113,20 +113,16 @@
   const DATA = {
     past: EVENTS.filter(e => e.date),
     departments: T('departments').map(d => ({ id: d.department_id, name: d.department_name, short: d.department_short_name || d.department_name, get photoCount() { return PHOTOS.filter(p => p.dept === d.department_name).length; } })),
-    branchMaster: T('region_branch').map(b => ({ branchId: b.branch_id, branchCode: b.branch_code, branchName: b.branch_name, province: b.province_name, region: b.district_name,
-      regionId: b.region_id, regionName: b.region_name, latitude: b.latitude, longitude: b.longitude, isActive: b.is_active !== false, verified: b.location_verified === true })),
+    branchMaster: ORG.selectable().map(b => ({ branchId: b.branch_id, branchCode: b.branch_code, branchName: b.branch_name,   // official branches only (js/data/org.js)
+      regionId: b.region_id, regionName: b.region_name || b.branch_name, latitude: b.latitude, longitude: b.longitude, isActive: true, verified: b.location_verified === true })),
     competitions: T('competitions').map(competitionOf)
   };
-  /* ---- branch grouping for every branch selector (one shared source: data/GALLERY_REGION_BRANCH.json) ----
-     Official operational regions (region_id / region_name) are used once they are complete (16 active regions, every active
-     branch assigned); until then selectors group by province. Counts = published photographs whose submission names the branch. ---- */
+  /* ---- branch grouping for every branch selector: the official operational regions (js/data/org.js → data/GALLERY_REGION_BRANCH.json),
+     regions in region order, branches A–Z. A branch = [name, published photographs, branch_id]. ---- */
   function branchGroups() {
-    const active = DATA.branchMaster.filter(b => b.isActive), cnt = name => PHOTOS.filter(p => p.branch === name).length;
-    const R = [...new Map(active.filter(b => b.regionId).map(b => [b.regionId, b.regionName || b.regionId])).entries()];
-    if (R.length >= 16 && active.every(b => b.regionId))
-      return { kind: 'region', label: 'Region', all: 'All regions', groups: R.map(([k, n]) => ({ key: k, name: n, branches: active.filter(b => b.regionId === k).map(b => [b.branchName, cnt(b.branchName)]) })) };
-    const prov = [...new Set(active.map(b => b.province).filter(Boolean))];
-    return { kind: 'province', label: 'Province', all: 'All provinces', groups: prov.map(p => ({ key: p, name: p, branches: active.filter(b => b.province === p).map(b => [b.branchName, cnt(b.branchName)]) })) };
+    const cnt = name => PHOTOS.filter(p => p.branch === name).length;
+    return { kind: 'region', label: 'Region', all: 'All regions', groups: ORG.common().map(b => ({ key: b.branch_code, name: b.branch_name, common: true, branches: [[b.branch_name, cnt(b.branch_name), b.branch_id]] }))
+      .concat(ORG.regions().map(r => ({ key: r.region_id, name: r.region_name, branches: ORG.branchesOf(r.region_id).map(b => [b.branch_name, cnt(b.branch_name), b.branch_id]) }))) };
   }
   const ALL = [].concat(...Object.values(ALBUMS).map(a => a.photos), ...Object.values(EXTRA));
 
@@ -526,7 +522,7 @@
      The prototype people have no EPF numbers yet (keyed SAMPLE-<initials>), so empNo stays blank for them. */
   const employeeDirectory = () => { const roles = Object.fromEntries(T('admin_users').filter(a => a.is_active !== false).map(a => [a.epf_no, (a.permissions_json || {}).roles || [a.role]]));
     return T('employees').map(e => ({ id: e.epf_no, empNo: /^SAMPLE-/.test(e.epf_no) ? '' : e.epf_no, name: e.employee_name, initials: e.employee_name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(),
-      designation: '', branch: (BRANCH[e.branch_id] || {}).branch_name || '', dept: (DEPT[e.department_id] || {}).department_name || '', roles: roles[e.epf_no] || [],
+      designation: '', branch: (BRANCH[e.branch_id] || {}).branch_name || '', branchId: e.branch_id || '', region: (ORG.regionOf(e.branch_id) || {}).region_name || '', dept: (DEPT[e.department_id] || {}).department_name || '', roles: roles[e.epf_no] || [],
       active: e.employee_status === 'ACTIVE', email: e.email || '', mobile: e.mobile_no || '' })); };
   window.SLIC = { employeeDirectory, siteSettings, mainCategories, sortByCategory, SITE_KEY, CAT_KEY, galleryConfig, galleryLayoutConfig, PHOTOS, countGalleryPhotos, fetchGalleryPhotos, infiniteGallery, newSeed, branchGroups, EVENTS, HOME, DATA, ALBUMS, EXTRA, ALL, LAYOUTS, src, ph, esc, preload, header, footer, openViewer, photoSize: id => SIZES[id], contentRow, CONTENT_KEYS, sliderSource, slidePhotos, pageSlides, resolveShowcaseItem, showcaseSlides, COMP_TYPES, compType, SHOWCASE_TYPES, showcaseType, THEMES, hiStyle };
 })();

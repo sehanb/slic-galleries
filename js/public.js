@@ -404,7 +404,7 @@
   });
   const XS = {};                                              // state per explorer page, so designs don't share selections
   let X = XS.explorer = makeX();
-  const MASTER = SLIC.DATA.branchMaster;                       // 142 branches with coordinates (data/GALLERY_REGION_BRANCH.json)
+  const MASTER = SLIC.DATA.branchMaster;                       // official branches (js/data/org.js); the map shows those with verified coordinates
   const byName = Object.fromEntries(MASTER.map(b => [b.branchName, b]));
 
   function explorerPage(V) {
@@ -446,7 +446,7 @@
       if (X.mode === 'branch') {
         const b = X._b && byName[X._b];
         $('xTitle').textContent = b ? (/office/i.test(b.branchName) ? b.branchName : b.branchName + ' Branch') : 'All Branches';
-        $('xSub').textContent = b ? [`${b.province} Province`, ph, ev].filter(Boolean).join(' · ') : `${ph} · ${ev || allEvents}`;
+        $('xSub').textContent = b ? [`${b.regionName} Region`, ph, ev].filter(Boolean).join(' · ') : `${ph} · ${ev || allEvents}`;
       } else {
         const evs = d.evMatch(X.event, X.year).filter(e => e.photos.length).length;
         $('xTitle').textContent = X._d || 'All Departments';
@@ -465,7 +465,7 @@
       app.querySelectorAll('[data-xm]').forEach(b => { b.classList.toggle('on', b.dataset.xm === X.mode); b.setAttribute('aria-selected', b.dataset.xm === X.mode); });
       app.querySelector('.xp-branch').hidden = X.mode !== 'branch'; app.querySelector('.xp-dept').hidden = X.mode !== 'dept';
       app.querySelector('[data-xreset]').hidden = !X._b;
-      $('xBranchLabel').textContent = V.branchLabel ? V.branchLabel(X._b, MASTER.length) : X._b || `View all ${MASTER.length} branches`;
+      $('xBranchLabel').textContent = V.branchLabel ? V.branchLabel(X._b, ORG.totalBranches()) : X._b || `View all ${ORG.totalBranches()} branches`;
       if (X.mode === 'dept') deptList(d);
       if (X.map) X.map.update(n => branchCount(d, n), X._b);
       if (X.map && X._b !== X.focused) {
@@ -501,7 +501,7 @@
       const ds = t.dataset;
       if (ds.xm) { if (X.mode !== ds.xm) { X.mode = ds.xm; FP.active = null; renderFilters(); update(true); ensureMap(); } }
       else if (ds.xd != null) { X._d = ds.xd; update(true); }
-      else if (ds.xall != null) { e.stopPropagation(); setPanel(FP.active === 'branch' ? null : 'branch'); }   // the shared province-wise selector
+      else if (ds.xall != null) { e.stopPropagation(); setPanel(FP.active === 'branch' ? null : 'branch'); }   // the shared region-wise selector
       else if (ds.xreset != null) { selectBranch(null); panel.querySelector('[data-xall]').focus(); }
       else if (ds.xclear === 'd') { X.dq = ''; $('xdq').value = ''; t.hidden = true; deptList(d0()); $('xdq').focus(); }
     });

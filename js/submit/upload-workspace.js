@@ -28,8 +28,10 @@
   const ageRanged = r => ADM.activeCats(r).length > 0 && ADM.activeCats(r).every(c => c.ageMin !== '' && c.ageMin != null);
 
   const eligible = (r, w) => { const P = r.part; if (isOpenComp(r)) return { ok: true };
-    const ok = { all: true, branches: w.branch !== 'Head Office', selbranches: (P.branchList || []).includes(w.branch), depts: (P.deptList || []).includes(w.dept), ho: w.branch === 'Head Office', people: (P.people || []).includes(w.by), regions: true }[P.aud || 'all'];
-    return ok === false ? { ok: false, msg: `This ${r.kind === 'event' ? 'event' : 'competition'} is open to ${({ branches: 'branch teams', selbranches: 'selected branches', depts: 'selected departments', ho: 'Head Office', people: 'authorised employees' })[P.aud]} only.` } : { ok: true }; };
+    const bid = ORG.idOf(w.branchId || w.branch), reg = ORG.regionOf(bid);              // the employee's branch from the employee master data, by id
+    const ok = { all: true, branches: ORG.isOfficial(bid), selbranches: (P.branchList || []).map(v => ORG.idOf(v) || v).includes(bid), depts: (P.deptList || []).includes(w.dept), ho: w.branch === 'Head Office', people: (P.people || []).includes(w.by),
+      regions: !!reg && (P.regions || []).map(String).includes(String(reg.region_id)) }[P.aud || 'all'];
+    return ok === false ? { ok: false, msg: `This ${r.kind === 'event' ? 'event' : 'competition'} is open to ${({ branches: 'branch teams', selbranches: 'selected branches', regions: 'selected regions', depts: 'selected departments', ho: 'Head Office', people: 'authorised employees' })[P.aud]} only.` } : { ok: true }; };
   const allowance = (r, w) => { if (!w) return null; if (r.uploads.mode === 'category') { let used = 0, max = 0; catsOf(r, w).forEach(c => { const k = ADM.uploadCheck(r, w, c.id); used += k.used; max += k.max; }); return { used, max, left: Math.max(0, max - used) }; }
     const k = ADM.uploadCheck(r, w); return k.max && k.max !== Infinity ? { used: k.used, max: k.max, left: k.left } : { used: k.used, max: 0, left: Infinity }; };
 

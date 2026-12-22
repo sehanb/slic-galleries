@@ -1,5 +1,5 @@
 /* SLIC General — mobile Gallery + Event Gallery filters (≤767px). The Gallery's own filter panel (Branch / Department, Event & year,
-   region-wise (or, until official regions are loaded, province-wise) branch directory with search, department search, Sri Lanka map) and its Sort control are moved into the
+   region-wise branch directory with search, department search, Sri Lanka map) and its Sort control are moved into the
    Search & Filter bottom sheet while it is open, and put back when it closes. Nothing is re-implemented: every control
    keeps the shared explorer logic in public.js, so selections apply to the page as they are made.
    An Event Gallery's shared filter toolbar (Branch · Department · Sort) is moved into the same kind of sheet the same way. */
