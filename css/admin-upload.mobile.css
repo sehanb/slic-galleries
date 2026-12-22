@@ -1,0 +1,46 @@
+/* SLIC General — Gallery Administration · Upload Media on phones (≤760px)
+   One column in the order destination → submission information → categories & limits → photographs. The page scrolls
+   naturally; the action bar is fixed just above the app bottom bar; the destination list opens as a bottom sheet. */
+@media (max-width:1023px){
+  .a-u-cam{display:inline-flex!important}
+}
+@media (max-width:760px){
+  .a-upw{grid-template-columns:minmax(0,1fr);gap:12px}
+  .adm .a-content:has(>.a-upw){padding-bottom:calc(var(--a-mnav) + 132px + env(safe-area-inset-bottom))}
+  .adm #aUpH .a-head{min-height:0;padding:8px 12px}
+  .adm #aUpH .a-head .a-actions{width:auto}
+  .a-u-hd{order:5;flex-basis:100%}
+  .a-u-form{grid-template-columns:minmax(0,1fr)}
+  .adm .a-u-in,.adm .a-u-f .a-dd-b,.adm .a-u-dlg .a-dd-b{height:44px;font-size:16px}
+  .adm textarea.a-u-in{font-size:16px}
+  .a-u-types{grid-template-columns:repeat(3,minmax(0,1fr))}.a-u-types button{flex-direction:column;gap:3px;min-height:58px;padding:6px 4px;font-size:12px}
+
+  /* destination list: bottom sheet */
+  .a-u-popbg{z-index:240;background:rgba(6,30,40,.42)}
+  .a-u-pop{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:241;max-height:82dvh;border-radius:16px 16px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom));border:0}
+  .a-u-poph{display:flex;align-items:center;justify-content:space-between;padding:2px 0 2px 4px}.a-u-poph b{font:650 15px var(--sans);color:#0E2A37}
+  .adm .a-u-pop .a-search input{height:44px;font-size:16px}
+  .a-u-dl button{min-height:56px}
+
+  .a-u-r{padding:0 10px 10px}.a-u-rh{margin:0 -10px;padding:8px 10px}
+  .a-u-tools{width:100%;margin-left:0}.a-u-tools .a-btn{flex:1;height:40px}
+  .a-u-drop{min-height:0;padding:18px 12px}.a-u-drop>b{display:none}
+  .a-u-drop-a{width:100%}.a-u-drop-a .a-btn{flex:1;height:48px}
+  .a-u-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .a-u-x{width:32px;height:32px}
+  .a-u-done{flex-wrap:wrap}.a-u-done-a .a-btn{flex:1 1 140px}
+
+  /* action bar above the app bottom navigation */
+  .adm .a-content>.a-u-bar{position:fixed;left:0;right:0;bottom:calc(var(--a-mnav) + env(safe-area-inset-bottom));z-index:50;flex-wrap:wrap;gap:6px;min-height:0;padding:8px 12px;border-radius:14px 14px 0 0;border-width:1px 0 0}
+  .a-u-bl b{white-space:normal}
+  .a-u-br{width:100%}.a-u-br .a-btn{flex:1;height:44px}.a-u-go{min-width:0;flex:2!important}
+
+  /* details dialog: full-height sheet, photo on top */
+  .a-u-dlgbg{padding:0;align-items:end}
+  .a-u-dlg.a-modal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);width:100%;max-height:94dvh;border-radius:16px 16px 0 0}
+  .a-u-dlg-img img{max-height:36dvh}
+  .a-u-dlg-f{padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .a-u-dlg-f footer .a-btn{height:44px}
+}
+@media (max-width:760px){.adm.kb .a-content>.a-u-bar{bottom:0}}
+@media (min-width:480px) and (max-width:760px){.a-u-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

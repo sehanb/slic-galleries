@@ -1,6 +1,6 @@
 /* SLIC General — mobile app shell (≤767px). Loaded with media="(max-width:767px)" in index.html, so none of this
    reaches desktop. Header, bottom navigation, bottom sheets, safe areas, footer and viewer. Page layouts: mobile-pages.css. */
-:root{--m-nav-h:66px;--m-safe:env(safe-area-inset-bottom,0px);--m-pad:12px;--m-teal:#008493;--m-navy:#0B3F52;--m-grad:linear-gradient(135deg,#00A6B2,#007F8A)}
+:root{--m-nav-h:66px;--m-safe:env(safe-area-inset-bottom,0px);--m-pad:12px;--m-teal:#0A8FA3;--m-navy:var(--brand-dark,#084C61);--m-grad:var(--btn-primary);--m-red:var(--brand-red,#EF4056)}
 
 /* ---- header: centred dual logo, scrolls away (not sticky), no menu / search ---- */
 .site-header{position:relative!important;top:auto;height:64px;justify-content:center;padding:0 var(--m-pad);border-bottom:1px solid #E3EFF2}
@@ -84,7 +84,7 @@ body.m-sheet-open{overflow:hidden}
 .m-row small{display:block;font-size:12.5px;font-weight:400;color:#6E8790}
 .m-row span{flex:1;min-width:0}
 .m-row svg{width:18px;height:18px;color:var(--m-teal);flex:none}
-.m-row.on{background:#E8F5F6;font-weight:700}
+.m-row.on{background:#EAF6FC;font-weight:700}
 .m-row.on::after{content:"";width:7px;height:12px;border-right:2px solid var(--m-teal);border-bottom:2px solid var(--m-teal);transform:rotate(45deg) translateY(-2px)}
 .m-row b{font-size:12px;color:#6E8790;font-weight:600}
 .m-more{display:block;margin:8px auto 0;border:0;background:none;font:600 13.5px var(--sans);color:var(--m-teal)}
@@ -100,8 +100,8 @@ body.m-sheet-open{overflow:hidden}
 .m-choice b{display:block;font:600 17px var(--serif)}
 .m-choice small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#5E7883}
 .m-choice > svg{width:18px;height:18px;margin-left:auto;color:#8AA3AC;flex:none}
-.m-choice.open .m-ic{background:linear-gradient(135deg,#DCEFFB,#EEEBFA);color:#304D80}
-.m-choice.internal .m-ic{background:linear-gradient(135deg,#D9EDF4,#E7F3F3);color:#007F89}
+.m-choice.open .m-ic{background:linear-gradient(135deg,#DCEFFB,#EEEBFA);color:#1F3A6B}
+.m-choice.internal .m-ic{background:linear-gradient(135deg,#D9EDF4,#E7F3F3);color:#087C9A}
 .m-choice:active{background:#F5FAFB}
 
 /* compact filter summary shown above lists / galleries */
@@ -127,7 +127,7 @@ body.m-sheet-open{overflow:hidden}
 /* ---- seamless top: the header shares the title section's colour layer (set by mobile-nav.js as --m-top-bg) ----
    Dark themes get a light wash behind the logos that fades out by the header's lower edge, so the colour still
    flows into the title without a break. ::before holds the previous theme and fades out when the slide changes. */
-.site-header{--m-top-bg:linear-gradient(110deg,#D9F1F8 0%,#EAF5F6 55%,#F5EBD0 100%);background:var(--m-top-bg)!important;border-bottom:0!important;box-shadow:none!important;isolation:isolate}
+.site-header{--m-top-bg:var(--header-grad);background:var(--m-top-bg)!important;border-bottom:0!important;box-shadow:none!important;isolation:isolate}
 .site-header.m-dark{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 100%),var(--m-top-bg)!important}
 .site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--m-prev-bg,transparent);opacity:0;pointer-events:none}
 .site-header.m-swap::before{animation:mTopFade .6s ease forwards}
@@ -138,3 +138,7 @@ body.m-sheet-open{overflow:hidden}
 .site-header.m-dark{background-size:100% 100%,100% 600%!important;background-position:0 0,0 0!important}
 /* the anniversary artwork has a white box; blend it into the gradient */
 .site-header .brand .anniv{mix-blend-mode:multiply}
+/* brand accents: a small red indicator under the active bottom-nav item */
+.m-nav-i{position:relative}
+.m-nav-i.on:not(.m-nav-s)::after{content:"";position:absolute;bottom:5px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--m-red)}
+.m-nav-s .m-fab,.m-primary{box-shadow:0 8px 18px -8px rgba(8,92,130,.6)}

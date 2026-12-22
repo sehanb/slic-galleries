@@ -30,7 +30,7 @@
 .home-screen .collage:has(> .ph:nth-child(5)){grid-template-rows:1.3fr 1fr 1fr!important}
 .home-screen .collage:has(> .ph:nth-child(5)) > .ph:first-child{grid-column:1 / -1!important}
 /* B · artwork: shown whole on a light mat, never cropped */
-.home-screen .collage.hs-art .ph,.home-screen .collage.cp-art .ph{padding:6px!important;background:#F7F2E7}
+.home-screen .collage.hs-art .ph,.home-screen .collage.cp-art .ph{padding:6px!important;background:#F2F7F8}
 .home-screen .collage.hs-art .ph .main,.home-screen .collage.cp-art .ph .main{object-fit:contain!important}
 .home-screen .collage .hs-award{left:6px;top:6px;padding:4px 8px;font-size:9px}
 /* controls: names (scrollable), dots + play, full-width action */
@@ -123,12 +123,12 @@
 .m-g2 .m-gsort{margin-top:14px}
 .m-gsheet .m-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
 .m-gsheet .m-more svg{width:16px;height:16px}
-/* Filter pill (right of the gallery heading); a gold dot marks active filters */
-.m-gfilter{flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border:0;border-radius:19px;background:linear-gradient(135deg,#08465D,#00707D);color:#fff;font:600 13.5px var(--sans);box-shadow:0 6px 14px -8px rgba(8,70,93,.65);cursor:pointer;transition:transform .15s ease}
+/* Filter pill (right of the gallery heading); an aqua dot marks active filters */
+.m-gfilter{flex:none;position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border:0;border-radius:19px;background:linear-gradient(135deg,#084C61,#146C91);color:#fff;font:600 13.5px var(--sans);box-shadow:0 6px 14px -8px rgba(8,70,93,.65);cursor:pointer;transition:transform .15s ease}
 .m-gfilter:active{transform:scale(.96)}
 .m-gfilter svg{width:16px;height:16px}
-.m-gfilter .m-dot{display:none;position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:#E0B85C;box-shadow:0 0 0 2px #0A5566}
-.m-gfilter.on{background:linear-gradient(135deg,#008493,#00A3AE)}
+.m-gfilter .m-dot{display:none;position:absolute;top:5px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--m-red);box-shadow:0 0 0 2px #fff}
+.m-gfilter.on{background:var(--btn-primary)}
 .m-gfilter.on .m-dot{display:block}
 /* compact Gallery banner: content appears sooner */
 body.is-g2 .site-header{padding-bottom:0!important}
@@ -140,3 +140,14 @@ body.is-g2 .g2.wrap.wide{padding-top:2px!important}
 .g2 .g2-toolbar{padding:0 2px 8px!important}
 .g2 .g2-toolbar h2{font-size:22px!important}
 .g2 .g2-toolbar p{margin-top:1px!important}
+
+/* ---- Event Gallery: the shared toolbar lives in the Filter sheet; the page keeps tabs + count + Filter pill ---- */
+.eg-main > .eg-filters{display:none}
+.eg-main .eg-tabs{flex-wrap:nowrap!important;gap:8px!important;margin-bottom:12px!important}
+.eg-main .eg-tabs .tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.eg-main .eg-tabs #egCount{display:none}
+.eg-main + * .m-gsum,.eg-main .m-gsum{margin:-4px 0 10px!important}
+.m-esheet .gfs-bar{flex-direction:column;align-items:stretch;border-radius:12px;overflow:visible}
+.m-esheet .gfs{flex:none!important;width:100%;border-right:0!important;border-bottom:1px solid var(--border-soft)}
+.m-esheet .gfs:last-child{border-bottom:0}
+.m-esheet .gfs-end{padding:8px 12px}

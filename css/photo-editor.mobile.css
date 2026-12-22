@@ -1,0 +1,55 @@
+/* SLIC General — photo editor on phones and short screens (desktop: photo-editor.css).
+   The photograph stays the main element. Below it: Auto Enhance + Restore Original, then Auto / Light / Colour tabs.
+   Auto shows the presets and the strength slider; Light and Colour show a horizontal selector (icon, name, value) and one large
+   slider for the selected adjustment. Bottom bar: Apply · Sync All · Done. Only the selector and the filmstrip scroll sideways. */
+@media (max-width:760px), (max-height:520px){
+  .pe-dsk{display:none!important}
+  .pe-mob{display:inline-flex!important}
+  .pe-top{min-height:48px;padding:4px 8px}
+  .pe-top-c{justify-content:flex-end}
+  .pe-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .pe-cv{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+  .pe-panel{gap:8px;padding:8px 10px;border-left:0;border-top:1px solid #1E2930}
+  .pe-hero .pe-auto,.pe-hero .pe-orig{height:40px;font-size:13px}
+  .pe-cats{display:flex!important;gap:4px}
+  .pe-cats button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;border:1px solid #2A3740;border-radius:9px;background:#18232A;color:#C9D6DC;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
+  .pe-cats button.on{background:#fff;border-color:#fff;color:#12303D}
+  .pe-cats .g-auto svg{color:#19B5C4}.pe-cats .g-light svg{color:#F2BE3C}.pe-cats .g-colour svg{color:#E246A0}
+  .pe-cats button.on svg{color:inherit}
+  .pe-presets{display:none}
+  .pe-groups{flex:none;overflow:visible}
+  .pe-g{display:none;padding:6px 8px 8px}.pe-g.on{display:flex}
+  .pe-g h4{display:none}
+  .pe-msel{display:flex!important;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -2px 4px;padding:2px}.pe-msel::-webkit-scrollbar{display:none}
+  .pe-msel button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid #2A3740;border-radius:999px;background:#131C22;color:#C9D6DC;font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .pe-msel button svg{color:var(--c)}.pe-msel button em{font-style:normal;color:#8FA4AE;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .pe-msel button.on{border-color:var(--c);background:#1E2A31;color:#fff}.pe-msel button.on em{color:var(--c)}
+  .pe-g .pe-ctl{display:none}.pe-g .pe-ctl.act,.pe-g.g-auto .pe-ctl{display:grid}
+  .pe-ctl{grid-template-rows:22px 30px}
+  .pe-bg input[type=range]{height:30px}
+  .pe-bg input[type=range]::-webkit-slider-runnable-track{height:6px}
+  .pe-bg input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+  .pe-bg input[type=range]::-moz-range-thumb{width:18px;height:18px}
+  .pe-acts{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .pe-acts .pe-b{height:44px;font-size:13.5px}
+  .pe-foot{padding:6px 10px}.pe-foot.solo{display:none}
+  .pe-film button{width:54px;height:42px}
+}
+/* the Auto tab also shows the preset row (inside the panel, above the strength slider) */
+@media (max-width:760px), (max-height:520px){ .pe-panel:has(.pe-g.g-auto.on) .pe-presets{display:flex} }
+/* not enough height for the filmstrip: the photograph gets the space */
+@media (max-height:700px) and (max-width:760px), (max-height:520px){ .pe-foot{display:none} }
+/* phones held sideways: photograph left, tools right */
+@media (orientation:landscape) and (max-height:520px){
+  .pe-main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr)}
+  .pe-panel{border-top:0;border-left:1px solid #1E2930;min-height:0;overflow:hidden}
+  .pe-top{min-height:42px}
+  .pe-hero .pe-auto,.pe-hero .pe-orig{height:36px}
+  .pe-acts .pe-b{height:40px}
+}
+@media (max-width:760px){
+
+  .pe-bar{gap:6px}.pe-bar .pe-auto,.pe-bar .pe-orig{flex:1 1 140px;height:38px}
+  .pe-bar .pe-sep{display:none}.pe-cnt{flex:1}
+  .pe-chip{height:34px}
+}

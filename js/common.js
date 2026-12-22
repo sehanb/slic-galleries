@@ -1,27 +1,76 @@
 /* SLIC General Gallery — shared data + helpers */
 (function () {
-  /* ---- data: loaded from /data/*.json (needs to be served over http, e.g. `npx serve`) ---- */
-  const load = f => { const x = new XMLHttpRequest(); x.open('GET', 'data/' + f, false); x.send(); if (x.status && x.status !== 200) throw new Error('Cannot load data/' + f); return JSON.parse(x.responseText); };
-  const EVENTS = load('events.json');   // every event: details + its image folder + photos [[file, caption], ...]
-  const HOME = load('home.json');       // homepage hero: which events show, their styling and which photos
+  /* ---- data: the tables in data/*.json, read through the data-access layer (js/data/db.js, needs http, e.g. `npx serve`).
+     Below, the rows are turned into the shapes the pages use: events with their published photographs, competitions with their
+     approved entries and winners (competitions.winners_json), and the website content (sliders). Only approved photographs of
+     published records are included; review_history is never loaded here. ---- */
+  const T = name => DB.table(name);
+  const catName = cid => (T('categories').find(c => c.category_id === cid) || {}).category_name || '';
+  const dateOnly = ts => ts ? String(ts).slice(0, 10) : undefined;
+  const BRANCH = Object.fromEntries(T('region_branch').map(b => [b.branch_id, b]));
+  const DEPT = Object.fromEntries(T('departments').map(d => [d.department_id, d]));
+  const EMPNAME = Object.fromEntries(T('employees').map(e => [e.epf_no, e.employee_name]));
+  const subCat = (r, cid) => cid == null ? undefined : (((r.submission_settings_json || {}).categories || []).find(c => c.id === cid) || {}).name;   // a submission category's name
+  const EVENTS = T('events').map(r => {
+    const a = DB.camel(r.appearance_settings_json || {}), L = a.listing || {}, imgs = DB.publicImages(r);
+    const subs = DB.submissionsOf(r), branchCount = new Set(subs.filter(s => s.approved_images_json.length && s.branch_id).map(s => s.branch_id)).size;
+    return { key: r.event_id, name: r.event_name, year: a.year ?? (r.event_start_date ? +r.event_start_date.slice(0, 4) : undefined), date: a.dateCaption || undefined,
+      ...(a.dateLabel ? { dateLabel: a.dateLabel } : {}), ...(a.venue ? { venue: a.venue } : {}), slogan: r.description || '',
+      cover: r.cover_image_path ? DB.baseName(r.cover_image_path) : undefined, folder: r.approved_folder_path, category: catName(r.category_id),
+      startDate: r.event_start_date || undefined, endDate: r.event_end_date || undefined,
+      publishing: { status: r.publish_status === 'PUBLISHED' ? 'published' : 'draft', visibility: L.visibility || 'public', featured: !!L.featured, priority: L.priority ?? 99,
+        ...(L.title ? { title: L.title } : {}), ...(L.cover ? { cover: DB.baseName(L.cover) } : {}), ...(r.submission_start_at ? { uploadOpen: dateOnly(r.submission_start_at) } : {}),
+        ...(r.submission_end_at ? { uploadClose: dateOnly(r.submission_end_at) } : {}), ...(r.published_at ? { publishedOn: dateOnly(r.published_at) } : {}), ...(branchCount ? { branchCount } : {}) },
+      photoCount: imgs.length,
+      photos: imgs.map(({ img }) => [DB.baseName(img.file_name), img.caption || '', subCat(r, img.category_id)].filter(x => x !== undefined)),
+      _meta: Object.fromEntries(imgs.map(({ img, sub }) => [DB.baseName(img.file_name), { branch: (BRANCH[sub.branch_id] || {}).branch_name || '', dept: (DEPT[sub.department_id] || {}).department_name || '', w: img.width, h: img.height }])) };
+  });
+  /* ---- website content: data/GALLERY_WEBSITE_CONTENT.json, one row per page (HOME, OPEN_COMPETITIONS, INTERNAL_COMPETITIONS).
+     Admin → Website Content saves a draft / published copy in this browser (prototype stand-in for the content API);
+     ?showcase=draft previews the draft. ---- */
+  const CONTENT_KEYS = { draft: 'slic.websiteContent.draft', published: 'slic.websiteContent.published' };
+  const readStore = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const DRAFT = /[?&]showcase=draft/.test(location.search);
+  const EMPTY_ROW = key => ({ page_key: key, slider_enabled: true, slider_settings_json: {}, slider_images_json: [], featured_content_json: { slides: [] }, section_settings_json: {}, appearance_settings_json: {} });
+  const contentRow = (key, draft = DRAFT) => ((draft && readStore(CONTENT_KEYS.draft)) || {})[key] || (readStore(CONTENT_KEYS.published) || {})[key] || DB.content(key) || EMPTY_ROW(key);
+  const HOME_ROW = contentRow('HOME');
+  /* home hero styling per event; its photographs are the manually chosen home slider photographs of that event */
+  const HOME = { hero: Object.entries((HOME_ROW.appearance_settings_json || {}).event_styles || {}).map(([event, s]) => ({ event, ...DB.camel(s),
+    photos: (HOME_ROW.slider_images_json || []).filter(i => i.source_type === 'EVENT' && i.source_id === event).map(i => DB.baseName(i.file_name)) })) };
 
-  /* each event maps to one image folder; a photo id resolves to the folder of the event that owns it.
-     "other-folder/id" in an event's photo list borrows a photo from another album. */
+  /* photo id → its folder: approved photographs of published records, then presentation assets (covers, collages) */
   const DIR = {};
-  EVENTS.forEach(e => e.photos.forEach(([f]) => { if (!f.includes('/')) DIR[f] = e.folder; }));
+  const assetDir = p => { if (p) { const id = DB.baseName(p); if (!DIR[id]) DIR[id] = p.slice(0, p.lastIndexOf('/')); } };
+  EVENTS.forEach(e => e.photos.forEach(([f]) => { DIR[f] = e.folder; }));
   const id = f => f.split('/').pop();
-  const src = (n, thumb) => (DIR[n] || 'images/albums') + '/' + n + (thumb ? '-t' : '') + '.jpg';
+  const src = (n, thumb) => String(n).includes('/') ? DB.fileUrl(n, thumb)                     // a full storage path (admin: pending / rejected)
+    : (DIR[n] || 'images/covers') + '/' + n + (thumb ? '-t' : '') + '.jpg';
   const tuples = e => e.photos.map(([f, c]) => [id(f), c]);
   const byKey = Object.fromEntries(EVENTS.map(e => [e.key, e]));
 
   /* ALBUMS = events shown in the home hero (hero photos first, then the rest of the album); EXTRA = other albums */
   const ALBUMS = {}, EXTRA = {};
   HOME.hero.forEach(h => {
-    const e = byKey[h.event], all = tuples(e);
+    const e = byKey[h.event]; if (!e) return; const all = tuples(e);
     const first = h.photos.map(p => all.find(t => t[0] === p) || [p, '']);
     ALBUMS[e.key] = { ...e, ...h, key: e.key, name: h.label || e.name, show: h.photos.length, photos: first.concat(all.filter(t => !h.photos.includes(t[0]))) };
   });
   EVENTS.forEach(e => { if (!ALBUMS[e.key] && e.photos.length) EXTRA[e.key] = tuples(e); });
+  /* Brand colour themes: one place for page / slide presets (the CSS tokens live in :root of css/slic.css).
+     A theme = { bg, eye, title, hiC, sub, btnBg, btnFg }; hiC may be a colour or a gradient (drawn as gradient text by hiStyle).
+     Event and competition data may carry their own theme; these are the defaults and the brand presets. */
+  const RED_HI = 'linear-gradient(135deg,#D92842,#EF4056)', BTN = 'linear-gradient(135deg,#087C9A,#00A5B5)';
+  const THEMES = {
+    base:     { bg: 'linear-gradient(110deg,#D9F1FA 0%,#E8F6FC 45%,#F7FAFC 80%,#FFF0F2 100%)', eye: '#146C91', title: '#084C61', hiC: RED_HI, sub: '#52778B', btnBg: BTN, btnFg: '#FFFFFF' },
+    awards:   { bg: 'linear-gradient(180deg,#0F3A5C 0%,#0A2740 100%)', eye: '#8FDDEB', title: '#FFFFFF', hiC: 'linear-gradient(135deg,#A6EAF3,#5FCFE0)', sub: '#C5D6E3', btnBg: 'linear-gradient(135deg,#146C91,#00A5B5)', btnFg: '#FFFFFF' },
+    family:   { bg: 'linear-gradient(110deg,#CDEEFB 0%,#E1F6F8 48%,#F5FBFD 82%,#FFF0F2 100%)', eye: '#0A8FA3', title: '#084C61', hiC: RED_HI, sub: '#52778B', btnBg: BTN, btnFg: '#FFFFFF' },
+    xmas:     { bg: 'linear-gradient(180deg,#174B3A 0%,#113A2D 100%)', eye: '#A3DCD8', title: '#F9FBFC', hiC: 'linear-gradient(135deg,#FF9A9A,#FF6B78)', sub: '#CBDCD2', btnBg: 'linear-gradient(135deg,#B42C3B,#E04654)', btnFg: '#FFFFFF' },
+    open:     { bg: 'linear-gradient(110deg,#D9EEFB 0%,#E7EBFA 48%,#F6F8FD 82%,#FFF0F2 100%)', eye: '#146C91', title: '#1F3A6B', hiC: RED_HI, sub: '#596A8A', btnBg: 'linear-gradient(135deg,#1F3A6B,#146C91)', btnFg: '#FFFFFF' },
+    internal: { bg: 'linear-gradient(110deg,#D3ECF7 0%,#E6F4F9 55%,#F5FAFC 85%,#FFF0F2 100%)', eye: '#146C91', title: '#0A3550', hiC: RED_HI, sub: '#52778B', btnBg: 'linear-gradient(135deg,#0A3550,#146C91)', btnFg: '#FFFFFF' },
+    navy:     { bg: 'linear-gradient(180deg,#0F3A5C 0%,#0A2740 100%)', eye: '#8FDDEB', title: '#FFFFFF', hiC: 'linear-gradient(135deg,#A6EAF3,#5FCFE0)', sub: '#C5D6E3', btnBg: 'linear-gradient(135deg,#146C91,#00A5B5)', btnFg: '#FFFFFF' }
+  };
+  /* inline style for a highlighted title word: plain colour, or gradient text (padding keeps the italic tail unclipped) */
+  const hiStyle = v => /gradient/.test(v || '') ? `background:${v};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-right:.08em;margin-right:-.08em` : v ? `color:${v};-webkit-text-fill-color:currentColor;background:none` : '';
   /* Competition classifications: one place for ids, labels, routes and legacy aliases.
      Older data / stored configs may still say public / employee / staff (or PublicCompetition …) — compType() maps them. */
   const COMP_TYPES = {
@@ -37,10 +86,48 @@
   /* homepage showcase content types (legacy publicCompetition / employeeCompetition still accepted) */
   const SHOWCASE_TYPES = [['event', 'Event'], ...Object.values(COMP_TYPES).map(t => [t.showcase, t.singular])];
   const showcaseType = t => ({ publicCompetition: 'openCompetition', employeeCompetition: 'internalCompetition', staffCompetition: 'internalCompetition' })[t] || t;
-  const DATA = {
-    past: EVENTS.filter(e => e.date), branches: load('branches.json'), departments: load('departments.json'),
-    explorer: load('explorer-photos.json'), branchDirectory: load('branch-directory.json'), branchMaster: load('branches-master.json').branches, competitions: load('competitions.json').competitions.map(c => ({ ...c, type: compType(c.type) })), submissions: load('submissions.json')
+  /* competitions with their approved, visible entries and winners (from the photograph objects in the submission rows) */
+  const competitionOf = r => {
+    const a = DB.camel(r.appearance_settings_json || {}), open = r.competition_type === 'OPEN';
+    const groups = DB.camel(r.judging_settings_json || {}).awardGroups || [];
+    const imgs = DB.publicImages(r);
+    const entries = imgs.map(({ img, sub }) => { const b = BRANCH[sub.branch_id], p = sub.participant_details_json || {}, type = p.entrant_type && p.entrant_type !== 'employee' ? p.entrant_type : '';
+      return { id: DB.baseName(img.file_name), media: DB.baseName(img.file_name), name: (open ? sub.participant_name : p.entrant_name || EMPNAME[sub.epf_no]) || '', title: img.caption || '',
+        category: img.category_id ?? null, ...(type ? { type } : {}),
+        ...(!open && b && type !== 'branch' ? { branch: b.branch_name } : {}), ...(p.region || (!open && b && type === 'branch') ? { region: p.region || (b.province_name ? b.province_name + ' Province' : '') } : {}),
+        ...(p.members ? { members: p.members } : {}), visibility: 'public' }; });
+    /* winners come straight from competitions.winners_json (array order = display order), shown only while the results are public */
+    const perCat = {};                                           // order = place among the winners of the same category
+    const recognitions = (r.judging_settings_json || {}).results_public === false ? [] : DB.winnersOf(r).map(({ w, img }) => ({ entry: DB.baseName(img.file_name), title: w.award_name || '', group: w.award_group,
+      ...(w.award_rank != null ? { rank: w.award_rank } : {}), order: perCat[w.category_id ?? ''] = (perCat[w.category_id ?? ''] || 0) + 1, ...(w.is_featured ? { pinned: true } : {}) }));
+    imgs.forEach(({ img }) => { DIR[DB.baseName(img.file_name)] = DIR[DB.baseName(img.file_name)] || r.approved_folder_path; });
+    assetDir(r.cover_image_path);
+    return { id: r.competition_id, slug: r.slug, title: r.competition_name, ...(a.short ? { short: a.short } : {}), type: open ? 'open' : 'internal', category: catName(r.category_id),
+      year: a.year, date: r.competition_start_date || undefined, ...(a.dateLabel ? { dateLabel: a.dateLabel } : {}), description: r.description || '',
+      visibility: DB.isPublished(r) ? 'public' : 'draft', galleryUrl: a.galleryUrl ?? null, ...(a.presentation ? { presentation: a.presentation } : {}),
+      display: a.display || {}, theme: a.theme || undefined, cover: r.cover_image_path ? DB.baseName(r.cover_image_path) : undefined,
+      labels: a.labels || {}, stats: a.stats || [], showEntries: a.showEntries !== false, showEntryInfo: a.showEntryInfo !== false,
+      categories: DB.camel((r.submission_settings_json || {}).categories || []), groups, entries, recognitions };
   };
+  EVENTS.forEach(e => { const r = T('events').find(x => x.event_id === e.key); if (r) assetDir(r.cover_image_path); });
+  const DATA = {
+    past: EVENTS.filter(e => e.date),
+    departments: T('departments').map(d => ({ id: d.department_id, name: d.department_name, short: d.department_short_name || d.department_name, get photoCount() { return PHOTOS.filter(p => p.dept === d.department_name).length; } })),
+    branchMaster: T('region_branch').map(b => ({ branchId: b.branch_id, branchCode: b.branch_code, branchName: b.branch_name, province: b.province_name, region: b.district_name,
+      regionId: b.region_id, regionName: b.region_name, latitude: b.latitude, longitude: b.longitude, isActive: b.is_active !== false, verified: b.location_verified === true })),
+    competitions: T('competitions').map(competitionOf)
+  };
+  /* ---- branch grouping for every branch selector (one shared source: data/GALLERY_REGION_BRANCH.json) ----
+     Official operational regions (region_id / region_name) are used once they are complete (16 active regions, every active
+     branch assigned); until then selectors group by province. Counts = published photographs whose submission names the branch. ---- */
+  function branchGroups() {
+    const active = DATA.branchMaster.filter(b => b.isActive), cnt = name => PHOTOS.filter(p => p.branch === name).length;
+    const R = [...new Map(active.filter(b => b.regionId).map(b => [b.regionId, b.regionName || b.regionId])).entries()];
+    if (R.length >= 16 && active.every(b => b.regionId))
+      return { kind: 'region', label: 'Region', all: 'All regions', groups: R.map(([k, n]) => ({ key: k, name: n, branches: active.filter(b => b.regionId === k).map(b => [b.branchName, cnt(b.branchName)]) })) };
+    const prov = [...new Set(active.map(b => b.province).filter(Boolean))];
+    return { kind: 'province', label: 'Province', all: 'All provinces', groups: prov.map(p => ({ key: p, name: p, branches: active.filter(b => b.province === p).map(b => [b.branchName, cnt(b.branchName)]) })) };
+  }
   const ALL = [].concat(...Object.values(ALBUMS).map(a => a.photos), ...Object.values(EXTRA));
 
   const LAYOUTS = {
@@ -83,7 +170,7 @@
       ? `<span class="m-group${n === active ? ' on' : ''}">Competitions</span>${COMP.map(([t, , h]) => `<a class="m-sub" href="#/${h}">${t}</a>`).join('')}`
       : `<a href="#/${r}" class="${n === active ? 'on' : ''}">${n}</a>`).join('');
     return `<header class="site-header">
-      <a class="brand" href="#/home"><img class="logo" src="images/slic-logo.png" alt="SLIC General"><span class="sep"></span><img class="anniv" src="images/anniv65.png" alt="65th Anniversary — Years of Trust, Protection and Progress"></a>
+      <a class="brand" href="#/home"><img class="logo" src="images/branding/slic-logo.png" alt="SLIC General"><span class="sep"></span><img class="anniv" src="images/branding/anniv65.png" alt="65th Anniversary — Years of Trust, Protection and Progress"></a>
       <nav class="nav">${links}</nav>
       <form class="search" onsubmit="event.preventDefault();location.hash='#/gallery'"><input placeholder="Search events, branches, photos…" aria-label="Search"><button class="go" aria-label="Search"></button></form>
       <button class="burger" aria-label="Menu" onclick="document.querySelector('.mobile-nav').classList.toggle('open')"><span></span><span></span><span></span></button>
@@ -103,8 +190,8 @@
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
   });
   const footer = () => `<footer class="site-footer">
-    <img class="footer-waves" src="images/home-footer-waves.svg" alt="">
-    <img class="footer-skyline" src="images/home-footer-skyline.svg" alt="SLIC building and Sri Lankan landmarks">
+    <img class="footer-waves" src="images/branding/home-footer-waves.svg" alt="">
+    <img class="footer-skyline" src="images/branding/home-footer-skyline.svg" alt="SLIC building and Sri Lankan landmarks">
   </footer>`;
 
   /* ---- full-screen viewer (shared) ----
@@ -220,8 +307,9 @@
   const PHOTOS = (() => {
     const m = new Map();
     EVENTS.forEach(e => e.photos.forEach(([f, caption, category]) => {
-      const pid = id(f), own = !f.includes('/');
-      const r = m.get(pid) || m.set(pid, { id: pid, caption, category: '', events: [], year: e.year || 0, eventName: e.name, eventKey: e.key, featured: FEATURED.has(pid), published: true }).get(pid);
+      const pid = id(f), own = !f.includes('/'), meta = e._meta[pid] || {};
+      const r = m.get(pid) || m.set(pid, { id: pid, caption, category: '', events: [], year: e.year || 0, eventName: e.name, eventKey: e.key, featured: FEATURED.has(pid), published: true,
+        branch: meta.branch || '', dept: meta.dept || '' }).get(pid);   // branch / department at the time of submission ('' when never recorded)
       if (!r.events.includes(e.key)) r.events.push(e.key);
       if (category) r.category = category;
       if (own) { r.year = e.year || 0; r.eventName = e.name; r.eventKey = e.key; r.caption = caption; }   // the album that holds the file
@@ -231,9 +319,6 @@
 
   const hash32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const newSeed = () => galleryConfig.shuffleOnInitialLoad ? ((window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296)).toString(36) : '0';
-  /* Sample data has no branch/department on photos yet: until it does, a photo counts as belonging to ~55% of
-     branches and departments, chosen deterministically so results stay stable. Replace with real ids. */
-  const tagged = (p, key) => hash32(p.id + '|' + key) % 100 < 55;
 
   /* Client-side stand-in for  GET /api/gallery/photos?eventId&year&branchId&departmentId&category&featuredOnly&sort&seed&cursor&limit
      Order = sort key, then hash(seed, photo id), then photo id → the same seed always gives the same order, so pages never overlap.
@@ -241,7 +326,7 @@
   function matchingGalleryPhotos(q) {
     return PHOTOS.filter(p => p.published
       && (!q.eventId || p.events.includes(q.eventId)) && (!q.year || p.year === +q.year)
-      && (!q.branchId || tagged(p, 'b:' + q.branchId)) && (!q.departmentId || tagged(p, 'd:' + q.departmentId))
+      && (!q.branchId || p.branch === q.branchId) && (!q.departmentId || p.dept === q.departmentId)
       && (!q.category || p.category === q.category) && (!q.featuredOnly || p.featured));
   }
   const countGalleryPhotos = q => matchingGalleryPhotos(q).length;
@@ -263,7 +348,7 @@
     borderRadius: 7,
     minRatio: 0.55, maxRatio: 1.7      // height / width limits for very wide or very tall photos (cropped centre)
   };
-  const SIZES = load('photo-sizes.json');   // { id: [width, height] } so tiles are sized before the image loads
+  const SIZES = Object.fromEntries(EVENTS.flatMap(e => Object.entries(e._meta).filter(([, m]) => m.w && m.h).map(([k, m]) => [k, [m.w, m.h]])));   // { id: [width, height] } from the photograph objects, so tiles are sized before the image loads
 
   /* infiniteGallery(host, { query: () => params, title, empty, onTotal, showEvent })
      showEvent: true shows the event name + description on every tile (Gallery); false keeps tiles bare (Event Gallery).
@@ -354,96 +439,94 @@
     return { reload, get total() { return total; } };
   }
 
-  /* ---- branch picker: quick-pick bar + "All branches" panel (provinces, search, 142 branches) ----
-     branchPicker(host, { selected, onChange, bar = true, countFor, onOpenChange }) — renders into host; onChange(name | null).
-     bar:false renders only the panel (open it with the returned .toggle()); countFor(name, count) adjusts counts for active filters */
-  function branchPicker(host, opts) {
-    const D = DATA.branchDirectory, all = D.provinces.reduce((n, p) => n + p.branches.length, 0);
-    const S = { open: false, prov: -1, q: '' };
-    const cnt = (n, c) => c && opts.countFor ? opts.countFor(n, c) : c;
-    const sel = () => opts.selected || null;
-    const bar = () => {
-      const s = sel(), inQuick = !s || D.quick.includes(s);
-      return `<div class="bp-bar"><button class="bp-toggle ${S.open ? 'open' : ''} ${s && !inQuick ? 'on' : ''}" data-bp="toggle" aria-expanded="${S.open}"><span class="pin-ic"></span>${esc(s && !inQuick ? s : 'All branches')}<span class="chev"></span></button>
-        <div class="bp-quick">${D.quick.map(n => `<button class="${n === s ? 'on' : ''}" data-bp-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
-    };
-    const list = () => {
-      const q = S.q.trim().toLowerCase();
-      const groups = D.provinces.map((p, i) => ({ p, i, b: p.branches.filter(([n]) => !q || n.toLowerCase().includes(q)) }))
-        .filter(g => (S.prov < 0 || g.i === S.prov) && g.b.length);
-      if (!groups.length) return `<p class="bp-empty">No branch matches “${esc(S.q)}”.</p>`;
-      return groups.map(g => `<div class="bp-group"><h4>${esc(g.p.name)}</h4><div class="bp-grid">${g.b.map(([n, c0]) => { const c = cnt(n, c0); return `<button class="bp-item ${n === sel() ? 'on' : ''}" ${c ? `data-bp-pick="${esc(n)}"` : 'disabled'}><span>${esc(n)}</span><b>${c || '—'}</b></button>`; }).join('')}</div></div>`).join('');
-    };
-    const panel = () => `<div class="bp-panel" role="dialog" aria-label="Choose a branch">
-      <div class="bp-head"><div><h3>Choose a branch</h3><small>Greyed-out branches have no photos yet${sel() ? ' · <button class="bp-all" data-bp-pick="">Show all branches</button>' : ''}</small></div>
-        <label class="bp-search"><span class="mag"></span><input data-bp="q" placeholder="Type a branch name" value="${esc(S.q)}"><button class="bp-clear" data-bp="clear" aria-label="Clear search" ${S.q ? '' : 'hidden'}>×</button></label><button class="bp-close" data-bp="close" aria-label="Close">×</button></div>
-      <div class="bp-body"><nav class="bp-provs"><button class="${S.prov < 0 ? 'on' : ''}" data-bp-prov="-1"><span>All provinces</span><b>${all}</b></button>${D.provinces.map((p, i) =>
-        `<button class="${S.prov === i ? 'on' : ''}" data-bp-prov="${i}"><span>${esc(p.name)}</span><b>${p.branches.length}</b></button>`).join('')}</nav>
-        <div class="bp-list">${list()}</div></div></div>`;
-    const draw = () => { host.innerHTML = (opts.bar === false ? '' : bar()) + (S.open ? panel() : ''); };
-    const setOpen = v => { S.open = v; draw(); if (v) host.querySelector('[data-bp="q"]').focus(); opts.onOpenChange && opts.onOpenChange(v); };
-    const pick = n => { opts.selected = n; setOpen(false); opts.onChange && opts.onChange(n); };
-    host.classList.add('branch-picker');
-    host.onclick = e => {
-      const t = e.target.closest('[data-bp],[data-bp-pick],[data-bp-prov]'); if (!t) return;
-      if (t.dataset.bpPick != null) { const n = t.dataset.bpPick; pick(n === sel() ? null : n); return; }
-      if (t.dataset.bpProv != null) { S.prov = +t.dataset.bpProv; host.querySelector('.bp-provs').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.bpProv === S.prov)); host.querySelector('.bp-list').innerHTML = list(); return; }
-      const a = t.dataset.bp;
-      if (a === 'toggle') { if (!S.open) setOpen(true); else if (sel() && !D.quick.includes(sel())) pick(null); else setOpen(false); }
-      if (a === 'close') setOpen(false);
-      if (a === 'clear') { S.q = ''; const i = host.querySelector('[data-bp="q"]'); i.value = ''; i.focus(); t.hidden = true; host.querySelector('.bp-list').innerHTML = list(); }
-    };
-    host.oninput = e => { if (e.target.dataset.bp === 'q') { S.q = e.target.value; host.querySelector('[data-bp="clear"]').hidden = !S.q; host.querySelector('.bp-list').innerHTML = list(); } };
-    host.onkeydown = e => { if (e.key === 'Escape' && S.open) setOpen(false); };
-    draw();
-    return { toggle: () => setOpen(!S.open), close: () => S.open && setOpen(false), get isOpen() { return S.open; } };
-  }
 
-  /* ---- Homepage showcase: one ordered list of events and competitions (data/home.json "showcase").
-     Each item references its record (ref) and may override label, title, sub, media, layout, theme, action, duration, start, end.
-     The admin "Homepage Showcase" screen saves a draft / published copy in this browser (prototype stand-in for the publishing API);
-     index.html?showcase=draft previews the draft. Unpublished, hidden, out-of-date or media-less items are always left out. ---- */
-  const SHOWCASE_KEYS = { draft: 'slic.homeShowcase.draft', published: 'slic.homeShowcase.published' };
-  const readStore = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
-  function showcaseConfig() {
-    const draft = /[?&]showcase=draft/.test(location.search);
-    return (draft && readStore(SHOWCASE_KEYS.draft)) || readStore(SHOWCASE_KEYS.published) || HOME.showcase || HOME.hero.map((h, i) => ({ id: 'h' + i, type: 'event', ref: h.event, enabled: true }));
-  }
-  const TYPE_OF = { event: 'event', ...Object.fromEntries(Object.entries(COMP_TYPES).map(([k, t]) => [t.showcase, k])) };
+  /* ---- Sliders (home page and the two competition landing pages), from website_content.
+     A slide names an event or competition (featured_content_json.slides). Its photographs: in MANUAL mode the chosen
+     slider_images_json references of that source (plus CUSTOM promotional images of that slide); in AUTO mode, or when nothing was
+     chosen, winners (winners_json) and / or approved photographs, newest first or shuffled once per page load. A reference whose
+     photograph is no longer approved / published, or a WINNER pick that lost its award, is left out, and so are unpublished,
+     disabled, out-of-date or photo-less slides. ---- */
+  const SRC_KIND = { EVENT: 'event', OPEN_COMPETITION: 'open', INTERNAL_COMPETITION: 'internal' };
+  const PAGE_OF = { open: 'OPEN_COMPETITIONS', internal: 'INTERNAL_COMPETITIONS' };
   const todayLK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  function resolveShowcaseItem(it) {          // → slide for the homepage slider, or { error } explaining why it can't be shown
-    const today = todayLK();
+  const LOAD_SEED = Math.floor(Math.random() * 2147483646) + 1, shuffled = new Map();
+  const shuffleOnce = (key, list) => { if (!shuffled.has(key)) { let s = LOAD_SEED; const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } shuffled.set(key, a); } return shuffled.get(key); };
+  /* the approved, published photographs a slide may use: { ids (newest first), winners (winners_json order), label(id) } */
+  function sliderSource(type, id) {
+    const kind = SRC_KIND[type];
+    if (kind === 'event') { const e = byKey[id], p = (e && e.publishing) || {};
+      if (!e || (p.status || 'published') !== 'published' || (p.visibility || 'public') !== 'public') return null;
+      const A = ALBUMS[e.key], t = A && A.photos ? A.photos : tuples(e);
+      return { kind, rec: e, ids: tuples(e).map(x => x[0]).reverse(), winners: [], label: m => (t.find(x => x[0] === m) || [])[1] || '' }; }
+    const c = DATA.competitions.find(x => x.id === id || x.slug === id);
+    if (!kind || !c || c.type !== kind || c.visibility !== 'public') return null;
+    const media = en => (c.entries.find(x => x.id === en) || {}).media;
+    return { kind, rec: c, ids: c.entries.map(x => x.media).reverse(), winners: [...new Set(c.recognitions.map(r => media(r.entry)).filter(Boolean))],
+      label: m => { const en = c.entries.find(x => x.media === m), r = en && c.recognitions.find(x => x.entry === en.id); return r ? r.title : ''; } };
+  }
+  function slidePhotos(row, slide, src0) {
+    const S = row.slider_settings_json || {}, max = Math.max(1, Math.min(9, +slide.layout || +S.max_photos || 9));
+    const pick = r => (r.slider_images_json || []).filter(i => i.source_type === 'CUSTOM' ? i.slide_id === slide.slide_id : i.source_type === slide.source_type && i.source_id === slide.source_id)
+      .map(i => { if (i.source_type === 'CUSTOM') return DB.SLIDER_DIR[r.page_key] + '/' + i.file_name;
+        const m = DB.baseName(i.file_name); return src0.ids.includes(m) && (i.selected_as !== 'WINNER' || src0.winners.includes(m)) ? m : null; }).filter(Boolean);
+    let list = S.mode === 'AUTO' ? [] : pick(row);
+    if (!list.length && S.mode !== 'AUTO' && row.page_key === 'HOME' && src0.kind !== 'event') list = pick(contentRow(PAGE_OF[src0.kind]));   // the competition page's own selection
+    if (!list.length) { const pool = [...new Set([...(S.include_winners !== false ? src0.winners : []), ...(S.include_approved !== false ? src0.ids : [])])];
+      list = S.selection === 'RANDOM' ? shuffleOnce(row.page_key + '|' + slide.slide_id, pool) : pool; }
+    return [...new Set(list)].slice(0, max);
+  }
+  function resolveShowcaseItem(it, row = HOME_ROW) {          // → slide for a slider, or { error } explaining why it can't be shown
+    const today = todayLK(), S = row.slider_settings_json || {};
     if (it.enabled === false) return { error: 'Disabled' };
     if (it.start && today < it.start) return { error: 'Starts ' + it.start };
     if (it.end && today > it.end) return { error: 'Ended ' + it.end };
-    it = { ...it, type: showcaseType(it.type) };
-    if (it.type === 'event') {
-      const e = byKey[it.ref], p = (e && e.publishing) || {};
-      if (!e || (p.status || 'published') !== 'published' || (p.visibility || 'public') !== 'public') return { error: 'Event not published' };
-      const own = new Set(e.photos.map(([f]) => id(f))), A = ALBUMS[e.key] || {}, base = A.photos ? A.photos : tuples(e);
-      const media = (it.media && it.media.length ? it.media.filter(m => own.has(m)) : base.map(t => t[0])).slice(0, 9);
-      if (!media.length) return { error: 'No published photographs' };
-      const th = { bg: 'linear-gradient(100deg,#DDF3FA 0%,#EDF8FA 55%,#F6EAC9 100%)', eye: '#B8861E', title: '#08465B', hiC: '#D49B22', sub: '#526C7A', btnBg: '#007F8A', btnFg: '#fff', ...A, ...(it.theme || {}) };
-      const words = e.name.split(' ');
+    if (row.page_key === 'HOME' && it.source_type !== 'EVENT' && S.include_competitions === false) return { error: 'Competitions are switched off for this slider' };
+    const so = sliderSource(it.source_type, it.source_id);
+    if (!so) return { error: it.source_type === 'EVENT' ? 'Event not published' : 'Competition not published' };
+    const media = slidePhotos(row, it, so);
+    if (!media.length) return { error: 'No published photographs' };
+    const photos = media.map(m => [m, so.label(m)]), duration = it.duration || S.interval_ms || 0;
+    if (so.kind === 'event') {
+      const e = so.rec, A = ALBUMS[e.key] || {}, th = { ...THEMES.base, ...A, ...(it.theme || {}) }, words = e.name.split(' ');
       return { key: e.key, kind: 'event', name: it.label || A.name || e.name, eyebrow: it.eyebrow || A.eyebrow || 'Event gallery', pre: it.title ? '' : A.pre ?? '', hi: it.title || A.hi || words[0], post: it.title ? '' : A.post ?? (words.length > 1 ? ' ' + words.slice(1).join(' ') : ''),
         slogan: it.sub || A.slogan || e.slogan || '', bg: th.bg, eye: th.eye, title: th.title, hiC: th.hiC, sub: th.sub, btn: it.action || A.btn || `View ${e.name} Gallery`, btnBg: th.btnBg, btnFg: th.btnFg,
-        href: '#/event?id=' + encodeURIComponent(e.key), photos: media.map(m => [m, (base.find(t => t[0] === m) || [])[1] || '']), show: media.length, layout: it.layout || 0, duration: it.duration || 0 };
+        href: '#/event?id=' + encodeURIComponent(e.key), photos, show: media.length, layout: it.layout || 0, duration };
     }
-    const type = TYPE_OF[it.type], c = DATA.competitions.find(x => x.slug === it.ref);
-    if (!type || !c || c.type !== type || c.visibility !== 'public') return { error: 'Competition not published' };
-    const ents = (c.entries || []).filter(x => x.visibility === 'public' && x.media), own = new Set([...ents.map(x => x.media), ...(c.highlights || [])]);
-    const src0 = it.media && it.media.length ? it.media : (Array.isArray((c.collage || [])[0]) ? c.collage[0] : c.collage || []);
-    const media = [...new Set(src0)].filter(m => own.has(m)).slice(0, 9);
-    if (!media.length) return { error: 'No approved competition media' };
-    const award = m => { const en = ents.find(x => x.media === m), r = en && (c.recognitions || []).find(x => x.entry === en.id); return r ? r.title : ''; };
-    const d = c.display || {}, th = { ...(c.theme || {}), ...(it.theme || {}) };
-    return { key: c.slug, kind: type, name: it.label || c.short || c.title, eyebrow: it.eyebrow || d.eyebrow || '', pre: it.title ? '' : d.pre || '', hi: it.title || d.hi || c.title, post: it.title ? '' : d.post || '',
+    const c = so.rec, d = c.display || {}, th = { ...(c.theme || {}), ...(it.theme || {}) };
+    return { key: c.slug, id: c.id, kind: so.kind, rec: c, name: it.label || c.short || c.title, eyebrow: it.eyebrow || d.eyebrow || '', pre: it.title ? '' : d.pre || '', hi: it.title || d.hi || c.title, post: it.title ? '' : d.post || '',
       slogan: it.sub || d.sub || c.description || '', bg: th.bg, eye: th.eye, title: th.title, hiC: th.hiC, sub: th.sub, btnBg: th.btnBg, btnFg: th.btnFg,
-      btn: it.action || (type === 'open' ? `Explore ${c.short || c.title} Competition` : 'View Competition Winners'),
-      href: c.galleryUrl || '#/competition?id=' + encodeURIComponent(c.slug), photos: media.map(m => [m, award(m)]), show: media.length, awards: !!it.awardLabels,
-      art: c.presentation === 'artwork', layout: it.layout || 0, duration: it.duration || 0 };
+      btn: it.action || (so.kind === 'open' ? `Explore ${c.short || c.title} Competition` : 'View Competition Winners'),
+      href: c.galleryUrl || '#/competition?id=' + encodeURIComponent(c.slug), photos, show: media.length, awards: !!it.award_labels,
+      art: c.presentation === 'artwork', layout: it.layout || 0, duration };
   }
-  const showcaseSlides = items => (items || showcaseConfig()).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(resolveShowcaseItem).filter(s => !s.error);
+  /* resolved slides of a page: 'HOME', 'OPEN_COMPETITIONS' or 'INTERNAL_COMPETITIONS' (row: an unsaved admin copy, for previews) */
+  const pageSlides = (key = 'HOME', row = contentRow(key)) => row.slider_enabled === false ? [] : ((row.featured_content_json || {}).slides || []).map(s => resolveShowcaseItem(s, row)).filter(s => !s.error);
+  const showcaseSlides = row => pageSlides('HOME', row || HOME_ROW);
 
-  window.SLIC = { galleryConfig, galleryLayoutConfig, PHOTOS, countGalleryPhotos, fetchGalleryPhotos, infiniteGallery, newSeed, branchPicker, EVENTS, HOME, DATA, ALBUMS, EXTRA, ALL, LAYOUTS, src, ph, esc, preload, header, footer, openViewer, photoSize: id => SIZES[id], showcaseConfig, resolveShowcaseItem, showcaseSlides, SHOWCASE_KEYS, COMP_TYPES, compType, SHOWCASE_TYPES, showcaseType };
+  /* ---- Site settings (Admin → Settings → General) and the main category list (Admin → Settings → Categories).
+     Stored in data/GALLERY_SETTINGS.json and data/GALLERY_CATEGORIES.json. Prototype: changes made in Admin are saved in this browser and override the
+     files for this browser only; production saves them through the settings API so every visitor gets them. ---- */
+  const SITE_KEY = 'slic.siteSettings', CAT_KEY = 'slic.mainCategories';
+  const SET = T('settings')[0] || {};
+  const siteSettings = () => ({ showDeptFilter: SET.show_department_filter !== false, showCategoryFilter: SET.show_category_filter !== false, ...(readStore(SITE_KEY) || {}) });
+  const catKey = n => String(n || '').trim().toLowerCase();
+  /* the saved list, or data/GALLERY_CATEGORIES.json; any category already used by an event or competition is added (migration keeps every association) */
+  function mainCategories(extraNames = []) {
+    const L = (readStore(CAT_KEY) || T('categories').slice().sort((a, b) => a.display_order - b.display_order)
+      .map(c => ({ id: 'cat-' + c.category_id, name: c.category_name, color: c.category_color, icon: c.category_icon, active: c.is_active !== false }))).map((c, i) => ({ id: c.id || 'cat-' + i, ...c }));
+    const have = new Set(L.map(c => catKey(c.name)));
+    [...EVENTS.map(e => e.category), ...DATA.competitions.map(c => c.category), ...extraNames].forEach(n => { n = String(n || '').trim();
+      if (n && !have.has(catKey(n))) { have.add(catKey(n)); L.push({ id: 'cat-m' + L.length, name: n, color: '#5B7385', icon: 'tag', active: true }); } });
+    return L; }
+  const sortByCategory = names => { const o = mainCategories().map(c => catKey(c.name)); const i = n => { const k = o.indexOf(catKey(n)); return k < 0 ? 999 : k; }; return [...names].sort((a, b) => i(a) - i(b) || String(a).localeCompare(b)); };
+
+  EVENTS.forEach(e => delete e._meta);
+  /* employee directory: data/GALLERY_EMPLOYEES.json + roles from data/GALLERY_ADMIN_USERS.json (contact details only ever come from employees).
+     The prototype people have no EPF numbers yet (keyed SAMPLE-<initials>), so empNo stays blank for them. */
+  const employeeDirectory = () => { const roles = Object.fromEntries(T('admin_users').filter(a => a.is_active !== false).map(a => [a.epf_no, (a.permissions_json || {}).roles || [a.role]]));
+    return T('employees').map(e => ({ id: e.epf_no, empNo: /^SAMPLE-/.test(e.epf_no) ? '' : e.epf_no, name: e.employee_name, initials: e.employee_name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(),
+      designation: '', branch: (BRANCH[e.branch_id] || {}).branch_name || '', dept: (DEPT[e.department_id] || {}).department_name || '', roles: roles[e.epf_no] || [],
+      active: e.employee_status === 'ACTIVE', email: e.email || '', mobile: e.mobile_no || '' })); };
+  window.SLIC = { employeeDirectory, siteSettings, mainCategories, sortByCategory, SITE_KEY, CAT_KEY, galleryConfig, galleryLayoutConfig, PHOTOS, countGalleryPhotos, fetchGalleryPhotos, infiniteGallery, newSeed, branchGroups, EVENTS, HOME, DATA, ALBUMS, EXTRA, ALL, LAYOUTS, src, ph, esc, preload, header, footer, openViewer, photoSize: id => SIZES[id], contentRow, CONTENT_KEYS, sliderSource, slidePhotos, pageSlides, resolveShowcaseItem, showcaseSlides, COMP_TYPES, compType, SHOWCASE_TYPES, showcaseType, THEMES, hiStyle };
 })();

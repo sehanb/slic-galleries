@@ -1,0 +1,36 @@
+/* SLIC General — Gallery Administration · PhotoWorkspace on phones and tablets (≤1023px)
+   No permanent side panel: a compact [search] [filter (n)] toolbar opens the same filters in a bottom sheet,
+   so the gallery keeps the full width. */
+@media (max-width:1023px){
+  .adm .a-ws-st{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px}
+  .adm .a-ws-st .a-stabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;padding-bottom:1px}
+  .adm .a-ws-st .a-stabs::-webkit-scrollbar{display:none}
+  .adm .a-ws-st .a-stab{flex:none;height:38px;padding:0 12px;font-size:13px}
+  .a-ws-mq{display:flex;gap:6px;align-items:center}
+  .a-ws-mq .a-search{flex:1;min-width:0}.adm .a-ws-mq .a-search input{height:42px;width:100%}
+  .a-ws-fbtn{position:relative;flex:none;width:46px;height:42px;padding:0;justify-content:center}
+  .a-ws-fbtn .a-badge{position:absolute;top:-5px;right:-5px}
+  .a-ws-act .a-ws-fbtn{display:inline-flex;width:40px;height:34px}
+
+  .a-ws-main,.a-ws.fpc .a-ws-main{display:flex;flex-direction:column;min-width:0}
+  .a-ws-gal{flex:1 1 auto}
+  .a-fp,.a-ws.fpc .a-fp{display:none}
+  .a-ws.sheet .a-fp-bg{display:block;position:fixed;inset:0;z-index:229;background:rgba(6,30,40,.42)}
+  .a-ws.sheet .a-fp,.a-ws.fpc.sheet .a-fp{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:230;max-width:640px;margin:0 auto;max-height:86vh;max-height:86dvh;border-radius:16px 16px 0 0;border:0;background:var(--fp-bg);box-shadow:0 -8px 30px rgba(6,30,40,.25)}
+  .a-ws.sheet .a-fp-h{min-height:52px;padding:0 8px 0 16px;justify-content:flex-start;background:linear-gradient(180deg,var(--fp-head),color-mix(in srgb,var(--fp-head) 55%,#fff));border-bottom:1px solid var(--fp-line)}
+  .a-ws.sheet .a-fp-h>b{display:flex;font-size:15px}
+  .a-fp-h .a-fp-x,.a-fp-rail,.a-ws.fpc .a-fp-rail{display:none}
+  .a-ws.sheet .a-fp-h .a-fp-close{display:grid}
+  .a-ws.sheet .a-fp-b{display:flex;padding:12px 16px}
+  .a-ws.sheet .a-fp-foot{display:flex;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .a-ws.sheet .a-fp-apply{display:inline-flex;height:42px;padding:0 20px}
+  .adm .a-fp .a-dd-b,.adm .a-fp .a-search input,.a-fp-date,.adm .a-fp .a-sel{min-height:44px;font-size:15px}
+  .adm .a-fp .a-sel select{font-size:15px}
+  .a-ws .a-tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (max-width:760px){
+  .adm .a-ws-st .a-stab{height:36px;padding:0 11px}
+  .a-ws-act{min-height:36px}
+  .a-ws .a-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}
+@media (min-width:480px) and (max-width:760px){.a-ws .a-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

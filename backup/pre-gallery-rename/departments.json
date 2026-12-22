@@ -1,0 +1,62 @@
+[
+  {
+    "department_id": 1,
+    "department_name": "Information Technology",
+    "department_short_name": "IT",
+    "is_active": true
+  },
+  {
+    "department_id": 2,
+    "department_name": "Marketing",
+    "department_short_name": "Marketing",
+    "is_active": true
+  },
+  {
+    "department_id": 3,
+    "department_name": "Human Resources",
+    "department_short_name": "HR",
+    "is_active": true
+  },
+  {
+    "department_id": 4,
+    "department_name": "Finance",
+    "department_short_name": "Finance",
+    "is_active": true
+  },
+  {
+    "department_id": 5,
+    "department_name": "Motor Claims",
+    "department_short_name": "Motor Claims",
+    "is_active": true
+  },
+  {
+    "department_id": 6,
+    "department_name": "Underwriting",
+    "department_short_name": "Underwriting",
+    "is_active": true
+  },
+  {
+    "department_id": 7,
+    "department_name": "Operations",
+    "department_short_name": "Operations",
+    "is_active": true
+  },
+  {
+    "department_id": 8,
+    "department_name": "Customer Service",
+    "department_short_name": "Customer Service",
+    "is_active": true
+  },
+  {
+    "department_id": 9,
+    "department_name": "Administration",
+    "department_short_name": "Administration",
+    "is_active": true
+  },
+  {
+    "department_id": 10,
+    "department_name": "Regional Operations",
+    "department_short_name": "Regional Ops",
+    "is_active": true
+  }
+]

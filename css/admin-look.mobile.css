@@ -1,0 +1,15 @@
+/* SLIC General — Gallery Administration · appearance editor, checklist and review drawer on phones (≤760px) */
+@media (max-width:760px){
+  .a-lk{padding:10px}
+  .a-lk-modes button{flex-direction:column;gap:2px;min-height:50px;font-size:11.5px}
+  .a-lk-modes button span{white-space:normal;text-align:center;line-height:1.15}
+  .a-thg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .a-swg{grid-template-columns:1fr 1fr}.a-swgrp:last-child{grid-column:1/-1}
+  .a-sw{min-height:46px}
+  .a-ready-l{grid-template-columns:1fr}
+  .a-ready header{flex-wrap:wrap}
+  .a-drw{width:100%;top:auto;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .a-pv-modal{padding:8px}.a-pv-frame.big.mobile .a-pv-site{width:100%}
+  .wz-subs .a-cfg{grid-template-columns:1fr}
+  .a-steps.s3 li:not(.on) span{display:none}
+}

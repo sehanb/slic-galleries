@@ -10,7 +10,7 @@
   let geography;
 
   async function branchMap(el, branches, onSelect) {
-    geography ||= fetch('data/sri-lanka-provinces.geojson').then(response => {
+    geography ||= fetch('assets/maps/sri-lanka-provinces.geojson').then(response => {
       if (!response.ok) throw new Error('Could not load province boundaries');
       return response.json();
     }).catch(error => { geography = null; throw error; });

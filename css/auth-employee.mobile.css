@@ -1,0 +1,28 @@
+/* SLIC General — Employee Uploads sign-in · phones (≤760px): photo header, white sheet with rounded top corners */
+@media (max-width:760px){
+  body.el-body{background:#fff}
+  .el{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  /* photography kept proportionate so the button stays on screen */
+  .el-vis{flex:none;height:clamp(176px,30dvh,250px);margin:0;border-radius:0}
+  .el-qr .el-vis{height:clamp(160px,26dvh,220px)}
+  .el-shade{background:linear-gradient(180deg,rgba(6,31,49,.45) 0%,rgba(6,31,49,0) 38%,rgba(6,40,62,.82) 100%)}
+  .el-chip{left:16px;top:calc(12px + env(safe-area-inset-top));padding:7px 12px;border-radius:12px}.el-chip img{height:26px}
+  .el-tiles,.el-cap{display:none}
+  .el-copy{padding:0 18px 40px}
+  .el-copy small{padding:4px 10px;font-size:10.5px}
+  .el-copy h1{margin:8px 0 0;font-size:clamp(22px,6.6vw,28px)}
+  .el-copy h1 br{display:none}
+  .el-copy p{display:none}
+  .el-side{flex:1;align-items:flex-start;margin-top:-26px;padding:0;background:none;overflow:visible}
+  .el-side::before{display:none}
+  .el-card{max-width:none;min-height:100%;gap:14px;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff;box-shadow:0 -12px 30px -20px rgba(8,45,69,.4)}
+  .el-logo,.el-pre img{display:none}
+  .el-pre{padding:10px 12px;border-radius:14px}
+  .el .au-head h2{font-size:24px}.el .au-head h2::after{display:none}
+  .el .au-head p{font-size:14px}
+  .el .au-form,.el .au-otp{gap:14px}
+  .el .au-in-w{height:50px}
+  .el .au-f small{display:none}
+}
+@media (max-width:360px){.el-card{padding:18px 14px}.el .au-slot{border-radius:11px}}
+@media (max-width:760px){.el-pre small,.el-pre b{display:none}.el-pre span{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;width:100%}}

@@ -1,0 +1,111 @@
+/* SLIC General — Employee Uploads portal · phones (≤760px) and tablets
+   Compact header (back · logo · profile), fixed bottom navigation with a central Upload action, single-column pages.
+   During an upload (body.ep-ws) the bottom navigation is not shown — the workspace's submission bar takes its place. */
+@media (min-width:761px) and (max-width:1023px){
+  .ep-rail,.ep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  :root{--ep-nav:64px}
+  .ep-dhead,.site-header,.mobile-nav,.burger{display:none!important}
+  .ep-mhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(110deg,#DDF1FA,#F2F9FC 60%,#FDF0F2)}
+  .ep-mlogo{justify-self:center;display:block}.ep-mlogo img{display:block;height:34px;width:auto}
+  .ep-mbtn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#0B2533;text-decoration:none}
+  a.ep-mbtn{background:rgba(255,255,255,.7)}
+  .ep-av{background:#fff;color:#0B5F7E;font:700 14px var(--sans);box-shadow:0 1px 6px rgba(8,76,97,.15);cursor:pointer}
+  /* bottom navigation */
+  .ep-mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--ep-nav) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:rgba(255,255,255,.98);border-top:1px solid #DCE7EE;box-shadow:0 -4px 16px rgba(8,76,97,.08)}
+  .ep-mnav a,.ep-mnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:#6A8492;font:600 10.5px var(--sans,'DM Sans',sans-serif);text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .ep-mnav span{display:grid;place-items:center;width:44px;height:28px;border-radius:14px;transition:background .15s,transform .15s}
+  .ep-mnav .on{color:#0B5F7E}.ep-mnav .on span{background:#E1F1F8}
+  .ep-mnav a:active span,.ep-mnav button:active span{transform:scale(.9)}
+  .ep-mnav .up span{width:52px;height:40px;margin-top:-14px;border-radius:16px;background:linear-gradient(135deg,#087C9A,#00A5B5);color:#fff;box-shadow:0 6px 16px rgba(0,165,181,.35)}
+  .ep-mnav .up{color:#0B5F7E}
+  .ep-main{min-height:0;padding-bottom:calc(var(--ep-nav) + 20px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#F2F9FC,#F4F7FA 260px)}
+  .ep-wrap{padding:12px 12px 8px;gap:18px}
+  .ep-ph h1{font-size:22px}.ep-ph p{font-size:13px}
+  /* home */
+  .ep-hero{flex-direction:column;align-items:stretch;gap:14px;padding:16px;border-radius:18px}
+  .ep-hero h1{font-size:22px}
+  .ep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ep-stat{min-width:0;padding:10px;border-radius:12px}.ep-stat b{font-size:21px}.ep-stat small{font-size:11.5px}
+  .ep-sec-h h2{font-size:17px}
+  .ep-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:2px 12px 6px;scrollbar-width:none}.ep-rail::-webkit-scrollbar{display:none}
+  .ep-rail>.ep-card{flex:0 0 84%;scroll-snap-align:start}.ep-rail>.ep-empty{flex:1}
+  .ep-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .ep-recent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ep-card-b{padding:12px}.ep-go{align-self:stretch;min-height:44px}
+  .ep-card:hover{transform:none}
+  /* tools */
+  .ep-tools{flex-direction:column;align-items:stretch;gap:8px}
+  .ep-seg{overflow-x:auto;scrollbar-width:none}.ep-seg::-webkit-scrollbar{display:none}
+  .ep-seg button{flex:1 0 auto;height:38px;padding:0 12px;font-size:13px}
+  .ep-search{max-width:none;height:46px}.ep-search input{font-size:16px}
+  .ep-fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ep-fl select{width:100%;max-width:none;height:44px;font-size:14px;min-width:0;text-overflow:ellipsis}
+  /* My Entries */
+  .ep-grp{padding:12px;border-radius:14px}
+  .ep-entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  /* upload workspace inside the portal: compact header, no bottom navigation, submission bar at the bottom */
+  body.ep-ws .ep-mhead{position:sticky;top:0;z-index:25}
+  body.ep-ws .suw-hd{padding:10px 12px}
+  body.ep-ws .suw-hd-t h1{font-size:19px}
+  .suw-app.in-portal{min-height:calc(100dvh - 56px)}
+  .ep-signin{margin:12px 0;padding:18px}
+  body.suw-vw-open .ep-mnav{display:none}
+}
+@media (max-width:360px){
+  .ep-mnav a,.ep-mnav button{font-size:9.5px}.ep-mnav span{width:38px}
+  .ep-stat b{font-size:19px}
+  .ep-entries{gap:6px}
+}
+@media (max-width:760px){
+  .ep-wrap,.ep-tools,.ep-tools>*{min-width:0;max-width:100%}
+  .ep-seg{width:100%}.ep-seg button{flex:1 1 auto;min-width:0;padding:0 8px}
+  .ep-seg button em{min-width:18px;padding:0 4px}
+}
+@media (max-width:360px){.ep-seg button em{display:none}}
+/* ===== refinement (phones) ===== */
+@media (max-width:760px){
+  /* the search box is a fixed-height item: it no longer inherits a 240px flex-basis inside a column layout */
+  .ep-tools{gap:10px}
+  .ep-sbar{width:100%}
+  .ep-search{flex:1 1 auto;max-width:none;height:46px}
+  .ep-fbtn{width:46px;padding:0;justify-content:center}.ep-fbtn span{display:none}.ep-fbtn em{position:absolute;top:-6px;right:-6px}
+  .ep-seg{align-self:stretch}
+  /* home: the header gradient continues into the greeting */
+  body.ep-home .ep-mhead{background:linear-gradient(180deg,#DCF0FA,#E5F4FB)}
+  body.ep-home .ep-main{background:linear-gradient(180deg,#E5F4FB 0,#EEF7FB 150px,#F4F7FA 320px)}
+  .ep-hero{padding:2px 2px 0;border:0;border-radius:0;background:none}
+  .ep-hero h1{font-size:23px;overflow-wrap:anywhere}.ep-hero small{font-size:13.5px}.ep-hero p{font-size:13px}
+  .ep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;padding:2px}
+  .ep-stat{padding:10px 8px;align-items:center;text-align:center}.ep-stat span{width:26px;height:26px}.ep-stat b{font-size:22px;margin-top:2px}
+  .ep-rail{gap:12px}
+  .ep-rail>.ep-card{flex:0 0 86%}
+  .ep-rail.one>.ep-card{flex:0 0 100%}
+  .ep-soon{margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.ep-soon::-webkit-scrollbar{display:none}
+  .ep-mini{flex:0 0 76%}
+  .ep-recent{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ep-card-b{gap:7px}
+  .ep-row img,.ep-row-ph{width:64px;height:48px}
+  .ep-gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ep-fs-g>div{max-height:34vh}
+  .ep-mnav{height:calc(60px + env(safe-area-inset-bottom))}
+  .ep-mnav a,.ep-mnav button{font-size:10.5px;gap:2px}
+  .ep-mnav span{transition:background .2s,color .2s,transform .15s}
+  .ep-main{padding-bottom:calc(60px + 24px + env(safe-area-inset-bottom))}
+}
+@media (max-width:360px){.ep-stat b{font-size:19px}.ep-stat small{font-size:11px}}
+@media (max-width:760px){.ep-ph{flex-direction:column;align-items:flex-start;gap:2px}.ep-ph p{margin:0}}
+/* ===== dashboard (phones): greeting · 4 stats · active events · notices · coming up · competitions · recent ===== */
+@media (max-width:760px){
+  .ep-stats.ep-stats4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ep-stats4 .ep-stat{padding:10px 4px}.ep-stats4 .ep-stat small{font-size:11px;line-height:1.2}
+  .ep-dash,.ep-dmain,.ep-dside{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .ep-panel{padding:0;border:0;background:none}
+  .ep-mini .ep-st{display:none}
+}
+@media (max-width:360px){.ep-stats4 .ep-stat b{font-size:18px}.ep-stats4 .ep-stat small{font-size:10.5px}}
+/* phones: one natural column in the requested order (dashboard columns flatten) */
+@media (max-width:760px){
+  .ep-dash{gap:22px}.ep-dmain,.ep-dside{display:contents}
+  .ep-o1{order:1}.ep-o2{order:2}.ep-o3{order:3}.ep-o4{order:4}.ep-o5{order:5}
+}

@@ -1,0 +1,62 @@
+/* SLIC General — Gallery Administration · phones (≤760px). Separate from the public site's mobile styles.
+   Sidebar hidden; compact header + app-style bottom bar; tables become cards; wizard/upload bars sit above the bottom bar. */
+.a-mnav{display:none}
+@media (max-width:760px){
+  .adm{--a-mnav:64px}
+  .a-side,.a-scrim,.a-burger{display:none!important}
+  .a-top{display:none}
+  .a-sheet-proto{margin:0 8px 6px;padding:6px 10px;border-radius:8px;background:#FFF6E5;color:#8A5A00;font:600 12px var(--sans)}
+  .a-content{padding:14px 12px calc(var(--a-mnav) + 24px)}
+  .a-head h1,.a-dash2 .a-head h1{font-size:19px}.a-head{align-items:flex-start}.a-head .a-actions{width:100%}.a-head .a-actions .a-btn{flex:1}
+  .a-mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--a-mnav) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--a-line);box-shadow:0 -4px 16px rgba(8,76,97,.08)}
+  .a-mnav a,.a-mnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--a-mut)!important;font:600 11px var(--sans);position:relative;cursor:pointer;min-width:0}
+  .a-mnav span{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:14px}
+  .a-mnav .on{color:var(--a-side)!important}.a-mnav .on span{background:var(--a-ice)}
+  .a-mnav .up span{width:48px;height:36px;margin-top:-10px;border-radius:14px;background:linear-gradient(135deg,#087C9A,var(--a-pri));color:#fff;box-shadow:0 6px 14px rgba(0,165,181,.35)}
+  .a-mnav .a-badge{position:absolute;top:-4px;right:-2px;min-width:18px;height:18px;padding:0 5px;font-size:10px;line-height:18px;margin:0}
+  /* More sheet */
+  .a-sheet-bg{position:fixed;inset:0;z-index:220;background:rgba(6,30,40,.45);display:flex;align-items:flex-end;font:400 14px var(--sans,'DM Sans',sans-serif)}
+  .a-sheet{width:100%;background:#fff;border-radius:18px 18px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:aUp .2s ease}
+  @keyframes aUp{from{transform:translateY(40px)}to{transform:none}}
+  .a-grab{width:40px;height:4px;border-radius:2px;background:#D3E1E8;margin:0 auto 10px}
+  .a-sheet-user{display:flex;gap:12px;align-items:center;padding:6px 8px 12px;border-bottom:1px solid #EEF3F6;margin-bottom:6px}.a-sheet-user span{display:flex;flex-direction:column}.a-sheet-user b{color:#12303D}.a-sheet-user small{color:#6B8592}
+  .a-sheet a,.a-sheet button{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 10px;border:0;border-radius:10px;background:none;color:#12303D;font:500 15px var(--sans);text-decoration:none;cursor:pointer}
+  .a-sheet a:active,.a-sheet button:active{background:#EAF6FC}
+  /* dashboard */
+  .a-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.a-stats .a-stat:last-child{grid-column:1/-1}
+  .a-dash2 .a-stat{min-height:64px;padding:10px 12px}.a-stat-ic{width:32px;height:32px}.a-stat b{font-size:19px}
+  .a-dash{grid-template-columns:1fr}.a-scroll{max-height:none}
+  .a-table-wrap:has(+ .a-cards){display:none}.a-cards{display:block}
+  .a-recent .a-cardhead{flex-wrap:wrap}
+  .a-listbar{padding:10px 12px}.a-listbar .a-seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}.a-listbar-r{width:100%}.a-listbar-r .a-search{flex:1}
+  #aList .a-cards{padding:0 12px}
+  /* workspace */
+  .a-ws-row .a-thumb.lg{width:56px;height:42px}.a-ws-title h1{font-size:18px}
+  .a-ws-row .a-actions .a-btn{flex:1 1 auto;height:40px}
+  .a-formbar,.a-up-bar{bottom:var(--a-mnav);margin:0 -12px}
+  /* wizard */
+  .a-wiz{height:auto;min-height:0;grid-template-rows:none;display:flex;flex-direction:column}.a-content:has(.a-wiz){padding-bottom:calc(var(--a-mnav) + 70px)}
+  .a-wiz-body{overflow:visible;padding:0}
+  .a-steps{gap:4px}.a-steps button{padding:7px;justify-content:center}.a-steps li:not(.on) span{display:none}.a-steps li.on{flex:3}
+  .a-wiz-bar{position:fixed;left:0;right:0;bottom:var(--a-mnav);z-index:50;padding:10px 12px;background:#fff;box-shadow:0 -4px 14px rgba(8,76,97,.08)}
+  .a-wiz-bar .a-wiz-auto{display:none}.a-wiz-bar .a-btn{flex:1;padding:0 8px}
+  .a-wiz-bar{gap:6px}.a-wiz-bar>a.a-btn.ghost,.a-wiz-bar [data-draft]{flex:0 1 auto;font-size:13px}.a-wiz-bar #wzNext{flex:2}
+  .a-wiz-resume .a-warn{margin:8px 0 0}.a-wiz-resume .a-x{border:0;background:none;width:32px;height:32px}
+  /* keyboard open: drop the bottom nav so the wizard actions sit on the keyboard and the active field stays visible */
+  .adm.kb .a-mnav{display:none}.adm.kb .a-wiz-bar,.adm.kb .a-formbar,.adm.kb .a-up-bar{bottom:0}
+  .adm input,.adm textarea,.adm select{scroll-margin-bottom:96px}
+  .a-look.compact{grid-template-columns:1fr}
+  .adm input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),.adm select,.adm textarea{min-height:44px;font-size:16px}
+  /* approvals: big touch targets, full-screen review */
+  .a-rv-top .a-tabs-sm{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.a-tabs-sm button{flex:none}
+  .a-filters>select,.a-filters .a-more-f{flex:1 1 45%}.a-more-f summary{width:100%;justify-content:center}.a-more-f>div>*{flex:1 1 45%}.a-more-f select{max-width:none!important;width:100%!important}
+  .a-phgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.a-ph-meta{padding:8px 8px 4px}.a-ph-meta small:nth-of-type(n+2){display:none}
+  .a-ph-act{padding:4px 8px 8px;gap:4px}.a-ph-act [data-open]{display:none}.a-ph-act .a-btn{height:38px;flex:1}
+  .a-ph-chk{width:36px;height:36px}
+  .a-bulk{top:auto;bottom:calc(var(--a-mnav) + 8px);position:fixed;left:8px;right:8px;z-index:55}
+  .a-drawer{width:100%}.a-drawer-body{grid-template-rows:minmax(260px,58vh) auto}
+  .a-drawer footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.a-drawer footer .a-btn{flex:1;height:46px}
+  /* upload */
+  .a-cam{display:inline-flex}.a-drop{padding:18px 12px}.a-drop>b,.a-drop>small{display:none}.a-drop .a-actions{width:100%}.a-drop .a-btn{flex:1;height:46px}
+  .a-files{max-height:none}.a-up-bar{flex-wrap:wrap}.a-up-bar .a-btn{flex:1;height:44px}
+}

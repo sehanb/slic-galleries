@@ -1,0 +1,21 @@
+Subject: SLIC General Galleries – Verification Code
+
+{{portalName}}
+
+Verify your sign-in
+
+Dear {{firstName}},
+
+Use the code below to finish signing in to SLIC General Galleries.
+
+Your verification code is:
+
+    {{codeSpaced}}
+
+This code is valid for {{validMinutes}} minutes and can be used once.
+
+Security notice: If you did not request this code, please ignore this email.
+Do not share your verification code with anyone. SLIC General staff will never ask for it.
+
+This is an automated message from SLIC General Galleries. Please do not reply.
+© {{year}} SLIC General

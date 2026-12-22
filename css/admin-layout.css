@@ -1,0 +1,55 @@
+/* SLIC General — Gallery Administration · viewport layout (tablet & desktop, ≥761px)
+   One shell for every admin page:
+     .adm (100dvh, no page scroll)
+       .a-side   — full-height sidebar, never moves with the content
+       .a-main   — column: .a-top (tablet only) · .a-content (the only vertical scroller)
+   Creation wizard: header + steps fixed at the top, form body scrolls, action footer pinned to the
+   bottom of the workspace (never under the sidebar). Phones keep their own layout (admin-mobile.css). */
+@media (min-width:761px){
+  html:has(.adm),body:has(.adm){height:100%;overflow:hidden}
+  .adm{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .adm .a-side{position:relative;top:auto;height:100%;flex-shrink:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  .adm .a-main{flex:1 1 0;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .adm .a-top{position:relative;flex-shrink:0}
+  /* content area: the single scroller; keeps the 1440px reading width without moving the scrollbar */
+  .adm .a-content{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;max-width:none;
+    padding-right:max(24px,calc(100% - 1416px));scrollbar-gutter:stable}
+  .adm .a-content>*{flex-shrink:0}
+  .adm .a-look-pv{top:8px}
+  /* pages with a sticky save bar: let the bar settle on the bottom edge of the workspace */
+  .adm .a-content:has(.a-cfbar,.a-formbar,.a-up-bar){padding-bottom:10px}
+  .adm .a-cfbar{margin-bottom:0}
+
+  /* ---------- creation wizard: header · scrolling body · footer ---------- */
+  .adm .a-content:has(>.a-wiz2){overflow:hidden;padding:0;gap:0;scrollbar-gutter:auto}
+  .adm .a-wiz.a-wiz2{flex:1 1 auto;min-height:0;height:auto;display:flex;flex-direction:column;gap:0}
+  .a-wiz2>.a-wiz-head{flex-shrink:0;margin:0;gap:6px 12px;padding:10px max(24px,calc(100% - 1416px)) 10px 24px;background:#fff;border:0;border-bottom:1px solid var(--a-line);border-radius:0;box-shadow:none}
+  .a-wiz2>.a-wiz-head h1{font-size:18px;line-height:1.25}
+  .a-wiz2>.a-wiz-head .a-steps{flex:1 1 540px}
+  .a-wiz2>.a-wiz-head .a-note{font-size:12px}
+  .a-wiz2 .a-wiz-resume:empty{display:none}
+  .a-wiz2>.a-wiz-resume{flex:0 0 auto;min-width:0;padding:8px max(24px,calc(100% - 1416px)) 0 24px}
+  .a-wiz-resume .a-warn{margin:0;align-items:center;padding:7px 10px;border-radius:9px}.a-wiz-resume .a-warn>div{flex:1;min-width:0}
+  .a-wiz-resume .a-x{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:none;color:inherit;cursor:pointer}
+  .a-wiz-resume .a-x:hover{background:rgba(0,0,0,.06)}
+  .a-wiz2>.a-wiz-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    padding:16px max(24px,calc(100% - 1416px)) 24px 24px;scrollbar-gutter:stable;scroll-behavior:auto;animation:none}
+  .a-wiz2>.a-wiz-body:focus{outline:none}
+  /* footer: dedicated, non-scrolling region at the bottom of the workspace */
+  .a-wiz2>.a-wiz-bar{position:relative;bottom:auto;flex-shrink:0;min-height:62px;margin:0;gap:8px;
+    padding:10px max(24px,calc(100% - 1416px)) 10px 24px;border:0;border-top:1px solid var(--a-line);border-radius:0;
+    background:#fff;box-shadow:0 -4px 16px rgba(8,76,97,.06);backdrop-filter:none}
+  .a-wiz2>.a-wiz-bar .a-btn{height:40px}
+  .a-wiz2>.a-wiz-bar #wzNext{min-width:150px;justify-content:center}
+  .a-wiz2 .a-wiz-auto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+/* short laptop screens: tighten the wizard chrome so more of the form is visible */
+@media (min-width:761px) and (max-height:800px){
+  .a-wiz2>.a-wiz-head{padding-top:7px;padding-bottom:7px}
+  .a-wiz2>.a-wiz-head .a-note{display:none}
+  .a-wiz2 .a-steps button{padding-top:5px;padding-bottom:5px}
+  .a-wiz2>.a-wiz-body{padding-top:12px}
+  .a-wiz2>.a-wiz-bar{min-height:56px;padding-top:8px;padding-bottom:8px}
+}
+
+.a-wiz-bar .a-btn[hidden]{display:none}

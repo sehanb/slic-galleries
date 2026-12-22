@@ -1,0 +1,11 @@
+{
+  "note": "Prototype employee directory for the admin portal (reviewer, judge and permission selection). Replace with the HR employee master. empNo and designation are left empty until official values are supplied.",
+  "employees": [
+    { "id": "RS", "name": "Ruwani Silva", "initials": "RS", "empNo": "", "designation": "", "branch": "Head Office", "dept": "Human Resources", "roles": ["admin", "manager", "publisher"] },
+    { "id": "KP", "name": "Kasun Perera", "initials": "KP", "empNo": "", "designation": "", "branch": "Head Office", "dept": "Marketing", "roles": ["manager"] },
+    { "id": "DF", "name": "Dilani Fernando", "initials": "DF", "empNo": "", "designation": "", "branch": "Kandy", "dept": "", "roles": ["reviewer"] },
+    { "id": "TJ", "name": "Tharindu Jayasuriya", "initials": "TJ", "empNo": "", "designation": "", "branch": "Head Office", "dept": "Marketing", "roles": ["manager", "reviewer"] },
+    { "id": "NW", "name": "Nadeesha Wickramasinghe", "initials": "NW", "empNo": "", "designation": "", "branch": "Head Office", "dept": "Human Resources", "roles": ["publisher"] },
+    { "id": "AB", "name": "Amal Bandara", "initials": "AB", "empNo": "", "designation": "", "branch": "Galle", "dept": "", "roles": ["reviewer"] }
+  ]
+}

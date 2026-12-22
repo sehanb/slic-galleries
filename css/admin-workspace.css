@@ -1,0 +1,105 @@
+/* SLIC General — Gallery Administration · PhotoWorkspace (tablet & desktop)
+   Used by every photograph / entry management view (ADM.review): event Photos tab, Event Approvals photo review,
+   competition Entries tabs, Competition Approvals entry review, All photographs.
+     .a-ws
+       .a-ws-st          approval status toolbar (status tabs only)
+       .a-ws-main        grid: .a-fp (internal filter panel, collapsible) | .a-ws-gal (action row · chips · .a-ws-scroll)
+   ≥761px: the workspace fills the remaining viewport height; only the gallery (and, if needed, the panel body) scroll.
+   Phones: see admin-workspace.mobile.css (no side panel; filters open in a bottom sheet). */
+.adm{--fp-acc:#087E98;--fp-bg:#F0F7FA;--fp-head:#E0EFF6;--fp-ink:#164D65;--fp-line:#D5E3EA}
+.adm[data-pg=open],.adm[data-pg=internal],.adm[data-pg=compappr]{--fp-acc:var(--pg-acc)}
+
+.a-ws{display:flex;flex-direction:column;gap:10px;min-width:0}
+.a-ws *{box-sizing:border-box}
+.a-ws-mq{display:none}
+.adm .a-ws-st{flex-wrap:nowrap}
+.adm .a-ws-st .a-stabs{flex-wrap:nowrap;gap:8px}
+.adm .a-ws-st .a-stab{height:40px;padding:0 16px;font-size:13.5px}
+.adm .a-ws-st .a-stab em{min-width:24px;height:21px;line-height:21px;font-size:12px}
+
+.a-ws-main{display:grid;grid-template-columns:248px minmax(0,1fr);gap:14px;min-width:0;transition:grid-template-columns .2s ease}
+.a-ws.fpc .a-ws-main{grid-template-columns:44px minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){.a-ws-main{transition:none}}
+
+/* ---------- internal filter panel ---------- */
+.a-fp{display:flex;flex-direction:column;min-width:0;min-height:0;align-self:start;background:var(--fp-bg);border:1px solid var(--fp-line);border-radius:12px;overflow:hidden}
+.a-fp-h{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px;background:linear-gradient(180deg,var(--fp-head),color-mix(in srgb,var(--fp-head) 55%,#fff));border-bottom:1px solid var(--fp-line);flex-shrink:0}
+.a-fp-h b{flex:1;min-width:0;display:flex;align-items:center;gap:7px;color:var(--fp-ink);font:700 13.5px var(--sans);white-space:nowrap}
+.a-fp-h b .ai{color:var(--fp-acc)}.a-fp-h b em{font-style:normal;color:var(--fp-acc)}
+.a-fp-h .a-ibtn{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:7px;background:none;color:var(--fp-ink);cursor:pointer}
+.a-fp-h .a-ibtn:hover{background:rgba(8,126,152,.1)}
+.a-fp-rail,.a-fp-close,.a-fp-apply,.a-fp-bg{display:none}
+.a-fp-b{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#C3D6DF transparent}
+.a-fp-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.a-fp-l{font:600 11px var(--sans);letter-spacing:.03em;text-transform:uppercase;color:#5B7684}
+.a-fp .a-search{width:100%;min-width:0}
+.adm .a-fp .a-search input{width:100%;height:38px;background:#fff;border-color:var(--fp-line)}
+.a-fp .a-dd{position:relative;width:100%;min-width:0}
+.adm .a-fp .a-dd-b{width:100%;max-width:none;min-height:38px;height:auto;padding:6px 10px;gap:8px;justify-content:flex-start;background:#fff;border:1px solid var(--fp-line);border-radius:8px;color:#304B5A;font:500 13px var(--sans);text-align:left}
+.adm .a-fp .a-dd-b span{flex:1;min-width:0;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.adm .a-fp .a-dd-b>.ai:first-child{color:#6F8C99}
+.adm .a-fp .a-dd.on>.a-dd-b{border-color:var(--fp-acc);background:color-mix(in srgb,var(--fp-acc) 8%,#fff);color:color-mix(in srgb,var(--fp-acc) 80%,#000);box-shadow:inset 3px 0 0 var(--fp-acc);font-weight:600}
+.adm .a-fp .a-dd.on>.a-dd-b>.ai:first-child{color:var(--fp-acc)}
+/* lists open inline inside the panel: they scroll internally and can never leave the viewport */
+.adm .a-fp .a-dd-l{position:static;width:100%;min-width:0;max-width:none;margin-top:4px;max-height:240px;box-shadow:0 4px 12px rgba(8,76,97,.08)}
+.adm .a-fp .a-dd.up>.a-dd-l{bottom:auto}
+.a-fp-date{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;background:#fff;border:1px solid var(--fp-line);border-radius:8px;color:#6F8C99}
+.a-fp-date input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 13px var(--sans);color:#304B5A}
+.a-fp-date.on{border-color:var(--fp-acc);box-shadow:inset 3px 0 0 var(--fp-acc);color:var(--fp-acc)}
+.a-fp-date:focus-within{border-color:var(--fp-acc)}
+.a-fp-foot{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid var(--fp-line);background:var(--fp-bg)}
+.a-fp-foot .a-link{font-weight:600;color:var(--fp-acc)}.a-fp-foot .a-link[disabled]{color:#8AA3AF;cursor:default;text-decoration:none}
+
+/* collapsed: a narrow rail with the filter icon and the active-filter count; values are kept */
+.a-ws.fpc .a-fp-h{padding:0;justify-content:center;border-bottom:0;background:none}
+.a-ws.fpc .a-fp-h>b,.a-ws.fpc .a-fp-x,.a-ws.fpc .a-fp-b,.a-ws.fpc .a-fp-foot{display:none}
+.a-ws.fpc .a-fp{background:linear-gradient(180deg,var(--fp-head),var(--fp-bg) 120px)}
+.a-ws.fpc .a-fp-rail{display:grid;place-items:center;position:relative;width:42px;height:44px;border:0;background:none;color:var(--fp-acc);cursor:pointer}
+.a-fp-rail .a-badge{position:absolute;top:3px;right:1px;background:var(--fp-acc)}
+
+/* searchable dropdown (long branch / department / employee lists) — shared by ADM.dd */
+.a-dd-s{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important;max-height:min(340px,60vh)}
+.adm .a-fp .a-dd-s{max-height:290px}
+.a-dd-find{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:0 10px;border-bottom:1px solid #E3ECF1;color:#6F8C99}
+.a-dd-find input{flex:1;min-width:0;height:34px;border:0;outline:0;background:none;font:500 13px var(--sans);color:var(--a-ink)}
+.a-dd-ul{list-style:none;margin:0;padding:4px;overflow-y:auto;min-height:0}
+.a-dd-ul li[hidden]{display:none}
+
+/* ---------- gallery ---------- */
+.a-ws-gal{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.a-ws-act{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-height:40px;flex-shrink:0}
+.a-ws-al,.a-ws-ar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.a-ws-al>span{font-size:13.5px;color:#4E6977;white-space:nowrap}.a-ws-al b{color:var(--fp-ink);font-weight:700}
+.adm .a-ws-act .a-btn.sm{height:34px}
+@media (min-width:761px){.adm .a-ws .a-ws-act.a-bulk{position:static;top:auto;justify-content:flex-start;padding:6px 8px 6px 14px;margin:0}}
+.a-ws-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-shrink:0}
+.a-ws-scroll{min-width:0}
+.a-ws .a-tiles{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+@media (min-width:1600px){.a-ws .a-tiles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.a-ws .a-tile figcaption,.a-ws .a-tile figcaption small{min-width:0;max-width:100%}
+
+/* ---------- viewport layout: header, tabs and status toolbar stay put; gallery scrolls ---------- */
+@media (min-width:761px){
+  .adm .a-content:has(.a-ws:not(.embed)){overflow:hidden;padding-bottom:12px}
+  .adm .a-content:has(.a-ws:not(.embed)) :has(.a-ws:not(.embed)){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+  .a-ws:not(.embed){flex:1 1 auto;min-height:0}
+  .a-ws:not(.embed)>.a-ws-st{flex-shrink:0}
+  .a-ws:not(.embed)>.a-ws-main{flex:1 1 auto;min-height:0}
+  .a-ws:not(.embed) .a-fp{align-self:stretch;max-height:100%}
+  .a-ws:not(.embed) .a-ws-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 4px 12px 2px;scrollbar-gutter:stable}
+}
+/* small laptops: a slightly narrower panel (tablets and phones use the bottom sheet — admin-workspace.mobile.css) */
+@media (min-width:1024px) and (max-width:1180px){
+  .a-ws-main{grid-template-columns:224px minmax(0,1fr);gap:10px}
+  .adm .a-ws-st .a-stab{padding:0 12px}
+}
+/* native selects and checks inside the panel (judging stages) */
+.a-ws-act .a-ws-fbtn{display:none}
+.adm .a-fp .a-sel{display:flex;align-items:center;gap:8px;width:100%;max-width:none;height:38px;padding:0 10px;background:#fff;border:1px solid var(--fp-line);border-radius:8px;color:#6F8C99}
+.adm .a-fp .a-sel select{flex:1;min-width:0;max-width:none;width:100%;border:0;background:none;font:500 13px var(--sans);color:#304B5A;outline:0}
+.adm .a-fp .a-sel.on{border-color:var(--fp-acc);box-shadow:inset 3px 0 0 var(--fp-acc);color:var(--fp-acc)}
+.a-fp .a-check{font-size:13px}
+.a-dd-s[hidden]{display:none}
+.a-fp-h .a-fp-close{display:none}
+.adm .a-dd-find input{border:0!important;box-shadow:none!important;padding:0;height:34px;background:none}
+.adm .a-fp-date input{border:0!important;box-shadow:none!important;padding:0;height:auto;width:auto}

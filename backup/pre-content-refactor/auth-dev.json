@@ -1,0 +1,20 @@
+{
+  "note": "DEVELOPMENT-ONLY sign-in test data. These EPF numbers, email addresses, mobile numbers and passwords are made up for testing the sign-in screens and are NOT real employee details. The .invalid domain can never receive mail and no SMS is ever sent. Every test password is Test@2026; only a salted SHA-256 verifier (slic-dev:<epf>:<password>) is stored. js/auth/auth.js reads this file only when prototype sign-in is enabled (AUTH.config.prototype); production must use the employee authentication service and contact database instead, and this file must not be deployed to production. The id field links an identity to employees.epf_no (the SAMPLE-<initials> prototype rows) or to a testEmployees entry below.",
+  "identities": [
+    { "id": "SAMPLE-RS", "epf": "000101", "email": "ruwani.silva@slic-dev.invalid", "mobile": "+94700000101", "passwordHash": "8c3d6b0a5bc07f8599056396dd5b90c93f3207aac58e1b421169ec0da0845209" },
+    { "id": "SAMPLE-DF", "epf": "000102", "email": "dilani.fernando@slic-dev.invalid", "passwordHash": "e7944839a32b285747fb8705cb3e22226d42f6b0ff46926376aff7dda5629727" },
+    { "id": "SAMPLE-TJ", "epf": "000103", "email": "tharindu.jayasuriya@slic-dev.invalid", "mobile": "+94700000103", "passwordHash": "5e4197c8e485cb0b8b9d1c8795b556d604bfda448515246cd4f507965c56f576" },
+    { "id": "DEV-EMP", "epf": "000201", "email": "test.employee@slic-dev.invalid", "mobile": "+94700000201", "passwordHash": "ec4daa14c542e1ca9764ac9e20bf22b2cdf3acc0267f26b258a53540884518c1" },
+    { "id": "DEV-OFF", "epf": "000202", "email": "inactive.test@slic-dev.invalid", "active": false, "passwordHash": "77b502fc3b58bfa4d30da6fb881fa24575de04f4e15d930736cb72ba364f0233" },
+    { "id": "DEV-BOUNCE", "epf": "000203", "email": "bounce.test@slic-dev.invalid", "mobile": "+94700000203", "deliveryFails": true },
+    { "id": "DEV-SMS", "epf": "000204", "mobile": "+94700000204" },
+    { "id": "DEV-NOCONTACT", "epf": "000205", "passwordHash": "4d81b7d06c7fd3db4d25bc87f9b13ee1b9b60ffd7ec3fc3c15df4e8816b17656" }
+  ],
+  "testEmployees": [
+    { "id": "DEV-EMP", "name": "Test Employee", "initials": "TE", "branch": "Head Office", "dept": "Development test account", "roles": [] },
+    { "id": "DEV-OFF", "name": "Inactive Test Account", "initials": "IT", "branch": "Head Office", "dept": "Development test account", "roles": [] },
+    { "id": "DEV-BOUNCE", "name": "Email Failure Test Account", "initials": "EF", "branch": "Head Office", "dept": "Development test account", "roles": ["reviewer"] },
+    { "id": "DEV-SMS", "name": "SMS Only Test Account", "initials": "SM", "branch": "Head Office", "dept": "Development test account", "roles": [] },
+    { "id": "DEV-NOCONTACT", "name": "No Contact Test Account", "initials": "NC", "branch": "Head Office", "dept": "Development test account", "roles": [] }
+  ]
+}

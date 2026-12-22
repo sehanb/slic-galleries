@@ -1,0 +1,174 @@
+/* SLIC General — shared photo editor (js/photo-editor.js): full-screen editor, upload toolbar, card controls and badge.
+   Phones / short screens: photo-editor.mobile.css. Dark neutral workspace with SLIC turquoise; each adjustment has its own colour.
+   The editor is exactly one screen tall (top bar · image + panel · filmstrip); at 1366×768 and larger every control is visible
+   without scrolling. Below about 720 px of height the panel switches to Auto / Light / Colour tabs instead of scrolling. */
+.pe-bg,.pe-bar,.pe-tag,.pc{--pe-acc:#19B5C4;--pe-acc2:#0A8FA3;--pe-coral:#EF4056;--pe-ink:#12303D;--pe-line:#E3ECF1;font-family:var(--sans,'DM Sans',system-ui,sans-serif)}
+.pe-bg *{box-sizing:border-box}
+body.pe-open{overflow:hidden}
+.pe-bg{position:fixed;inset:0;z-index:2000;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#0D1317;color:#E7EEF2}
+.pe{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100%;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pe-mob,.pe-cats,.pe-msel{display:none!important}
+
+/* ---------- top bar ---------- */
+.pe-top{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-bottom:1px solid #1E2930;background:#11191E}
+.pe-count{font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
+.pe-top-c{flex:1;display:flex;justify-content:center;gap:8px}
+.pe-nav{display:flex;gap:4px}
+.pe-ib{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#E7EEF2;cursor:pointer}
+.pe-ib:hover{background:#1E2A31}.pe-ib:disabled{opacity:.3;cursor:default}
+.pe-tb{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid #2A3740;border-radius:999px;background:#18232A;color:#E7EEF2;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pe-tb:hover{border-color:#3A4B56}.pe-tb.on{background:#fff;color:var(--pe-ink);border-color:#fff}
+
+/* ---------- image ---------- */
+.pe-main{display:grid;grid-template-columns:minmax(0,1fr) 352px;min-height:0;min-width:0}
+.pe-stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#0D1317;touch-action:pan-y}
+.pe-cv{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;display:block}
+.pe-ba-tag{position:absolute;left:18px;top:18px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--pe-ink);font-size:12px;font-weight:700;pointer-events:none}
+.pe-busy{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(10,20,26,.9);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+
+/* ---------- panel ---------- */
+.pe-panel{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px 14px;border-left:1px solid #1E2930;background:#131C22}
+.pe-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pe-auto,.pe-orig{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 12px;border-radius:10px;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pe-auto{border:0;background:linear-gradient(135deg,#0A8FA3,#19C3C9);color:#fff;box-shadow:0 4px 14px rgba(25,181,196,.28)}
+.pe-auto:hover{filter:brightness(1.07)}
+.pe-auto.on{box-shadow:0 0 0 2px #0D1317,0 0 0 4px #5FE3EC,0 4px 14px rgba(25,181,196,.35)}
+.pe-orig{border:1.5px solid rgba(239,64,86,.65);background:rgba(239,64,86,.08);color:#FFC9CF}
+.pe-orig:hover{background:rgba(239,64,86,.16);color:#fff}
+.pe-presets{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0D1317}
+.pe-presets button{flex:1 1 auto;min-width:0;height:30px;padding:0 6px;border:0;border-radius:7px;background:none;color:#AFC0C8;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pe-presets button:hover{color:#fff}
+.pe-presets button.on{background:#fff;color:var(--pe-ink);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pe-groups{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.pe-g{display:flex;flex-direction:column;gap:2px;padding:7px 10px 8px;border-radius:11px;background:#18232A}
+.pe-g.g-light{background:linear-gradient(180deg,rgba(242,190,60,.07),rgba(24,35,42,0) 60%),#18232A}
+.pe-g.g-colour{background:linear-gradient(180deg,rgba(226,70,160,.07),rgba(24,35,42,0) 60%),#18232A}
+.pe-g.g-auto{background:linear-gradient(180deg,rgba(25,181,196,.08),rgba(24,35,42,0) 60%),#18232A}
+.pe-g h4{display:flex;align-items:center;gap:6px;margin:0 0 2px;font-weight:700;font-size:10.5px;font-family:inherit;letter-spacing:.09em;text-transform:uppercase;color:#8FA4AE}
+/* one control: icon · name · value · reset, slider underneath */
+.pe-ctl{--c:#19B5C4;--tr:linear-gradient(90deg,#123b42,#19B5C4);display:grid;grid-template-columns:22px minmax(0,1fr) auto 22px;grid-template-rows:20px 18px;align-items:center;column-gap:6px}
+.pe-ctl .pe-ci{grid-row:1;display:grid;place-items:center;color:var(--c);cursor:help}
+.pe-ctl b{font-size:12.5px;font-weight:600;color:#E7EEF2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-ctl output{font-size:12px;color:#93A7B1;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.pe-ctl.set output{color:var(--c);font-weight:700}
+.pe-ctl input{grid-column:1/-1;grid-row:2}
+.pe-ctl.off{opacity:.45}
+.pe-rz{display:grid;place-items:center;width:22px;height:22px;border:0;border-radius:6px;background:none;color:#5F7480;cursor:pointer}
+.pe-rz:hover{color:#fff;background:#24323A}
+.c-brightness{--c:#F2BE3C;--tr:linear-gradient(90deg,#3d3418,#F2BE3C 70%,#FFE9A8)}
+.c-contrast{--c:#6FA8F0;--tr:linear-gradient(90deg,#1b2a40,#6FA8F0)}
+.c-highlights{--c:#F59E2E;--tr:linear-gradient(90deg,#3c2a12,#F59E2E 70%,#FFD08A)}
+.c-shadows{--c:#A98BEF;--tr:linear-gradient(90deg,#1f1836,#A98BEF)}
+.c-vibrance{--c:#E246A0;--tr:linear-gradient(90deg,#3a1630,#E246A0 70%,#FF9AD2)}
+.c-saturation{--c:#FF7A6B;--tr:linear-gradient(90deg,#5a5f63,#FF7A6B)}
+.c-warmth{--c:#F7A34B;--tr:linear-gradient(90deg,#3B8BEB,#C9D7E0 50%,#F28C28)}
+.c-strength{--c:#19B5C4;--tr:linear-gradient(90deg,#123b42,#19B5C4 70%,#7EEAF0)}
+/* gradient sliders with a clear white handle */
+.pe-bg input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;background:none;cursor:pointer}
+.pe-bg input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--tr)}
+.pe-bg input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--tr)}
+.pe-bg input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pe-bg input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pe-bg input[type=range]:focus-visible{outline:none}
+.pe-bg input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.pe-bg input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.pe-bg input[type=range]:disabled{cursor:default}
+/* actions */
+.pe-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pe-hero>*,.pe-acts>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pe-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border:1px solid transparent;border-radius:9px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pe-b.apply{background:rgba(25,181,196,.14);border-color:rgba(25,181,196,.45);color:#9AF0F6}.pe-b.apply:hover{background:rgba(25,181,196,.24);color:#fff}
+.pe-b.sync{background:rgba(139,108,239,.14);border-color:rgba(139,108,239,.5);color:#CDBEFF}.pe-b.sync:hover{background:rgba(139,108,239,.26);color:#fff}
+.pe-b.apply:only-child{grid-column:1/-1}
+.pe-b.pri{background:linear-gradient(135deg,#0A8FA3,#19C3C9);color:#fff}.pe-b.pri:hover{filter:brightness(1.07)}
+
+/* ---------- filmstrip + save ---------- */
+.pe-foot{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-top:1px solid #1E2930;background:#11191E}
+.pe-film{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px}
+.pe-film button{flex:none;position:relative;width:70px;height:52px;padding:0;border:2px solid transparent;border-radius:8px;background:#1E2A31;overflow:hidden;cursor:pointer}
+.pe-film button img{width:100%;height:100%;object-fit:cover;display:block}
+.pe-film button.on{border-color:var(--pe-acc)}
+.pe-film .pe-tag{left:3px;bottom:3px;padding:2px 4px}
+.pe-foot .pe-b.pri{flex:none;min-width:160px;height:42px;font-size:14px}
+.pe-foot.solo{justify-content:flex-end}
+
+/* ---------- short desktop screens: Auto / Light / Colour tabs instead of scrolling ---------- */
+@media (min-width:761px) and (max-height:720px){
+  .pe-cats{display:flex!important;gap:4px}
+  .pe-cats button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;border:1px solid #2A3740;border-radius:8px;background:#18232A;color:#C9D6DC;font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .pe-cats button.on{background:#fff;border-color:#fff;color:var(--pe-ink)}
+  .pe-g{display:none}.pe-g.on{display:flex}
+}
+
+/* ---------- upload toolbar above the selected photographs ---------- */
+.pe-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--pe-line);border-radius:12px;background:linear-gradient(90deg,#F2FBFC,#FBFDFE)}
+.pe-bar.busy{background:#E8F6F8}
+.pe-bar .pe-auto,.pe-bar .pe-orig{height:34px;padding:0 13px;font-size:13px;border-radius:9px}
+.pe-bar .pe-orig{border:1.5px solid rgba(239,64,86,.55);background:#fff;color:#B4233A}.pe-bar .pe-orig:hover{background:#FFF1F3;color:#9A1B30}
+.pe-prog{display:inline-flex;align-items:center;gap:6px;color:var(--pe-ink);font-size:13px;font-weight:600}
+.pe-sep{flex:1}
+.pe-cnt{font-size:12.5px;color:#5D7480;white-space:nowrap}.pe-cnt b{color:var(--pe-ink)}
+.pe-chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border:1px solid #CFDDE4;border-radius:999px;background:#fff;color:#1F4352;font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pe-chip:hover{border-color:var(--pe-acc2);color:var(--pe-acc2)}.pe-chip[aria-pressed=true]{background:#E4F6F8;border-color:var(--pe-acc2);color:#065E72}
+.pe-chip.danger{border-color:#F3C2C9;color:#B4233A}.pe-chip.danger:hover{background:#FFF1F3}
+/* ---------- card controls ---------- */
+.pe-tag{position:absolute;left:7px;bottom:7px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;background:var(--pe-coral,#EF4056);color:#fff;font-weight:700;font-size:10.5px;line-height:1.2;letter-spacing:.01em;box-shadow:0 2px 6px rgba(120,10,30,.35);pointer-events:none}
+
+/* ---------- photograph card (PE.card) — the same card on every upload screen ----------
+   Photo fills a fixed 4:3 frame (display only; the photograph itself is untouched). Small round overlay controls: select
+   (top-left), remove (top-right); the coral Enhanced badge bottom-left; caption field below. No file sizes. */
+.suw-grid,.a-u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;align-items:stretch}
+.pc{position:relative;display:flex;flex-direction:column;min-width:0;margin:0;border:1px solid #DDE8EE;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(8,76,97,.05),0 4px 14px rgba(8,76,97,.06);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.pc:hover{box-shadow:0 2px 4px rgba(8,76,97,.07),0 8px 22px rgba(8,76,97,.1)}
+.pc.sel{border-color:var(--pe-acc2);box-shadow:0 0 0 2px var(--pe-acc2),0 6px 18px rgba(10,143,163,.18)}
+.pc-ph{position:relative;aspect-ratio:4/3;background:#E4ECF0}
+.pc-im{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;overflow:hidden}
+.pc-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.pc:hover .pc-im img{transform:scale(1.03)}
+.pc-im:focus-visible{outline:3px solid var(--pe-acc);outline-offset:-3px}
+.pc-im:disabled{cursor:default}
+.pc-ph0{position:absolute;inset:0;display:grid;place-items:center;color:#9BB3BD}
+.pc.s-reading .pc-ph{animation:pcPulse 1.2s ease-in-out infinite}@keyframes pcPulse{50%{opacity:.6}}
+/* select: small round indicator */
+.pc-sel{position:absolute;left:8px;top:8px;z-index:3;width:26px;height:26px;cursor:pointer}
+.pc-sel input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pc-sel i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgba(10,20,26,.38);border:1.5px solid rgba(255,255,255,.9);color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none;transition:background .15s}
+.pc-sel:hover i{background:rgba(10,20,26,.55)}
+.pc-sel input:checked+i{background:var(--pe-acc2);border-color:#fff;color:#fff}
+.pc-sel input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+/* remove: small dark round button, coral when hovered / pressed */
+.pc-x{position:absolute;right:8px;top:8px;z-index:3;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(10,20,26,.5);color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:background .15s}
+.pc-x:hover,.pc-x:active{background:var(--pe-coral)}
+.pc-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* state pill (admin: Preparing / Failed / Own details …) and progress */
+.pc-st{position:absolute;right:8px;bottom:8px;z-index:2;max-width:calc(100% - 100px);padding:3px 8px;border-radius:999px;background:rgba(10,20,26,.6);color:#fff;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pc-st.t-ok{background:rgba(11,107,83,.88)}.pc-st.t-bad{background:rgba(180,35,58,.92)}.pc-st.t-info{background:rgba(20,95,130,.88)}.pc-st.t-warn{background:rgba(138,90,0,.92)}
+.pc-st2{bottom:auto;top:40px;left:8px;right:auto}
+.pc-prog{position:absolute;left:0;right:0;bottom:0;z-index:2;height:4px;background:rgba(255,255,255,.4)}.pc-prog i{display:block;height:100%;background:var(--pe-acc);transition:width .2s}
+/* caption */
+.pc-body{display:flex;flex-direction:column;gap:6px;padding:10px 10px 11px;min-width:0}
+.pc-cap{display:flex;flex-direction:column;gap:5px;margin:0}
+.pc-cap-h{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#1F4352}
+.pc-cap-h svg{color:var(--pe-acc2)}.pc-cap-h em{margin-left:auto;font-style:normal;font-weight:500;font-size:11px;color:#8197A2}
+.pc-cap input{width:100%;min-width:0;height:36px;padding:0 10px;border:1.5px solid #CFDDE4;border-radius:9px;background:#F6FAFC;color:#12303D;font:500 13px var(--sans,'DM Sans',system-ui,sans-serif);text-overflow:ellipsis}
+.pc-cap input::placeholder{color:#7E949F}
+.pc-cap input:hover{border-color:#B5CAD4}
+.pc-cap input:focus{outline:none;border-color:var(--pe-acc2);background:#fff;box-shadow:0 0 0 3px rgba(25,181,196,.18)}
+.pc-name{font-size:12.5px;font-weight:600;color:#1F4352;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-note{font-size:11.5px;color:#5D7480;line-height:1.35}.pc-note.bad{color:#B4233A;font-weight:600}
+.pc-acts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+/* single-entry competitions show the large photo separately: the card keeps its details only */
+.pc.flat{border:0;box-shadow:none;background:none}.pc.flat .pc-body{padding:0}
+@media (min-width:1600px){.suw-grid,.a-u-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media (min-width:761px) and (max-width:1023px){.suw-grid,.a-u-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.suw-grid,.a-u-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pc-sel,.pc-x{width:30px;height:30px}.pc-body{padding:8px 8px 10px}.pc-cap input{height:40px;font-size:14px}}
+@media (max-width:340px){.suw-grid,.a-u-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Add Photos / Take Photo — first in the workspace toolbar on every upload screen */
+.pe-bar .pe-add{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;background:linear-gradient(135deg,#0B5E78,#087C9A);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(8,94,120,.22)}
+.pe-bar .pe-add:hover{filter:brightness(1.08)}
+.pe-bar .pe-add.cam{background:#fff;color:#0B5E78;border:1.5px solid #9CCDDA;box-shadow:none}
+@media (hover:hover) and (pointer:fine){.pe-bar .pe-add.cam{display:none}}
+@media (max-width:760px){.pe-bar .pe-add{flex:1 1 130px;justify-content:center;height:40px}}

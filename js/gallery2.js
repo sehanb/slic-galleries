@@ -13,8 +13,8 @@
   const hero = {
     cls: 'hero-tight g2-hero', eyebrow: 'One island · countless memories', hi: 'Discover', post: ' Our Moments',
     sub: 'Explore the people, places and celebrations that connect us.',
-    bg: 'linear-gradient(180deg,rgba(255,255,255,0) 58%,#FFFFFF 100%),linear-gradient(110deg,#D9F1F8 0%,#EAF6FA 65%,#F5EEE0 100%)',   /* blue-dominant; fades to white behind the top of the panel/toolbar */
-    eye: '#C49B4A', title: '#123F4A', hiC: '#C49B4A', subC: '#71858A'
+    bg: 'linear-gradient(180deg,rgba(255,255,255,0) 58%,#FFFFFF 100%),linear-gradient(110deg,#D9F1FA 0%,#E8F6FC 45%,#F7FAFC 80%,#FFF0F2 100%)',   /* blue-dominant; fades to white behind the top of the panel/toolbar */
+    eye: SLIC.THEMES.base.eye, title: SLIC.THEMES.base.title, hiC: SLIC.THEMES.base.hiC, subC: SLIC.THEMES.base.sub
   };
 
   SLIC.pageVariants = SLIC.pageVariants || {};

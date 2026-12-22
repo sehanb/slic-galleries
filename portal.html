@@ -2,15 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E3F3FA">
 <title>SLIC General — Employee Uploads</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/slic.css">
+<link rel="stylesheet" href="css/upload-workspace.css">
+<link rel="stylesheet" href="css/portal.css">
+<link rel="stylesheet" href="css/upload-workspace.mobile.css">
+<link rel="stylesheet" href="css/portal.mobile.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/auth-employee.css">
+<link rel="stylesheet" href="css/auth-employee.mobile.css">
+<link rel="stylesheet" href="css/photo-editor.css">
+<link rel="stylesheet" href="css/photo-editor.mobile.css">
+<link rel="icon" type="image/png" href="images/branding/slic-logo.png">
+<link rel="apple-touch-icon" href="images/branding/slic-logo.png">
 </head>
 <body>
 <div id="app"></div>
+<script src="js/data/data-files.js"></script>
+<script src="js/data/db.js"></script>
 <script src="js/common.js"></script>
+<script src="js/photo-editor.js"></script>
+<!-- shared data and rules (the same store, appearance helpers and upload rule as the admin portal and the public page) -->
+<script src="js/auth/auth.js"></script>
+<script src="js/auth/auth-ui.js"></script>
+<script src="js/admin/admin-core.js"></script>
+<script src="js/admin/admin-appearance.js"></script>
+<script src="js/admin/admin-config.js"></script>
+<script src="js/submit/upload-workspace.js"></script>
+<script src="js/portal-login.js"></script>
+<script src="js/portal.mobile.js"></script>
 <script src="js/portal.js"></script>
 </body>
 </html>

@@ -93,20 +93,23 @@
       if (s.mode === 'branch' && s.branch) tags.push(['branch', s.branch]); if (s.mode === 'dept' && s.dept) tags.push(['dept', s.dept]); }
     else if (/^competitions\/(open|internal)\/all$/.test(r)) { host = document.getElementById('cpf'); scope = 'competitions'; const s = st.competitions;
       if (s.q) tags.push(['q', `“${s.q}”`]); if (s.year) tags.push(['year', s.year]); if (s.cat) tags.push(['cat', s.cat]); }
+    else if (r === 'event') { host = document.querySelector('.eg-tabs'); scope = 'event';
+      document.querySelectorAll('#egf .gfs.on').forEach(s => { if (s.dataset.seg !== 'sort') tags.push(['eg:' + s.dataset.seg, s.querySelector('.gfs-v').textContent]); }); }
     if (!host) return;
-    if (r === 'gallery') {                                  // compact heading: small filter icon + chips only when filters are on
+    if (r === 'gallery' || r === 'event') {                                  // compact heading: small filter icon + chips only when filters are on
       let fb = host.querySelector('.m-gfilter');
-      if (!fb) { fb = document.createElement('button'); fb.className = 'm-gfilter'; fb.setAttribute('aria-haspopup', 'dialog'); fb.innerHTML = `${ic(I.filter)}<span>Filter</span><i class="m-dot" aria-hidden="true"></i>`; fb.addEventListener('click', () => SLICM.openSearch('photos')); host.append(fb); }
+      if (!fb) { fb = document.createElement('button'); fb.className = 'm-gfilter'; fb.setAttribute('aria-haspopup', 'dialog'); fb.innerHTML = `${ic(I.filter)}<span>Filter</span><i class="m-dot" aria-hidden="true"></i>`; fb.addEventListener('click', () => SLICM.openSearch(r === 'event' ? undefined : 'photos')); host.append(fb); }
       fb.classList.toggle('on', !!tags.length); fb.setAttribute('aria-label', tags.length ? `Filters (${tags.length} applied)` : 'Search and filter photographs');
       if (!tags.length) return;
     }
-    const el = document.createElement('div'); el.className = 'm-summary' + (r === 'gallery' ? ' m-gsum' : '');
+    const el = document.createElement('div'); el.className = 'm-summary' + (r === 'gallery' || r === 'event' ? ' m-gsum' : '');
     el.innerHTML = `${tags.length ? `<div class="m-chips">${tags.map(([k, t]) => `<span class="m-tag">${SLIC.esc(t)}<button data-m-untag="${k}" aria-label="Remove ${SLIC.esc(t)}">${ic(I.x)}</button></span>`).join('')}</div>` : `<span class="m-none">${scope === 'photos' ? 'All events · all branches' : 'No filters applied'}</span>`}
-      ${r === 'gallery' ? '' : `<button class="m-filter" data-m-filter aria-haspopup="dialog">${ic(I.filter)}Filter</button>`}`;
+      ${r === 'gallery' || r === 'event' ? '' : `<button class="m-filter" data-m-filter aria-haspopup="dialog">${ic(I.filter)}Filter</button>`}`;
     host.insertAdjacentElement(r === 'gallery' ? 'afterend' : 'afterend', el);
     el.addEventListener('click', e => {
       if (e.target.closest('[data-m-filter]')) { SLICM.openSearch(scope); return; }
       const u = e.target.closest('[data-m-untag]'); if (!u) return; const k = u.dataset.mUntag;
+      if (k.startsWith('eg:')) { document.querySelector(`#egf [data-fp-clear="${k.slice(3)}"]`)?.click(); setTimeout(summary, 30); return; }
       const sc = scope === 'photos' ? 'gallery' : scope, s = { ...st[sc === 'competitions' ? 'competitions' : sc] };
       if (k === 'event') { s.event = ''; s.year = ''; } else s[k] = '';
       SLIC.search.apply(sc, s);
@@ -114,7 +117,7 @@
   }
 
   /* ---- seamless top: copy the title section's colour layer into the header (and follow slide changes) ---- */
-  const DEFAULT_TOP = 'linear-gradient(110deg, rgb(217, 241, 248) 0%, rgb(234, 245, 246) 55%, rgb(245, 235, 208) 100%)';
+  const DEFAULT_TOP = 'linear-gradient(110deg, rgb(217, 241, 250) 0%, rgb(232, 246, 252) 45%, rgb(247, 250, 252) 80%, rgb(255, 240, 242) 100%)';
   const layers = s => { const out = []; let d = 0, st = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '(') d++; else if (ch === ')') d--; else if (ch === ',' && !d) { out.push(s.slice(st, i).trim()); st = i + 1; } } out.push(s.slice(st).trim()); return out.filter(Boolean); };
   const isDark = s => { const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); if (!m) return false; const [r, g, b] = m.slice(1).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.45; };
   let bandObs = null;

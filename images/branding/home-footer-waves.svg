@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 56" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="coral">
+      <stop stop-color="#D92340"/>
+      <stop offset=".19" stop-color="#EF4056"/>
+      <stop offset=".5" stop-color="#F44358"/>
+      <stop offset=".81" stop-color="#EF4056"/>
+      <stop offset="1" stop-color="#D92340"/>
+    </linearGradient>
+    <linearGradient id="turquoise">
+      <stop stop-color="#079EC9"/>
+      <stop offset=".5" stop-color="#48C9EE"/>
+      <stop offset="1" stop-color="#079EC9"/>
+    </linearGradient>
+    <linearGradient id="ocean">
+      <stop stop-color="#085985"/>
+      <stop offset=".5" stop-color="#167DAA"/>
+      <stop offset="1" stop-color="#085985"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#coral)" d="M0 0c111 0 162 28 254 32 144 6 264 13 466 13s322-7 466-13c92-4 143-32 254-32v56H0Z"/>
+  <path fill="none" stroke="#DDBB70" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M0 0c111 0 162 28 254 32 144 6 264 13 466 13s322-7 466-13c92-4 143-32 254-32"/>
+  <path fill="url(#turquoise)" d="M0 23c103-8 188 15 280 18 147 5 275 8 440 8s293-3 440-8c92-3 177-26 280-18v33H0Z"/>
+  <path fill="url(#ocean)" d="M0 45c108-18 196-1 290 2 144 4 273 7 430 7s286-3 430-7c94-3 182-20 290-2v11H0Z"/>
+</svg>

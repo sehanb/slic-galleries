@@ -1,0 +1,154 @@
+/* SLIC General — Gallery Administration · design system (admin.html only)
+   Shared tokens + components: AdminPageHeader, AdminSectionHeader, AdminTabs, AdminStatusTabs, segmented controls,
+   AdminFilterToolbar, AdminSearchField, AdminFilterDropdown, ActiveFilterChips, buttons, WorkflowStepper, wizard steps.
+   Each page sets [data-pg] on .adm (from the route, see ADM.theme()); pages only change the accent + tint tokens. */
+
+/* ---------- tokens ---------- */
+.adm{--pg-acc:#155D91;--pg-bg:#E6F1FC;--pg-line:#CFE0F0;
+  --ctl-h:40px;--ctl-r:8px;--card-r:12px;--t-fast:.16s;
+  --st-all:#1F6FB2;--st-active:#0A8C9C;--st-pend:#A86A0E;--st-ok:#0E8A6A;--st-pub:#1769AA;--st-draft:#55678A;--st-bad:#C62D45;--st-arch:#6B7A86;--st-judge:#5058A6;--st-win:#8A6A12}
+.adm[data-pg=dash]{--pg-acc:#155D91;--pg-bg:#E6F1FC;--pg-line:#CBDDF0}
+.adm[data-pg=events]{--pg-acc:#007F9B;--pg-bg:#E3F4FA;--pg-line:#C4E4EF}
+.adm[data-pg=evappr]{--pg-acc:#087F8C;--pg-bg:#E3F5F4;--pg-line:#C2E3E3}
+.adm[data-pg=open]{--pg-acc:#3159AB;--pg-bg:#E9EEFF;--pg-line:#D0DAF6}
+.adm[data-pg=internal]{--pg-acc:#117985;--pg-bg:#E4F3F5;--pg-line:#C5E2E6}
+.adm[data-pg=compappr]{--pg-acc:#5058A6;--pg-bg:#EDEFFC;--pg-line:#D6DAF4}
+.adm[data-pg=upload]{--pg-acc:#237BAA;--pg-bg:#E8F4FC;--pg-line:#CBE3F3}
+.adm[data-pg=home]{--pg-acc:#245878;--pg-bg:#E7EFF7;--pg-line:#CFDDEA}
+.adm[data-pg=settings]{--pg-acc:#475F78;--pg-bg:#EDF2F7;--pg-line:#D6E0EA}
+
+/* ---------- AdminPageHeader ---------- */
+.adm .a-head{min-height:64px;padding:11px 16px;gap:12px;border:1px solid var(--pg-line);border-radius:var(--card-r);background:linear-gradient(105deg,var(--pg-bg) 0%,#F7FBFE 55%,#fff 100%);flex-wrap:wrap}
+.adm .a-head h1{font:700 20px/1.25 var(--sans);color:#0E2F3D;margin-right:auto;min-width:0}
+.adm .a-head:has(.a-head-chip) h1{margin-right:0}.a-head-chip{margin-right:auto;display:inline-flex}
+.a-head-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--pg-acc),color-mix(in srgb,var(--pg-acc) 70%,#00A5B5));box-shadow:0 4px 10px color-mix(in srgb,var(--pg-acc) 28%,transparent)}
+.adm .a-head .a-iback{background:#fff;border-color:var(--pg-line)}
+.a-hchip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--pg-line);background:#fff;color:var(--pg-acc);font:600 12px var(--sans);white-space:nowrap}
+.a-hchip.pend{background:#FFF3DD;border-color:#F1D29C;color:#8A5A00}.a-hchip.ok{background:#E6F6EF;border-color:#BDE5D6;color:#0B6B53}
+.a-hchip.bad{background:#FDECEF;border-color:#F5C2CA;color:#A61F37}
+/* detail / workspace headers share the look */
+.adm .a-aphead,.adm .a-ws-head,.adm .a-wiz-head{padding:11px 16px;border:1px solid var(--pg-line);border-radius:var(--card-r);background:linear-gradient(105deg,var(--pg-bg) 0%,#F7FBFE 55%,#fff 100%)}
+.adm .a-ws-head .a-ws-row{margin:0}
+.adm .a-aphead .a-iback,.adm .a-ws-head .a-iback{background:#fff;border-color:var(--pg-line)}
+
+/* ---------- AdminSectionHeader ---------- */
+.adm .a-card>h3,.adm .a-cardhead>h2,.adm .a-cardhead>h3,.adm .a-sthead h2{display:flex;align-items:center;gap:8px;color:#0E2F3D}
+.adm .a-card>h3::before,.adm .a-cardhead>h2::before,.adm .a-cardhead>h3::before,.adm .a-sthead h2::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--pg-acc)}
+.adm .a-card{border-color:#E1EBF1}
+
+/* ---------- buttons ---------- */
+.adm .a-btn{height:38px;border-radius:var(--ctl-r);transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),box-shadow var(--t-fast),transform .06s}
+.adm .a-btn:not(.ghost):not(.ok):not(.red):not(.danger):not(.blue){background:var(--pg-acc);border-color:var(--pg-acc)}
+.adm .a-btn:not(.ghost):hover{filter:brightness(1.08)}
+.adm .a-btn:active{transform:translateY(1px)}
+.adm .a-btn.ghost{background:#fff;border:1px solid #D3E1E8;color:#163848}
+.adm .a-btn.ghost:hover{border-color:var(--pg-acc);color:var(--pg-acc)}
+.adm .a-btn.sm{height:32px}
+.adm .a-btn:focus-visible,.adm .a-stab:focus-visible,.adm .a-seg button:focus-visible,.adm .a-flow button:focus-visible,.adm .a-dd-b:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pg-acc) 28%,transparent)}
+
+/* ---------- AdminStatusTabs (colour-coded) ---------- */
+.a-stabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.a-stab{--c:var(--st-all);display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:1px solid #DCE7EE;border-radius:9px;background:#fff;color:#304B5A;font:600 13px var(--sans);cursor:pointer;white-space:nowrap;transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.a-stab .ai{color:var(--c)}
+.a-stab em{font-style:normal;min-width:20px;height:19px;padding:0 6px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font:700 11px/19px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+.a-stab:hover{border-color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 6%,#fff)}
+.a-stab.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c) 28%,transparent)}
+.a-stab.on .ai{color:#fff}.a-stab.on em{background:rgba(255,255,255,.22);color:#fff}
+.s-all{--c:var(--st-all)}.s-active{--c:var(--st-active)}.s-pend{--c:var(--st-pend)}.s-ok{--c:var(--st-ok)}.s-pub{--c:var(--st-pub)}.s-draft{--c:var(--st-draft)}.s-bad{--c:var(--st-bad)}.s-arch{--c:var(--st-arch)}
+.a-stabs .s-all{--c:var(--pg-acc)}
+
+/* ---------- AdminTabs (workspace tabs) + segmented controls ---------- */
+.adm .a-tabs button.on,.adm .a-tabs a.on{color:var(--pg-acc)!important;border-bottom-color:var(--pg-acc)}
+.adm .a-tabs button:hover,.adm .a-tabs a:hover{color:var(--pg-acc)!important}
+.adm .a-seg{background:#fff;border:1px solid #DCE7EE;border-radius:10px;padding:3px;gap:2px}
+.adm .a-seg button{border-radius:7px;transition:background-color var(--t-fast),color var(--t-fast)}
+.adm .a-seg button.on{background:var(--pg-acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--pg-acc) 30%,transparent)}
+.adm .a-seg button.on .ai{color:#fff}
+.adm .a-ctseg{padding:4px;border-color:var(--pg-line);background:linear-gradient(180deg,#fff,var(--pg-bg))}
+.adm .a-ctseg button{height:38px;padding:0 16px;font:600 13.5px var(--sans);color:#304B5A}
+.adm .a-ctseg button .ai{color:var(--pg-acc)}.adm .a-ctseg button.on .ai{color:#fff}
+.adm .a-ctseg button.on .a-badge{background:#fff;color:var(--pg-acc)}
+
+/* ---------- AdminFilterToolbar / AdminSearchField / AdminFilterDropdown / ActiveFilterChips ---------- */
+.adm .a-tbar,.adm .a-fbar{flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border:1px solid #DCE7EE;border-radius:10px;background:linear-gradient(180deg,#fff 0%,#FAFCFE 100%)}
+.adm .a-tbar>.a-search,.adm .a-fbar>.a-search{flex:0 1 240px;min-width:170px}
+.adm .a-search{position:relative}
+.adm .a-search input{height:var(--ctl-h);border-radius:var(--ctl-r);padding-right:30px;transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.adm .a-search input:focus{border-color:var(--pg-acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pg-acc) 16%,transparent);outline:none}
+.a-sx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;background:none;color:#6B8592;display:grid;place-items:center;cursor:pointer}
+.a-sx:hover{background:#EEF3F6;color:#12303D}.a-sx[hidden]{display:none}
+.adm .a-dd-b{height:var(--ctl-h);border-radius:var(--ctl-r);transition:border-color var(--t-fast),background-color var(--t-fast),color var(--t-fast)}
+.adm .a-dd-b .ai:first-child{color:var(--pg-acc)}
+.adm .a-dd.on .a-dd-b{background:var(--pg-bg);border-color:var(--pg-acc);color:var(--pg-acc)}.adm .a-dd.on .a-dd-b .ai{color:var(--pg-acc)}
+.adm .a-dd-l li[aria-selected=true]{color:var(--pg-acc)}.adm .a-dd-l li .ai{color:var(--pg-acc)}
+.adm .a-dd-l li:hover,.adm .a-dd-l li:focus{background:var(--pg-bg)}
+.adm .a-fbar .a-dd-b,.adm .a-fbar .a-sel{height:38px}
+.adm .a-chips2.in{display:inline-flex;margin:0 0 0 auto;gap:6px;align-items:center;flex-wrap:wrap}
+.adm .a-chip2{background:var(--pg-bg);border-color:var(--pg-line);color:var(--pg-acc)}
+.adm .a-chip2:hover{border-color:var(--pg-acc)}
+.adm .a-tmeta{margin-top:-4px}
+
+/* ---------- WorkflowStepper ---------- */
+.adm .a-flow{gap:0;padding:6px;border:1px solid #DCE7EE;border-radius:12px;background:#fff;align-self:flex-start;max-width:100%}
+.adm .a-flow button{height:36px;border:1px solid transparent;background:none;color:#6B8592;gap:8px;padding:0 12px 0 6px}
+.adm .a-flow i{background:#EEF3F6;color:#6B8592}
+.adm .a-flow .done{color:#0B6B53}.adm .a-flow .done i{background:#E3F6EF;color:#0B6B53}
+.adm .a-flow .cur{color:var(--pg-acc);border-color:var(--pg-line);background:var(--pg-bg)}.adm .a-flow .cur i{background:#fff;color:var(--pg-acc);box-shadow:inset 0 0 0 1.5px var(--pg-acc)}
+.adm .a-flow .on{background:var(--pg-acc);border-color:var(--pg-acc);color:#fff}.adm .a-flow .on i{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.adm .a-flow-sep{display:inline-block;flex:none;width:16px;height:2px;margin:0 2px;border-radius:1px;background:#D6E2E8}.adm .a-flow-sep .ai{display:none}
+.a-flow-n{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FFF3DD;color:#8A5A00;font:700 10.5px/18px var(--sans)}
+.adm .a-flow .on .a-flow-n{background:#fff}
+
+/* ---------- wizard steps, progress, dashboard metrics, tables, empty states ---------- */
+.adm .a-steps .on button{border-color:var(--pg-acc);box-shadow:inset 0 -2px 0 var(--pg-acc);background:var(--pg-bg)}.adm .a-steps .on i{background:var(--pg-acc)}
+.adm .a-pbar:not(.done) i{background:var(--pg-acc)}
+.adm .a-stat-ic{background:var(--pg-bg);color:var(--pg-acc)}
+.adm .a-stat{border-color:#E1EBF1;transition:border-color var(--t-fast),box-shadow var(--t-fast)}.adm .a-stat:hover{border-color:var(--pg-line);box-shadow:0 4px 14px rgba(8,76,97,.07)}
+.adm .a-table thead th{background:#F6F9FB}
+.adm .a-empty{border:1px dashed var(--pg-line);background:linear-gradient(180deg,#fff,var(--pg-bg));color:#4A6573}
+.adm .a-tc{background:#FFF3DD;color:#8A5A00}
+.adm .a-drop{border-color:color-mix(in srgb,var(--pg-acc) 35%,#fff);background:linear-gradient(180deg,#fff,var(--pg-bg))}
+.adm .a-drop>span,.adm .a-num{color:#fff}.adm .a-drop>span{color:var(--pg-acc)}.adm .a-num{background:var(--pg-acc)}
+@media (prefers-reduced-motion:reduce){.adm .a-btn,.a-stab,.adm .a-seg button,.adm .a-dd-b,.adm .a-search input{transition:none}}
+/* More filters panel (secondary filters of the photo grid) */
+.adm .a-more-p{display:flex;flex-direction:column;gap:8px;padding:10px;min-width:250px;max-height:none;overflow:visible}
+.adm .a-more-p .a-dd-b,.adm .a-more-p .a-sel{width:100%;max-width:none}.adm .a-more-p .a-sel input{width:100%}
+@media (max-width:760px){.adm .a-fsel .a-more>.a-dd-b{display:none}.adm .a-fsel .a-more>.a-more-p{display:flex!important;position:static;padding:0;border:0;box-shadow:none;min-width:0}}
+.adm .a-more-p[hidden]{display:none}
+.adm .a-fbar .a-search input{height:38px}
+
+/* ---------- AdminToolbar: tabs (left) | search + filters (right) in ONE row ----------
+   .a-xbar > .a-xbar-l (status tabs / segmented switch) + .a-tbar|.a-fbar (filters). ADM.fitBar() moves
+   [data-sec] filters into "More filters" when the row runs out of width; if it still doesn't fit, the filter
+   group wraps under the tabs (class .wrap) — never overlaps or scrolls sideways. */
+.adm .a-xbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid #DCE7EE;border-radius:10px;background:linear-gradient(180deg,#fff 0%,#F8FBFD 100%);min-width:0}
+.adm .a-xbar-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.adm .a-xbar>.a-tbar,.adm .a-xbar>.a-fbar{flex:1 1 0;justify-content:flex-end;flex-wrap:nowrap;padding:0;margin:0;border:0;border-radius:0;background:none;gap:6px;min-width:0}
+.adm .a-xbar.wrap>.a-tbar,.adm .a-xbar.wrap>.a-fbar{flex-basis:100%;justify-content:flex-start;flex-wrap:wrap;padding:8px 0 0;border-left:0;border-top:1px solid #E6EEF2}
+.adm .a-xbar>.a-tbar>.a-search,.adm .a-xbar>.a-fbar>.a-search{flex:0 1 240px;min-width:160px}
+.adm .a-xbar.wrap>*>.a-search{flex:1 1 240px}
+.adm .a-xbar .a-stab,.adm .a-xbar .a-ctseg button{height:38px}
+.adm .a-xbar .a-ctseg{padding:0;border:0;background:none;gap:6px}
+.adm .a-xbar .a-ctseg button{border:1px solid #DCE7EE;border-radius:9px;background:#fff}
+.adm .a-stab.on,.adm .a-ctseg button.on{background:linear-gradient(135deg,var(--c,var(--pg-acc)),color-mix(in srgb,var(--c,var(--pg-acc)) 72%,#0B2B3A))}
+.adm .a-xbar .a-ctseg button.on{border-color:var(--pg-acc)}
+.adm .a-xbar .a-dd-b,.adm .a-xbar .a-sel,.adm .a-xbar .a-search input{height:38px}
+.adm .a-xbar .a-dd-b span{white-space:nowrap}
+.adm .a-xbar~.a-tmeta,.adm .a-xbar~.a-hint{margin-top:-6px}
+.adm .a-tmeta{font-size:12px}
+@media (max-width:760px){
+  .adm .a-xbar{padding:6px;gap:6px}
+  .adm .a-xbar-l{width:100%}
+  .adm .a-xbar>.a-tbar,.adm .a-xbar>.a-fbar{flex-basis:100%;padding:6px 0 0;border-left:0;border-top:1px solid #E6EEF2;justify-content:flex-start}
+  .adm .a-xbar>.a-tbar>.a-search,.adm .a-xbar>.a-fbar>.a-search{flex:1 1 0;min-width:0}
+}
+/* compact step used by ADM.fitBar before anything is moved or wrapped */
+.adm .a-xbar.tight .a-stab{padding:0 10px;gap:6px}.adm .a-xbar.tight .a-stab>.ai{display:none}
+.adm .a-xbar.tight .a-ctseg button{padding:0 12px}.adm .a-xbar.tight .a-ctseg button>.ai{display:none}
+.adm .a-xbar.tight>*>.a-search{flex-basis:200px;min-width:150px}
+.adm .a-xbar.tight>*>.a-fsel>.a-dd>.a-dd-b{padding:0 9px;gap:6px}
+/* divider sits just left of the search field; dropdowns at the right edge open leftwards */
+@media (min-width:761px){.adm .a-xbar:not(.wrap)>*>.a-search{margin-left:11px}
+.adm .a-xbar:not(.wrap)>*>.a-search::before{content:"";position:absolute;left:-10px;top:5px;bottom:5px;border-left:1px solid #D6E2E8}}
+.adm .a-xbar .a-more>.a-dd-l,.adm .a-xbar>*>.a-fsel>.a-dd:last-child>.a-dd-l{left:auto;right:0}
+.adm .a-xbar .a-more-p .a-dd-l{position:static;margin-top:4px;width:100%;max-width:none;box-shadow:none}

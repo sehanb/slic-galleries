@@ -1,0 +1,14 @@
+/* SLIC General — Gallery Administration · Submission QR Code on phones (≤760px) */
+@media (max-width:760px){
+  .a-lp-qr{width:96px;height:96px}
+  .a-lp-b .a-btn{flex:1}
+  .a-qrd-bg{padding:0;align-items:end}
+  .a-qrd.a-modal{grid-template-columns:minmax(0,1fr);width:100%;max-height:94dvh;border-radius:16px 16px 0 0;overflow-y:auto}
+  .a-qrd-pv{padding:14px}.a-qrd-pv img{max-width:260px;max-height:44dvh}
+  .a-qrd-f{overflow:visible;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+  .a-qrd-f footer{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));margin:0 -14px calc(-14px - env(safe-area-inset-bottom));padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E6EEF2}
+  .adm .a-qrd-f2 input{height:44px;font-size:16px}
+  .adm .a-qrd-go{height:48px}
+  .a-qrd-sw button{width:32px;height:32px}
+}
+@media (max-width:760px){.a-qrd-link>div{height:44px}.adm .a-qrd-link input{font-size:13px}}

@@ -5,7 +5,7 @@
   const { ic, I } = window.SLICM;
   const esc = SLIC.esc;
   const CATS = [['all', 'All'], ['events', 'Events'], ['photos', 'Photos'], ['branches', 'Branches'], ['departments', 'Departments'], ['competitions', 'Competitions']];
-  const PH = { all: 'Search events, photos, branches…', events: 'Search event name…', photos: 'Search branch or department…', branches: 'Search branch or province…', departments: 'Search departments…', competitions: 'Search competitions…' };
+  const PH = { all: 'Search events, photos, branches…', events: 'Search event name…', photos: 'Search branch or department…', branches: 'Search branch or region…', departments: 'Search departments…', competitions: 'Search competitions…' };
   const scopeOf = c => c === 'competitions' ? 'competitions' : /^(photos|branches|departments)$/.test(c) ? 'gallery' : 'events';
   const IC = { ev: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
     dept: '<path d="M4 20.5V6l8-3 8 3v14.5M2.5 20.5h19M8 9h2M14 9h2M8 13h2M14 13h2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>' };
@@ -32,27 +32,27 @@
   function body() {
     const c = S.cat, qq = q().trim().toLowerCase();
     let h = `<label class="m-field"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${PH[c]}</span>${ico(I.search)}<input id="mq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${PH[c]}" value="${esc(q())}" aria-label="${PH[c]}">${q() ? `<button class="m-clear" data-clearq aria-label="Clear search text">${ic(I.x)}</button>` : ''}</label>
-      <div class="m-sec m-cats" style="margin-top:12px">${`<div class="m-chips">${CATS.map(([k, l]) => `<button class="m-chip${S.cat === k ? ' on' : ''}" data-cat="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join('')}</div>`}</div>`;
+      <div class="m-sec m-cats" style="margin-top:12px">${`<div class="m-chips">${CATS.filter(([k]) => k !== 'departments' || O.showDept).map(([k, l]) => `<button class="m-chip${S.cat === k ? ' on' : ''}" data-cat="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join('')}</div>`}</div>`;
     if (c === 'all' || c === 'events') {
       if (qq.length > 1) { const hits = O.galleryEvents.filter(e => e.name.toLowerCase().includes(qq)).slice(0, 5);
         if (hits.length) h += `<div class="m-sec"><h3>Suggestions</h3><div class="m-rows">${hits.map(e => `<a class="m-row" href="#/event?id=${encodeURIComponent(e.key)}" data-sugg>${ico(IC.ev)}<span>${esc(e.name)}<small>${e.year || ''} · event gallery</small></span>${ico(IC.arrow)}</a>`).join('')}</div></div>`; }
       h += `<div class="m-sec"><h3>Show</h3><div class="m-seg">${[['', 'All Events'], ['active', 'Active'], ['past', 'Past']].map(([v, l]) => `<button class="${(S.ev.status || '') === v ? 'on' : ''}" data-k="ev.status" data-v="${v}">${l}</button>`).join('')}</div></div>
         <div class="m-sec"><h3>Year</h3>${chips('ev.year', O.years, S.ev.year, x => x, 'All years')}</div>
         <div class="m-sec"><h3>Month</h3>${chips('ev.month', O.months, S.ev.month, x => O.monthNames[+x - 1], 'All months')}</div>
-        <div class="m-sec"><h3>Event category</h3>${chips('ev.cat', O.eventCats, S.ev.cat, x => x, 'All categories')}</div>`;
+        ${O.eventCats.length ? `<div class="m-sec"><h3>Event category</h3>${chips('ev.cat', O.eventCats, S.ev.cat, x => x, 'All categories')}</div>` : ''}`;
     }
     if (c === 'photos' || c === 'branches' || c === 'departments') {
       const evs = O.galleryEvents;
       h += `<div class="m-sec"><h3>Event &amp; year</h3>${chips('g.event', evs.map(e => e.key), S.g.event, k => (evs.find(e => e.key === k) || {}).name, 'All events')}</div>`;
       if (c !== 'departments') {
-        const provs = O.provinces, inProv = S.prov ? provs.filter(p => p.name === S.prov) : provs;
+        const BG = O.branchGroups, provs = BG.groups, inProv = S.prov ? provs.filter(p => p.name === S.prov) : provs;
         let list = inProv.flatMap(p => p.branches.map(b => [b, p.name])).filter(([b, p]) => !qq || b.toLowerCase().includes(qq) || p.toLowerCase().includes(qq));
         const total = list.length; if (!S.more) list = list.slice(0, 12);
-        h += `<div class="m-sec"><h3>Province</h3>${chips('prov', provs.map(p => p.name), S.prov, x => x.replace(' Province', ''), 'All provinces')}</div>
+        h += `<div class="m-sec"><h3>${BG.label}</h3>${chips('prov', provs.map(p => p.name), S.prov, x => x.replace(' Province', ''), BG.all)}</div>
           <div class="m-sec"><h3>Branch ${S.g.branch ? `<button class="m-link" data-k="g.branch" data-v="">Any branch</button>` : ''}</h3><div class="m-rows">${list.map(([b, p]) => `<button class="m-row${S.g.branch === b ? ' on' : ''}" data-k="g.branch" data-v="${esc(b)}">${ico(IC.pin)}<span>${esc(b)}<small>${esc(p)}</small></span></button>`).join('') || '<div class="m-row"><span>No branches match.</span></div>'}</div>
           ${total > list.length ? `<button class="m-more" data-more>Show all ${total} branches</button>` : ''}</div>`;
       }
-      if (c !== 'branches') {
+      if (c !== 'branches' && O.showDept) {
         const ds = O.departments.filter(d => !qq || c !== 'departments' || d.toLowerCase().includes(qq));
         h += `<div class="m-sec"><h3>Department ${S.g.dept ? `<button class="m-link" data-k="g.dept" data-v="">Any department</button>` : ''}</h3><div class="m-rows">${ds.map(d => `<button class="m-row${S.g.dept === d ? ' on' : ''}" data-k="g.dept" data-v="${esc(d)}">${ico(IC.dept)}<span>${esc(d)}</span></button>`).join('')}</div></div>`;
       }
@@ -60,7 +60,7 @@
     if (c === 'competitions') {
       h += `<div class="m-sec"><h3>Competitions</h3><div class="m-seg">${O.compTypes.map(([k, l]) => `<button class="${S.c.type === k ? 'on' : ''}" data-k="c.type" data-v="${k}">${l}</button>`).join('')}</div></div>
         <div class="m-sec"><h3>Year</h3>${chips('c.year', O.compYears, S.c.year, x => x, 'All years')}</div>
-        <div class="m-sec"><h3>Competition category</h3>${chips('c.cat', O.compCats, S.c.cat, x => x, 'All categories')}</div>`;
+        ${O.compCats.length ? `<div class="m-sec"><h3>Competition category</h3>${chips('c.cat', O.compCats, S.c.cat, x => x, 'All categories')}</div>` : ''}`;
     }
     const sel = selected();
     if (sel.length) h += `<div class="m-sel" aria-label="Selected filters">${sel.map(([k, l]) => `<span class="m-tag">${esc(l)}<button data-k="${k}" data-v="" aria-label="Remove ${esc(l)}">${ic(I.x)}</button></span>`).join('')}</div>`;

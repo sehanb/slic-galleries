@@ -1,0 +1,27 @@
+/* SLIC General — Admin Portal sign-in · phones (≤760px): gradient top band, white rounded form, authorised-personnel notice */
+@media (max-width:760px){
+  body.al-body{background:#F3F8FB}
+  .al{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .al-vis{flex:none;align-items:center;justify-content:flex-start;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 20px 54px;text-align:center;
+    background:linear-gradient(160deg,#061F31 0%,#082D45 40%,#0F4A74 75%,#007F98 120%)}
+  .al-top{flex-direction:column;gap:12px}
+  .al-chip{padding:8px 14px;border-radius:14px}.al-chip img{height:30px}
+  .al-ill{display:block;width:44px;height:44px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
+  .al-copy small{display:none}
+  .al-copy h1{margin:0;font-size:24px}
+
+  .al-copy p,.al-feat{display:none}
+  .al-glow{width:90%;right:-30%;bottom:-60%}
+  .al-side{flex:1;align-items:flex-start;padding:0 14px calc(18px + env(safe-area-inset-bottom));margin-top:-36px;background:none;position:relative}
+  .al-card{max-width:520px;margin:0 auto;padding:22px 18px 18px;border-radius:24px;background:#fff;box-shadow:0 18px 40px -22px rgba(8,45,69,.45);gap:16px}
+  .al-logo{display:none}
+  .al .au-head h2{font-size:24px}
+  .al .au-form .au-head h2::after{display:none}.al .au-form .au-head h2{padding-bottom:0}
+  .al .au-head p{font-size:14px}
+  .al .au-form,.al .au-otp{gap:14px}
+  .al .au-in-w{height:50px}
+  .al-help{padding-top:12px}
+  .al-help p{font-size:12px}
+}
+@media (max-width:360px){.al-vis{padding-bottom:48px}.al-card{padding:18px 14px 14px}.al-copy h1{font-size:22px}.al .au-slot{border-radius:11px}}
+@media (max-width:760px) and (max-height:700px){.al-ill{display:none}.al-vis{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:46px}.al .au-head p{margin-top:4px}}

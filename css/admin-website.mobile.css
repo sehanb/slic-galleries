@@ -1,0 +1,34 @@
+/* SLIC General — Admin · Website Content on phones (desktop: admin-website.css).
+   Compact page tabs, configuration above the preview, a thumbnail grid with large touch targets, a full-screen picker,
+   and Save / Publish at the natural end of the page (no fixed save bar; the admin footer navigation stays). */
+@media (max-width:760px){
+  .wc{gap:12px}
+  .wc-tabs{gap:6px}
+  .wc-tabs button{padding:10px 8px 8px;border-radius:10px;align-items:center;text-align:center}
+  .wc-tabs button b{font-size:12.5px;white-space:normal;line-height:1.2}
+  .wc-tabs button small{font-size:10.5px}
+  .wc-main{grid-template-columns:minmax(0,1fr);gap:12px}
+  .wc-preview{position:static}
+  .wc-grid3,.wc-grid2{grid-template-columns:minmax(0,1fr)}
+  .wc-mode{width:100%}.wc-mode button{flex:1;justify-content:center;height:40px}
+  .wc-src{flex-direction:column;gap:10px}
+  .wc .a-check{min-height:32px}
+  .wc-slide-row{flex-wrap:wrap}
+  .wc-slide-t{flex-basis:calc(100% - 60px)}
+  .wc-slide-row .a-btn.icon{width:40px;height:40px}
+  .wc-frame.mobile{max-width:260px}
+  .wc-pv-grid{grid-template-rows:repeat(2,64px)}
+  .wc-thumbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wc-thumbs li{cursor:default}
+  .wc-th-a .a-btn.icon{width:40px;height:40px}
+  .wc-slidepick{min-width:0;width:100%}
+  .wc-picked-act .a-btn{flex:1}
+  .wc-actions{flex-direction:column-reverse;align-items:stretch;padding-bottom:16px}
+  .wc-actions .a-btn{width:100%;height:44px}
+  .wc-actions .a-link{align-self:center}
+  .wc-modal-bg .a-modal.wc-modal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:14px}
+  .wc-m-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1}
+  .wc-m-tools .a-seg{width:100%}.wc-m-tools .a-seg button{flex:1;justify-content:center}
+  .wc-m-tools .a-search{min-width:0;width:100%}
+  .wc-modal .a-modal-act .a-btn{flex:1;height:44px}
+}

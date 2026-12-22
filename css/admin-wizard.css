@@ -1,0 +1,26 @@
+/* SLIC General — Gallery Administration · creation wizard (admin.html only) */
+.a-content:has(.a-wiz){padding-bottom:0}
+.a-wiz{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:12px;height:calc(100vh - 34px);height:calc(100dvh - 34px);min-height:460px}
+.a-wiz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.a-wiz-head h1{font-size:20px;font-weight:700}
+.a-steps{display:flex;gap:6px;margin:0;padding:0;list-style:none;counter-reset:s}
+.a-steps li{flex:1;min-width:0}
+.a-steps button{width:100%;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--a-line);border-radius:9px;background:#fff;color:var(--a-mut);font:600 13px var(--sans);cursor:pointer;text-align:left}
+.a-steps button:disabled{cursor:default;background:#F7FAFB}
+.a-steps i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#EEF3F6;color:var(--a-mut);font:700 12px var(--sans);font-style:normal}
+.a-steps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-steps .done button{color:var(--a-ink)}.a-steps .done i{background:#E3F6EF;color:#0B6B53}
+.a-steps .on button{border-color:var(--a-pri);color:var(--a-ink);box-shadow:inset 0 -2px 0 var(--a-pri)}.a-steps .on i{background:var(--a-pri);color:#fff}
+.a-wiz-body{overflow:auto;overscroll-behavior:contain;padding:2px 2px 16px;scroll-behavior:smooth;outline:none;animation:aFade .2s ease}
+.a-wiz-body>.a-err{margin-bottom:12px}
+@keyframes aFade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.a-wiz-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start}
+.a-wiz-side{position:sticky;top:0;display:flex;flex-direction:column;gap:10px;padding:14px;background:#fff;border:1px solid var(--a-line);border-radius:var(--a-r)}
+.a-wiz-side>b{color:var(--a-ink)}
+.a-wiz-bar{display:flex;align-items:center;gap:8px;padding:12px 0 14px;border-top:1px solid var(--a-line);background:var(--a-bg)}
+.a-wiz-auto{flex:1;font-size:12px;color:var(--a-mut)}
+.a-fold{padding:14px 18px}.a-fold summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.a-fold summary::before{content:"+";font:700 16px var(--sans);color:var(--a-blue);width:14px}.a-fold[open] summary::before{content:"−"}
+.a-fold summary b{color:var(--a-ink);font-size:15px}.a-fold summary small{color:var(--a-mut)}
+.a-fold-body{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.a-next{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+@media (max-width:1100px){.a-wiz-cols{grid-template-columns:1fr}.a-wiz-side{position:static}}
