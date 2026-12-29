@@ -142,3 +142,11 @@ body.m-sheet-open{overflow:hidden}
 .m-nav-i{position:relative}
 .m-nav-i.on:not(.m-nav-s)::after{content:"";position:absolute;bottom:5px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--m-red)}
 .m-nav-s .m-fab,.m-primary{box-shadow:0 8px 18px -8px rgba(8,92,130,.6)}
+
+/* bottom navigation: Search label aligned with the other labels; a slim development-credit row under the labels */
+:root{--m-credit-h:15px}
+body.m-app{padding-bottom:calc(var(--m-nav-h) + var(--m-credit-h) + var(--m-safe))}
+body.m-app .public-app{min-height:calc(100dvh - var(--m-nav-h) - var(--m-credit-h) - var(--m-safe))}
+.m-nav{height:calc(var(--m-nav-h) + var(--m-credit-h) + var(--m-safe));grid-template-rows:var(--m-nav-h) var(--m-credit-h);align-items:start}
+.m-nav-s{padding-bottom:15px}
+.m-credit{grid-column:1 / -1;grid-row:2;margin:0;align-self:start;text-align:center;font:400 9.5px/1 var(--sans);letter-spacing:.01em;color:#929CA1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}

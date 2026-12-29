@@ -2,16 +2,15 @@
 @media (max-width:760px){
   body.el-body{background:#fff}
   .el{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  /* photography kept proportionate so the button stays on screen */
-  .el-vis{flex:none;height:clamp(176px,30dvh,250px);margin:0;border-radius:0}
-  .el-qr .el-vis{height:clamp(160px,26dvh,220px)}
-  .el-shade{background:linear-gradient(180deg,rgba(6,31,49,.45) 0%,rgba(6,31,49,0) 38%,rgba(6,40,62,.82) 100%)}
-  .el-chip{left:16px;top:calc(12px + env(safe-area-inset-top));padding:7px 12px;border-radius:12px}.el-chip img{height:26px}
-  .el-tiles,.el-cap{display:none}
-  .el-copy{padding:0 18px 40px}
-  .el-copy small{padding:4px 10px;font-size:10.5px}
-  .el-copy h1{margin:8px 0 0;font-size:clamp(22px,6.6vw,28px)}
-  .el-copy h1 br{display:none}
+  /* Compact editorial header keeps the form near the top of the screen. */
+  .el-vis{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;height:clamp(150px,22dvh,188px);margin:0;padding:calc(14px + env(safe-area-inset-top)) 16px 35px;border-radius:0}
+  .el-chip{position:relative;z-index:1;padding:6px 10px;border-radius:10px}.el-chip img{height:24px}
+  .el-gallery{position:absolute;z-index:-1;right:8px;top:12px;bottom:27px;width:44%;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;gap:0}
+  .el-photo:first-child{grid-row:1;margin:0 5px 11px 0;border-radius:12px}
+  .el-photo:nth-child(2){position:absolute;width:53%;height:46%;right:0;bottom:0;margin:0;border-radius:9px}
+  .el-photo:nth-child(3){display:none}
+  .el-copy{position:relative;z-index:1;width:56%}
+  .el-copy h1{margin:0;font-size:clamp(17px,4.65vw,26px);line-height:1.16}
   .el-copy p{display:none}
   .el-side{flex:1;align-items:flex-start;margin-top:-26px;padding:0;background:none;overflow:visible}
   .el-side::before{display:none}

@@ -293,3 +293,14 @@ body.suw-vw-open{overflow:hidden}
 .suw-legend{gap:4px}.suw-legend dt{white-space:nowrap}
 .suw-hd2 .suw-dl2{background:rgba(0,0,0,.16);color:var(--hd-title,#0B3A52)}
 .suw-hd2 .suw-chg label{color:var(--hd-sub,#4E6977)}
+.suw-shared{margin:-4px 0 8px;font-size:12px;color:#36586A;line-height:1.4}
+
+/* long shared-unit labels ("Previously submitted by Digana Branch") wrap instead of clipping the summary panel */
+.suw-legend dt{white-space:normal;min-width:0;align-items:flex-start;line-height:1.3}.suw-legend dt i{flex:none;margin-top:4px}
+.suw-legend div{align-items:flex-start}
+
+/* allowance: over-selection note and the unavailable state */
+.suw-over{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FFF4E5;color:#7A4E00;font:500 13.5px/1.4 var(--sans,inherit)}
+.suw-over span{flex:1}.suw-over button{border:0;background:none;font-size:18px;line-height:1;color:inherit;cursor:pointer;padding:0 2px}
+.suw-drop.done.warn{background:#FFF8EC;border-color:#F2D3A0}.suw-drop.done.warn svg{color:#B7791F}
+.suw-legend .a dt{padding-left:14px;color:#5B7684}

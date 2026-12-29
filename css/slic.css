@@ -358,7 +358,8 @@ em.hi{font-style:italic;color:var(--brand-red);background:var(--hi-text);-webkit
 @keyframes igShimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
 .ig-masonry{position:relative;height:0}
 .ig-masonry>.ph{position:absolute;left:0;top:0;border-radius:7px;margin:0}
-.ig-skel,.ig-tile:not(.ok){background:linear-gradient(90deg,#E9F1F3 0,#F5F9FA 40%,#E9F1F3 80%) 0 0/800px 100%;animation:igShimmer 1.4s linear infinite}
+.ig-skel{background:linear-gradient(90deg,#E9F1F3 0,#F5F9FA 40%,#E9F1F3 80%) 0 0/800px 100%;animation:igShimmer 1.4s linear infinite}
+.ig-tile:not(.ok){background:#E9F1F3}   /* a still placeholder: lazy tiles far below the fold do not keep animating */
 .ig-tile{display:block;padding:0;border:0;cursor:zoom-in;overflow:hidden;text-align:left;font:inherit}
 .ig-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 .ig-tile.ok img{opacity:1}
@@ -522,9 +523,9 @@ em.hi{font-style:italic;color:var(--brand-red);background:var(--hi-text);-webkit
 }
 
 /* ---------- footer ---------- */
-.site-footer{position:relative;width:100%;height:var(--footer-h);flex-shrink:0;margin-top:auto;background:transparent}
-.footer-waves{position:absolute;bottom:0;left:0;width:100%;height:64%;z-index:1}
-.footer-skyline{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:min(96%,calc(var(--footer-h) * 11.5));height:auto}
+.site-footer{position:relative;width:100%;height:calc(var(--footer-h) + var(--footer-strip,0px));flex-shrink:0;margin-top:auto;background:transparent}
+.footer-waves{position:absolute;bottom:0;left:0;width:100%;height:calc(var(--footer-h) * .64);z-index:1}
+.footer-skyline{position:absolute;bottom:calc(var(--footer-h) * .08);left:50%;transform:translateX(-50%);width:min(96%,calc(var(--footer-h) * 11.5));height:auto}
 
 /* ---------- app shells (portal / admin) ---------- */
 .app{display:flex;min-height:100vh;background:#F4F7F8}
@@ -652,3 +653,62 @@ em.hi{font-style:italic;color:var(--brand-red);background:var(--hi-text);-webkit
   .content{padding:14px}
   .topbar .search-mini{display:none}
 }
+
+/* ---- Footer: development credit + "Get in touch" (ContactFloatingMenu) ----
+   The footer keeps its artwork (waves + skyline sized by --footer-h, anchored to the bottom) and, when the contact control is
+   present, a small strip above the artwork (--footer-strip) holds it — it never sits on the page's own controls. On the
+   full-screen home page the strip comes out of the flexible collage area, not as extra scrolling. */
+.site-footer:has(.cfm){--footer-strip:44px}
+.footer-credit{position:absolute;right:20px;bottom:4px;z-index:2;margin:0;display:flex;align-items:center;gap:5px;font:500 11.5px/1.2 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.95);text-shadow:0 1px 2px rgba(8,40,52,.55);white-space:nowrap;pointer-events:none}
+
+/* control: "Get in touch" label, then the round button (the menu fans out from the button) */
+.cfm{position:absolute;z-index:40;left:12px;bottom:calc(var(--footer-h) * .64 + 6px);display:flex;align-items:center;gap:10px}
+.cfm-label{order:0;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(0,165,181,.18);
+  font:600 12px/1.1 var(--sans);color:var(--brand-dark,#084C61);white-space:nowrap;cursor:pointer;user-select:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cfm-btn{position:relative;width:56px;height:56px;flex:none}
+
+/* the button: teal → turquoise, thin translucent highlight ring, layered soft shadow, breathing turquoise glow */
+.cfm-main{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;
+  background:radial-gradient(120% 120% at 30% 20%,#2EC4D0 0%,#0FA5B6 45%,#0A7F96 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 1px 1px rgba(255,255,255,.35),0 6px 14px -6px rgba(8,76,97,.55),0 2px 4px rgba(8,76,97,.14);
+  transition:transform .2s ease,background .25s ease,box-shadow .2s ease}
+.cfm-main::before{content:"";position:absolute;inset:-1px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 0 rgba(0,190,204,.45);animation:cfmBreath 2.8s ease-in-out infinite}
+.cfm-main::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;border:1.5px solid rgba(0,190,204,.55);animation:cfmRing 2.8s ease-out infinite}
+@keyframes cfmBreath{0%,100%{box-shadow:0 0 0 0 rgba(0,190,204,.28),0 0 10px 1px rgba(0,190,204,.22)}50%{box-shadow:0 0 0 4px rgba(0,190,204,.12),0 0 20px 4px rgba(0,190,204,.36)}}
+@keyframes cfmRing{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.45);opacity:0}}
+.cfm.open .cfm-main::before,.cfm.open .cfm-main::after,.cfm.idle .cfm-main::before,.cfm.idle .cfm-main::after{animation-play-state:paused;opacity:0}
+.cfm-main:hover{transform:scale(1.05)}
+.cfm-main:focus-visible,.cfm-i a:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--brand-red,#EF4056)}
+.cfm-ic{display:grid;place-items:center;transition:transform .3s ease}.cfm-ic svg{width:26px;height:26px}
+.cfm.open .cfm-main{background:linear-gradient(135deg,#D92842,#EF4056)}.cfm.open .cfm-ic{transform:rotate(90deg)}
+
+/* social options: an arc from straight up (90°) round to the right (0°) */
+.cfm-list{list-style:none;margin:0;padding:0;position:absolute;inset:0;pointer-events:none}
+.cfm-i{position:absolute;left:5px;top:5px;width:46px;height:46px;opacity:0;visibility:hidden;transform:scale(.4);
+  transition:transform .28s cubic-bezier(.2,.8,.3,1.2) calc(var(--i) * 45ms),opacity .2s ease calc(var(--i) * 45ms),visibility 0s linear .3s}
+.cfm-i{--a:calc(90deg - var(--i) * (90deg / max(1, var(--n) - 1)));--r:92px}
+.cfm.open .cfm-i{opacity:1;visibility:visible;pointer-events:auto;transition-delay:calc(var(--i) * 45ms),calc(var(--i) * 45ms),0s;
+  transform:translate(calc(cos(var(--a)) * var(--r)),calc(sin(var(--a)) * var(--r) * -1)) scale(1)}
+@supports not (top:calc(cos(1deg) * 1px)){.cfm.open .cfm-i{transform:translate(calc(var(--i) * 30px),calc((var(--i) + 1) * -56px)) scale(1)}}
+.cfm-i a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.45);transition:transform .15s ease,filter .15s}
+.cfm-i a:hover{transform:scale(1.1);filter:brightness(1.06)}
+.cfm-facebook a{background:#1877F2}
+.cfm-instagram a{background:radial-gradient(circle at 30% 107%,#FDF497 0%,#FD5949 45%,#D6249F 60%,#285AEB 90%)}
+.cfm-messenger a{background:linear-gradient(45deg,#0099FF,#A033FF 60%,#FF5280 95%)}
+.cfm-whatsapp a{background:#25D366}
+.cfm-tip{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 9px;border-radius:8px;background:rgba(8,40,52,.9);color:#fff;font:600 11.5px/1.2 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.cfm-i:hover .cfm-tip,.cfm-i:focus-within .cfm-tip{opacity:1}
+
+/* phones: compact control on the right of a slim strip above the artwork; menu stacks upward with labels inward;
+   the development credit moves into the bottom navigation (MobileShell .m-credit) */
+@media (max-width:767px){
+  .site-footer:has(.cfm){--footer-strip:50px}
+  .cfm{left:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--footer-h) + 3px);gap:8px}
+  .cfm-label{font-size:10.5px;padding:4px 8px}
+  .cfm-btn,.cfm-main{width:44px;height:44px}.cfm-ic svg{width:22px;height:22px}
+  .cfm-i{left:0;top:0;width:44px;height:44px}.cfm-i a{width:44px;height:44px}
+  .cfm.open .cfm-i{transform:translateY(calc((var(--i) + 1) * -52px)) scale(1)}
+  .cfm-tip{left:auto;right:calc(100% + 8px);opacity:1;font-size:12px;padding:5px 10px}
+  body.m-app .footer-credit{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cfm-main,.cfm-ic,.cfm-i,.cfm-i a{transition:none}.cfm-main::before,.cfm-main::after{animation:none}}

@@ -172,3 +172,65 @@ body.pe-open{overflow:hidden}
 .pe-bar .pe-add.cam{background:#fff;color:#0B5E78;border:1.5px solid #9CCDDA;box-shadow:none}
 @media (hover:hover) and (pointer:fine){.pe-bar .pe-add.cam{display:none}}
 @media (max-width:760px){.pe-bar .pe-add{flex:1 1 130px;justify-content:center;height:40px}}
+
+/* ===== crop: the frame (photograph shape) is centred in the stage; the canvas — the whole rotated photograph — is positioned
+   behind it, so moving / zooming is only a change of position and size (no pixel work). Outside the frame is dimmed. ===== */
+.pe-stage{display:grid;place-items:center}
+.pe-view{position:relative;overflow:hidden;flex:none}
+.pe-view .pe-cv{position:absolute;inset:auto;max-width:none;max-height:none;object-fit:fill;image-rendering:auto}
+.pe-view.crop{overflow:visible}
+.pe-stage.cropping{touch-action:none;cursor:grab}.pe-stage.cropping:active{cursor:grabbing}
+.pe-mask{position:absolute;inset:0;z-index:2;pointer-events:none;border:2px solid #2EC4D0;border-radius:2px;box-shadow:0 0 0 9999px rgba(6,12,16,.62)}
+.pe-mask b{position:absolute;background:rgba(255,255,255,.32)}
+.pe-mask b:nth-child(1),.pe-mask b:nth-child(2){top:0;bottom:0;width:1px}.pe-mask b:nth-child(1){left:33.333%}.pe-mask b:nth-child(2){left:66.666%}
+.pe-mask b:nth-child(3),.pe-mask b:nth-child(4){left:0;right:0;height:1px}.pe-mask b:nth-child(3){top:33.333%}.pe-mask b:nth-child(4){top:66.666%}
+
+/* Adjust | Crop */
+.pe-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:#0D1418}
+.pe-modes button{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;border:0;border-radius:9px;background:none;color:#9FB4BE;font:700 13.5px var(--sans,inherit);cursor:pointer}
+.pe-modes button.on{background:linear-gradient(135deg,#0A8FA3,#00A5B5);color:#fff;box-shadow:0 4px 12px -6px rgba(0,165,181,.8)}
+.pe-crop{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.pe-ratios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pe-ratio{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 9px;border:1.5px solid #24343C;border-radius:12px;background:#17232A;color:#C8D6DC;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.pe-ratio:hover{border-color:#3B5560}
+.pe-ratio.on{border-color:#2EC4D0;background:rgba(0,165,181,.14);color:#fff}
+.pe-ratio b{font-size:13px}.pe-ratio small{font-size:10.5px;color:#8FA6B0}
+.pe-ri{display:block;height:26px;border:2px solid currentColor;border-radius:4px;opacity:.85}
+.pe-ratio.r-original .pe-ri{width:30px;border-style:dashed}.pe-ratio.r-43 .pe-ri{width:34px}.pe-ratio.r-34 .pe-ri{width:20px;height:27px}
+.pe-ratio.on .pe-ri{color:#2EC4D0}
+.pe-autoc{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#17232A;cursor:pointer}
+.pe-autoc input{position:absolute;opacity:0;pointer-events:none}
+.pe-sw{flex:none;position:relative;width:36px;height:20px;border-radius:999px;background:#33454E;transition:background .15s}
+.pe-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.pe-autoc input:checked+.pe-sw{background:#00A5B5}.pe-autoc input:checked+.pe-sw::after{transform:translateX(16px)}
+.pe-autoc input:focus-visible+.pe-sw{outline:2px solid #2EC4D0;outline-offset:2px}
+.pe-autoc span:last-child{display:flex;flex-direction:column}.pe-autoc b{font-size:13px;color:#E6EEF1}.pe-autoc small{font-size:11px;color:#8FA6B0}
+.pe-zoom{display:flex;align-items:center;gap:6px}
+.pe-zoom input{flex:1;accent-color:#00A5B5;min-width:0}
+.pe-zoom output{width:44px;text-align:right;font:700 12.5px var(--sans,inherit);color:#2EC4D0}
+.pe-ib.sm{width:32px;height:32px}
+.pe-cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pe-cnote{margin:0;font-size:11.5px;color:#8FA6B0}
+.pe-capply{width:100%;justify-content:center}
+.pe-syncw{position:relative;display:block;min-width:0}.pe-syncw>.pe-b{width:100%}
+.pe-syncm{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;min-width:210px;padding:5px;border-radius:12px;background:#1B2830;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 1px #2A3B44}
+.pe-syncm button{display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:8px;background:none;color:#E6EEF1;font:600 13px var(--sans,inherit);text-align:left;cursor:pointer}
+.pe-syncm button:hover,.pe-syncm button:focus-visible{background:#24343C}
+@media (max-width:760px){
+  .pe-crop{gap:8px}.pe-ratio{padding:7px 4px}.pe-ri{height:20px}.pe-ratio.r-43 .pe-ri{width:26px}.pe-ratio.r-34 .pe-ri{width:15px;height:20px}.pe-ratio.r-original .pe-ri{width:24px}
+  .pe-autoc{padding:6px 8px}.pe-autoc small{display:none}.pe-cnote{display:none}
+  .pe-cbtns .pe-chip span{display:none}.pe-cbtns .pe-chip{padding:0 10px;height:36px}
+  .pe-modes button{height:34px}
+}
+@media (prefers-reduced-motion:reduce){.pe-sw,.pe-sw::after,.pe-ratio{transition:none}}
+/* crop zoom slider: turquoise track (the editor resets range inputs) and dark chips that match the editor */
+.pe-zoom input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,#0A8FA3,#2EC4D0);outline:none}
+.pe-zoom input[type=range]:disabled{opacity:.4}
+.pe-zoom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #00A5B5;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.pe-zoom input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #00A5B5;cursor:pointer}
+.pe-zoom input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(46,196,208,.4)}
+.pe-crop .pe-chip{background:#17232A;color:#D8E4E9;border:1px solid #2A3B44}
+.pe-crop .pe-chip:hover{background:#1F2E36;border-color:#3B5560}
+.pe-zoom .pe-ib{color:#9FB4BE}
+.pe-help{display:block;margin-top:6px;font:600 12px var(--sans,inherit);color:#7FD6DE;text-decoration:none;text-align:center}.pe-help:hover{text-decoration:underline}
+@media (max-width:760px){.pe-help{display:none}}

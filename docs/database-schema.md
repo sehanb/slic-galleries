@@ -2,7 +2,7 @@
 
 Each file in `data/` is one future Oracle table, named `GALLERY_<NAME>` so Gallery tables stand apart from other applications in the
 shared database: `data/GALLERY_EVENTS.json` becomes table `GALLERY_EVENTS`. Property names and column names are identical and in
-`snake_case`. The file names are defined once, in `js/data/data-files.js`. Every file holds a JSON array of rows; there are 13 tables. Dates are `YYYY-MM-DD`, timestamps are ISO 8601 with the
+`snake_case`. The file names are defined once in the API (`backend/SLIC.Galleries.Api/Data/Json/JsonTables.cs`; `tools/data-files.js` for the validator). Every file holds a JSON array of rows; there are 14 tables. Dates are `YYYY-MM-DD`, timestamps are ISO 8601 with the
 Sri Lanka offset (`2026-12-22T10:30:00+05:30`), a missing optional value is `null`, an empty photograph collection is `[]`, and
 storage paths are relative (`images/events/christmas-2026/approved`).
 
@@ -78,7 +78,7 @@ One table for both types; `competition_type` tells them apart.
 | `participation_settings_json` | JSON | NOT NULL | |
 | `submission_settings_json` | JSON | NOT NULL | `{ "categories": [ { "id", "name", "type", "age_min", "age_max", "order" } ] }` (submission categories and age groups), plus `photo_enhancement_enabled`, `auto_enhance_default`, `manual_editing_enabled` (art and photography competitions: all `false`, so the original file is kept). Editing happens in the browser; only the final photograph is stored, and no edit settings are saved per photograph. |
 | `approval_settings_json` | JSON | NOT NULL | |
-| `judging_settings_json` | JSON | NOT NULL | `{ "award_groups": [ { "id", "title" } ] }` plus rounds and judges |
+| `judging_settings_json` | JSON | NOT NULL | Judging configuration, round state and results (see [judging_settings_json](#judging_settings_json)). `{}` when not configured. |
 | `winners_json` | JSON | NOT NULL | The winning photographs, in display order (see [winners_json](#winners_json)). `[]` when there are no winners. |
 | `appearance_settings_json` | JSON | NOT NULL | `short`, `year`, `date_label`, `gallery_url`, `presentation`, `display`, `theme`, `labels`, `stats`, `show_entries`, `show_entry_info`. Slider photographs live in `GALLERY_WEBSITE_CONTENT`. |
 | `pending_folder_path` | VARCHAR2(400) | NOT NULL | `images/open-competitions/<slug>/pending` or `images/internal-competitions/<slug>/pending` |
@@ -100,38 +100,42 @@ One table for both types; `competition_type` tells them apart.
 | `email` | VARCHAR2(254) | NULL | |
 | `mobile_no` | VARCHAR2(20) | NULL | |
 | `branch_id` | VARCHAR2(20) | NULL | **FK** → `GALLERY_REGION_BRANCH.branch_id` |
-| `department_id` | NUMBER(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id` |
-| `employee_status` | VARCHAR2(20) | NOT NULL | `ACTIVE` or `INACTIVE` |
+| `department_id` | VARCHAR2(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id` |
+| `employee_status` | VARCHAR2(20) | NOT NULL | `ACTIVE` or `INACTIVE`. Kept in step with the Employee Details API at every password sign-in (see docs/AUTHENTICATION.md); inactive employees cannot sign in |
+| `total_uploaded_photos` | NUMBER(10) | NOT NULL | Photographs the employee has uploaded (pending, approved and rejected; administrative uploads not counted), default 0 |
+| `last_login_at` | TIMESTAMP WITH TIME ZONE | NULL | Last sign-in to the Admin or Employee portal |
+| `source_cost_center` | VARCHAR2(100) | NULL | The cost centre the Employee Details API last returned |
+| `manual_org_mapping` | NUMBER(1) | NOT NULL | 1 = branch / department chosen by a System Administrator because the cost centre could not be matched (kept while `source_cost_center` stays the same; a changed cost centre is matched again) |
 
 The prototype directory had no EPF numbers. Its six sample people are keyed `SAMPLE-<initials>` until the HR master replaces this
 table; no EPF numbers were invented. Passwords are never stored here. They belong to the employee authentication service.
 
 ### `GALLERY_REGION_BRANCH`
 
-One row per branch, from the official master list (`region branches.xls`, rebuilt with `node tools/migrate-branches.mjs`).
-A region is the group of branches sharing a `region_id`; there is no separate regions table. The official structure is
+One row per branch, from the official master list (`region branches.xls`; the conversion script is kept in git history at the tag `pre-react-baseline`).
+A region is the group of branches sharing a `region_name`; there is no separate regions table. The official structure is
 143 branches in 16 operational regions (Miscellaneous, code 100, is excluded). Head Office is not an operational branch.
-All pages read this table through one utility, `js/data/org.js` (`ORG`).
+All pages read this table through the API (`OrganisationService`: `/api/regions`, `/api/branches`).
 
 | Column | Oracle type | Null | Key / notes |
 |---|---|---|---|
 | `branch_id` | VARCHAR2(20) | NOT NULL | **PK**. Existing ids (`BR001`…) preserved for matched branches; new branches continue the sequence. |
 | `branch_code` | VARCHAR2(20) | NULL | Official branch code, kept as text. Unique. `null` only on inactive legacy rows. |
 | `branch_name` | VARCHAR2(120) | NOT NULL | Official branch name. |
-| `region_id` | NUMBER(3) | NULL | Official operational region (1–16), the same for every branch of a region. |
-| `region_name` | VARCHAR2(120) | NULL | Official region name. |
-| `latitude` | NUMBER(9,6) | NULL | `null` until verified coordinates are added. |
-| `longitude` | NUMBER(9,6) | NULL | |
-| `location_verified` | NUMBER(1) | NOT NULL | 1 when the coordinates match the published branch directions; only these are mapped. |
+| `region_name` | VARCHAR2(120) | NULL | Official operational region (16 regions); identifies the region everywhere (filters, eligibility). Empty for common branches such as Head Office. |
+| `branch_manager` | VARCHAR2(20) | NULL | Branch manager EPF from the corporate branch directory (Settings → Branches & Regions → Sync). NULL = not assigned (the 99999 placeholder is stored as NULL). Not a foreign key |
+| `regional_manager` | VARCHAR2(20) | NULL | Regional manager EPF, as above |
+| `branch_aliases` | JSON | NULL | Confirmed alternative names used by HR cost centres (e.g. ["Melsiripura"] for Malsiripura). Maintained in Settings → Branches & Regions, kept by the sync, must not identify another branch or a department |
+| `location` | JSON | NULL | Branch map position as `[latitude, longitude]` (WGS84, inside Sri Lanka). Initial values: the verified branch coordinates. Kept by the sync and never overwritten; a branch without one (e.g. new from the corporate directory) gets the average position of the located branches in its region at the next sync. NULL = not on the map (still in every list and filter) |
 | `is_active` | NUMBER(1) | NOT NULL | 0 = legacy row kept only so historical records still resolve (no code, no region; never listed). |
+| `updated_at` | TIMESTAMP WITH TIME ZONE | NULL | Last change of the branch master row |
 
 ### `GALLERY_DEPARTMENTS`
 
 | Column | Oracle type | Null | Key / notes |
 |---|---|---|---|
-| `department_id` | NUMBER(10) | NOT NULL | **PK** |
+| `department_id` | VARCHAR2(10) | NOT NULL | **PK**, `DP001`, `DP002`, … (same style as `BR001` branch ids) |
 | `department_name` | VARCHAR2(120) | NOT NULL | Unique |
-| `department_short_name` | VARCHAR2(60) | NOT NULL | Short label used by the gallery filters. |
 | `is_active` | NUMBER(1) | NOT NULL | |
 
 ### `GALLERY_CATEGORIES`
@@ -153,7 +157,7 @@ Main categories of events and competitions. Competition submission categories an
 |---|---|---|---|
 | `admin_user_id` | NUMBER(10) | NOT NULL | **PK** |
 | `epf_no` | VARCHAR2(20) | NOT NULL | **FK** → `GALLERY_EMPLOYEES.epf_no`, unique. Contact details come from `GALLERY_EMPLOYEES`. |
-| `role` | VARCHAR2(30) | NOT NULL | Primary role: `admin`, `manager`, `reviewer` or `publisher` |
+| `role` | VARCHAR2(30) | NOT NULL | Primary role: `super_admin` (sees API settings and other super admins; only a super admin can add one), `admin`, `manager`, `reviewer` or `publisher` |
 | `permissions_json` | JSON | NOT NULL | `{ "roles": ["admin", "manager", "publisher"] }`, the full role list used by the permission rules |
 | `is_active` | NUMBER(1) | NOT NULL | |
 | `created_at` | TIMESTAMP WITH TIME ZONE | NULL | |
@@ -167,14 +171,16 @@ One row per submission batch, which can hold several photographs. An employee ca
 |---|---|---|---|
 | `submission_id` | NUMBER(12) | NOT NULL | **PK** |
 | `event_id` | VARCHAR2(80) | NOT NULL | **FK** → `GALLERY_EVENTS.event_id` |
-| `epf_no` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no`. `null` only for imported photographs whose uploader was never recorded. |
+| `epf_no` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no`. `null` for imported photographs whose uploader was never recorded, and for administrative uploads made on behalf of a branch / department (then `branch_id` / `department_id` hold the selection and each photograph carries `uploaded_by`). |
 | `branch_id` | VARCHAR2(20) | NULL | **FK** → `GALLERY_REGION_BRANCH.branch_id`, the employee's branch **at the time of submission** (not updated on transfer) |
-| `department_id` | NUMBER(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id`, at the time of submission |
+| `department_id` | VARCHAR2(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id`, at the time of submission |
 | `pending_images_json` | JSON | NOT NULL | Photographs awaiting approval at any level |
 | `approved_images_json` | JSON | NOT NULL | Fully approved photographs |
 | `rejected_images_json` | JSON | NOT NULL | Finally rejected photographs |
 | `submitted_at` | TIMESTAMP WITH TIME ZONE | NULL | `null` only for imported batches |
 | `updated_at` | TIMESTAMP WITH TIME ZONE | NULL | |
+| `uploaded_by` | VARCHAR2(20) | NULL | Administrative upload (Admin → Upload Media): EPF number of the administrator who uploaded this batch. Absent for self-service submissions. |
+| `is_admin_upload` | NUMBER(1) | NOT NULL | 1 = uploaded by an administrator (Admin → Upload Media; event and internal rows then hold the selected `branch_id` / `department_id` and may have no `epf_no`); 0 = self-service submission. |
 
 ### `GALLERY_INTERNAL_SUBMISSIONS`
 
@@ -184,15 +190,17 @@ Same structure as `GALLERY_EVENT_SUBMISSIONS`, for internal competitions.
 |---|---|---|---|
 | `submission_id` | NUMBER(12) | NOT NULL | **PK** |
 | `competition_id` | VARCHAR2(80) | NOT NULL | **FK** → `GALLERY_COMPETITIONS.competition_id` (type `INTERNAL`) |
-| `epf_no` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no` |
+| `epf_no` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no`; `null` for an administrative upload on behalf of a branch / department |
 | `branch_id` | VARCHAR2(20) | NULL | **FK** → `GALLERY_REGION_BRANCH.branch_id` |
-| `department_id` | NUMBER(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id` |
+| `department_id` | VARCHAR2(10) | NULL | **FK** → `GALLERY_DEPARTMENTS.department_id` |
 | `participant_details_json` | JSON | NOT NULL | The displayed entrant when it is not simply the employee: `entrant_name`, `entrant_type` (`branch`, `department`, `team`), `members`, `region`. `{}` otherwise. |
 | `pending_images_json` | JSON | NOT NULL | |
 | `approved_images_json` | JSON | NOT NULL | |
 | `rejected_images_json` | JSON | NOT NULL | |
 | `submitted_at` | TIMESTAMP WITH TIME ZONE | NULL | |
 | `updated_at` | TIMESTAMP WITH TIME ZONE | NULL | |
+| `uploaded_by` | VARCHAR2(20) | NULL | Administrative upload (Admin → Upload Media): EPF number of the administrator who uploaded this batch. Absent for self-service submissions. |
+| `is_admin_upload` | NUMBER(1) | NOT NULL | 1 = uploaded by an administrator (Admin → Upload Media; event and internal rows then hold the selected `branch_id` / `department_id` and may have no `epf_no`); 0 = self-service submission. |
 
 ### `GALLERY_OPEN_SUBMISSIONS`
 
@@ -212,6 +220,8 @@ OTP codes and CAPTCHA tokens are never stored here.
 | `rejected_images_json` | JSON | NOT NULL | |
 | `submitted_at` | TIMESTAMP WITH TIME ZONE | NULL | |
 | `updated_at` | TIMESTAMP WITH TIME ZONE | NULL | |
+| `uploaded_by` | VARCHAR2(20) | NULL | Administrative upload (Admin → Upload Media): EPF number of the administrator who uploaded this batch. Absent for self-service submissions. |
+| `is_admin_upload` | NUMBER(1) | NOT NULL | 1 = uploaded by an administrator (Admin → Upload Media; event and internal rows then hold the selected `branch_id` / `department_id` and may have no `epf_no`); 0 = self-service submission. |
 
 ### `GALLERY_REVIEW_HISTORY`
 
@@ -224,7 +234,7 @@ Approval levels and judging rounds share the table (`review_type` + `review_leve
 | `submission_type` | VARCHAR2(10) | NOT NULL | `EVENT`, `OPEN` or `INTERNAL`: which submission table `submission_id` belongs to |
 | `submission_id` | NUMBER(12) | NOT NULL | The submission row (checked together with `submission_type`) |
 | `file_name` | VARCHAR2(200) | NOT NULL | The photograph inside that submission |
-| `review_type` | VARCHAR2(10) | NOT NULL | `APPROVAL` or `JUDGING` |
+| `review_type` | VARCHAR2(10) | NOT NULL | `APPROVAL`, `JUDGING` or `UPLOAD` (an administrative upload: `reviewer_id` = the administrator, `decision` = `UPLOADED`, `remarks` = JSON `{ source, late, override_reason }`) |
 | `review_level` | NUMBER(3) | NULL | Approval level, or judging round |
 | `reviewer_id` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no` |
 | `decision` | VARCHAR2(20) | NOT NULL | `APPROVED`, `REJECTED`, `REOPENED`, `SCORED`, `SHORTLISTED`, `NOT_SHORTLISTED` |
@@ -274,11 +284,30 @@ whose event or competition is no longer published, is left out automatically.
 
 | Column | Oracle type | Null | Key / notes |
 |---|---|---|---|
-| `settings_id` | NUMBER(10) | NOT NULL | **PK** (always 1) |
-| `show_department_filter` | NUMBER(1) | NOT NULL | |
-| `show_category_filter` | NUMBER(1) | NOT NULL | |
+| `setting_key` | VARCHAR2(100) | NOT NULL | **PK** — `showCategoryFilter`, `showDepartmentFilter` ("true" / "false"), `employeDetailsApiKey` (Super Administrators only; never sent to the public site) |
+| `setting_value` | VARCHAR2(4000) | NULL | |
 | `updated_by` | VARCHAR2(20) | NULL | **FK** → `GALLERY_EMPLOYEES.epf_no` |
 | `updated_at` | TIMESTAMP WITH TIME ZONE | NULL | |
+
+### `GALLERY_ADMIN_AUDIT`
+
+Append-only history of administrative actions (sign-in, events / competitions, approvals, judging, winners, website content,
+users, settings, exports). Written by the API only (`Services/AuditService.cs`), in the same unit of work / transaction as the
+change it describes. Readable and exportable by Super Administrators only; there is no edit, delete or clear. Detailed approval and
+judging history stays in `GALLERY_REVIEW_HISTORY`; a bulk action is ONE row with counts and submission ids. Never holds photographs,
+full records, passwords, OTP codes, tokens, API keys or HR details; secret settings are recorded as `"changed"` only. No automatic
+deletion until a retention policy is agreed.
+
+| Column | Oracle type | Null | Key / notes |
+|---|---|---|---|
+| `audit_id` | NUMBER(15) | NOT NULL | **PK**, ascending |
+| `epf_no` | VARCHAR2(20) | NULL | The administrator (from the verified session). NULL for a failed sign-in whose identity is not verified. Not a foreign key: history outlives employee rows |
+| `module` | VARCHAR2(40) | NOT NULL | `AUTH`, `EVENTS`, `OPEN_COMPETITIONS`, `INTERNAL_COMPETITIONS`, `APPROVALS`, `UPLOADS`, `JUDGING`, `WINNERS`, `WEBSITE`, `USERS`, `SETTINGS`, `AUDIT` |
+| `action` | VARCHAR2(40) | NOT NULL | e.g. `CREATE`, `UPDATE`, `PUBLISH`, `BULK_APPROVE`, `UPDATE_ROLES`, `ADMIN_LOGIN_FAILED`, `AUDIT_EXPORT` |
+| `reference_id` | VARCHAR2(100) | NULL | Event / competition id, employee EPF, category id or page key |
+| `description` | VARCHAR2(300) | NOT NULL | Short human-readable summary |
+| `changes_json` | JSON | NULL | Allow-listed `{ field: { old, new } }` or summary counts. Oracle 21c+: JSON; 19c: CLOB with an IS JSON check |
+| `created_at` | TIMESTAMP WITH TIME ZONE | NOT NULL | Server time, UTC (`…Z`); shown in Asia/Colombo |
 
 ---
 
@@ -302,6 +331,7 @@ no `false`, no empty arrays); the three arrays themselves are always present, ev
 | `caption` | Only when there is one. |
 | `width`, `height` | Pixel size. The public masonry gallery uses it to reserve space before the image loads. |
 | `approval_level` | Pending only: the approval level now waiting. |
+| `uploaded_by` | Only when one photograph's uploader differs from its batch (older administrative uploads recorded it here). New uploads record the uploader once, in the row's `uploaded_by`. |
 
 ## `winners_json`
 
@@ -351,3 +381,79 @@ No count columns are stored. Every count comes from the arrays:
 { "review_id": 1, "submission_type": "EVENT", "submission_id": 1001, "file_name": "1001_001.jpg", "review_type": "APPROVAL", "review_level": 1,
   "reviewer_id": "000123", "decision": "APPROVED", "score": null, "remarks": null, "reviewed_at": "2026-12-22T10:30:00+05:30" }
 ```
+
+## `judging_settings_json`
+
+Configuration of the competition's judging plus the state the API keeps. Votes and scores are never stored here — each is a
+`GALLERY_REVIEW_HISTORY` row (`review_type = JUDGING`, `review_level` = round number; `decision` `SHORTLISTED` /
+`NOT_SHORTLISTED` / `SCORED` / `SCORE_DRAFT`; `score` the total; `remarks` JSON `{ marks, comment }` — private). The latest
+row of a judge for a photograph and round counts; an identical repeat is refused; earlier rows stay as the audit trail.
+Totals, averages, completion, shortlists, progression and ranks are calculated on request and never stored per photograph.
+
+```json
+{ "enabled": true, "method": "combined", "round_count": 2,
+  "rounds": [ { "round_no": 1, "round_name": "Shortlisting", "kind": "selection", "judge_ids": ["SAMPLE-DF"], "decision_rule": "MAJORITY", "minimum_votes": 2 },
+              { "round_no": 2, "round_name": "Final Judging", "kind": "scoring", "judge_ids": ["SAMPLE-DF"], "scoring_enabled": true, "maximum_score": 20 } ],
+  "criteria": [ { "id": "k1", "name": "Composition", "max": 10 } ],
+  "winner_mode": "ranked", "winners_count": 3, "exclusive": true, "confirm_by": "admin", "award_titles": ["First Place"],
+  "award_groups": [ { "id": "hc", "title": "Highly Commended" } ],
+  "stage_state": { "1": { "closed": true, "at": "2026-12-24T09:32:01+05:30", "by": "SAMPLE-RS" } },
+  "advanced": { "1": ["3001:3001_001.jpg"] },
+  "results_status": "confirmed", "results_public": true, "results_at": "2026-12-24T09:40:00+05:30", "results_by": "SAMPLE-RS", "results_reason": null }
+```
+
+| Key | Meaning |
+|---|---|
+| `method` | `direct` (choose winners), `rounds` (selection only), `points` (scoring only), `combined` (selection, then scoring) |
+| `rounds[]` | `round_no`, `round_name`, `kind` (`selection` / `scoring`), `judge_ids` (EPF numbers; empty = any judge), `decision_rule` (`MANUAL` the administrator decides · `MAJORITY` · `MINIMUM` with `minimum_votes`), `maximum_score` |
+| `criteria[]` | scoring criteria with their `max` marks (optionally per category `cat`; `weight` when `weighted`) |
+| `winner_mode`, `winners_count`, `exclusive` | ranked or equal recognition; winners allowed per category; an award only once per category |
+| `confirm_by` | who confirms the results: `admin` (System Administrator) or `manager` |
+| `stage_state`, `advanced` | written by the API when a round is closed or reopened (the reopening reason is kept); the entries that advanced from a selection round |
+| `results_status` | `none` · `draft` (a saved winner selection) · `confirmed`. Missing on an older competition with winners = `confirmed`. Confirmed winners cannot change until the results are reopened |
+| `results_public` | winners are shown publicly only when the results are confirmed **and** this is not `false`; reopening the results sets it to `false` |
+| `results_at`, `results_by`, `results_reason` | who confirmed / reopened the results, and why (overriding the score ranking or confirming with incomplete judging needs a reason; reopening always does) |
+
+Winners (`winners_json`) keep the array order as display order and only refer to photographs in the approved folder —
+there are no winner folders or copies.
+
+## Settings keys enforced by the API
+
+The settings columns stay flexible JSON, but these keys are read and enforced by the .NET services
+(`backend/SLIC.Galleries.Api/Services/RecordRules.cs`). Missing keys use the defaults shown.
+
+| Column | Key | Meaning (default) |
+|---|---|---|
+| `participation_settings_json` | `aud` | Who may take part: `all` (default), `branches` (official branches only), `regions`, `selbranches`, `depts`, `ho` (Head Office), `people` |
+| | `regions` | region names when `aud` = `regions` |
+| | `branch_list` | `branch_id` values when `aud` = `selbranches` |
+| | `dept_list` | department names or ids when `aud` = `depts` |
+| | `people` | EPF numbers or names when `aud` = `people` |
+| | `online` | `false` switches online submissions off (`true`) |
+| | `max` | photographs per unit in general upload mode (`0` or `null` = no limit; **missing** = the default the admin has always shown: 20 for events, 1 for competitions) |
+| | `scope` | what a limit counts per: `employee` (default), `branch`, `department`, `participant` (open competitions: the verified mobile / e-mail **and** the participant's name — compared without case or extra spaces — so one parent can enter each child; category limits then apply per participant) |
+| | `reviewers`, `judges` | assigned EPF numbers (or names); empty = any reviewer / judge |
+| | `approval` | `{ "mode": "any" \| "all" \| "min", "min": 2 }` — approvals needed at each level (`any`) |
+| `submission_settings_json` | `categories` | `[{ id, name, max, min, required, note, age_min, age_max, archived }]` — upload categories and their limits |
+| | `upload_mode` | `category` or `general` (`category` when categories exist) |
+| | `photo_enhancement_enabled`, `auto_enhance_default`, `manual_editing_enabled` | photo editor options for the upload screens (`true`; automatic enhancement defaults to `true` for events and `false` for competitions) |
+| `approval_settings_json` | `levels` | number of approval levels (`1`) |
+| `judging_settings_json` | `results_status` | `none` · `draft` · `confirmed`; missing on an older competition with winners = `confirmed` |
+| | `results_public` | `false` hides winners from the public site (`true`); winners are public only when confirmed **and** public |
+
+Limits count pending and approved photographs; rejected and deleted ones give the place back.
+
+## Recommended indexes (Oracle)
+
+| Table | Index | Used by |
+|---|---|---|
+| `GALLERY_EVENTS` | unique (`slug`), (`publish_status`) | public pages, published listings |
+| `GALLERY_COMPETITIONS` | unique (`slug`), (`competition_type`, `publish_status`) | competition pages |
+| `GALLERY_EVENT_SUBMISSIONS` | (`event_id`, `submission_id`), (`epf_no`), (`branch_id`) | galleries, approval queues, My Submissions, branch filters |
+| `GALLERY_INTERNAL_SUBMISSIONS` | (`competition_id`, `submission_id`), (`epf_no`), (`branch_id`) | entries, queues, My Submissions |
+| `GALLERY_OPEN_SUBMISSIONS` | (`competition_id`, `submission_id`), (`mobile_no`), (`email`) | entries, participant limits |
+| `GALLERY_REVIEW_HISTORY` | (`submission_type`, `submission_id`) | review history of one submission |
+| `GALLERY_REGION_BRANCH` | unique (`branch_code`), (`region_name`) | region filters |
+| `GALLERY_EMPLOYEES` | (`branch_id`), (`department_id`) | eligibility, directory |
+| `GALLERY_ADMIN_USERS` | unique (`epf_no`) | sign-in roles |
+| `GALLERY_ADMIN_AUDIT` | (`created_at`), (`epf_no`, `created_at`), (`module`, `reference_id`) | audit trail: newest first, per administrator, per record |

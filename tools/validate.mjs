@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import DATA from '../js/data/data-files.js';                 // table → data/GALLERY_<NAME>.json
+import DATA from './data-files.js';                          // table → data/GALLERY_<NAME>.json
 
 export function validate(ROOT) {
   const P = (...a) => path.join(ROOT, ...a), lines = [], bad = [];
@@ -20,19 +20,20 @@ export function validate(ROOT) {
     SCHEMA[name] = [...sec.split(/\n## /)[0].matchAll(/^\| `([a-z_]+)` \|/gm)].map(m => m[1]); });
   const T = {};
   for (const [name, cols] of Object.entries(SCHEMA)) {
-    let file; try { file = DATA.fileOf(name); } catch (e) { fail(`${name}: documented in the schema but not in js/data/data-files.js`); continue; }
+    let file; try { file = DATA.fileOf(name); } catch (e) { fail(`${name}: documented in the schema but not in tools/data-files.js`); continue; }
     if (file !== DATA.tableOf(name) + '.json' || DATA.tableOf(name) !== 'GALLERY_' + name.toUpperCase()) fail(`${name}: file name ${file} does not follow GALLERY_<NAME>.json`);
     if (!fs.existsSync(P('data', file))) { fail(`data/${file} is missing`); continue; }
     const rows = T[name] = read(file);
     if (!Array.isArray(rows)) { fail(`data/${file} is not an array of rows`); continue; }
-    const wrong = rows.filter(r => Object.keys(r).join() !== cols.join());
+    const OPTIONAL = ['uploaded_by'];   // documented columns that are left out when empty (administrative uploads only)
+    const wrong = rows.filter(r => Object.keys(r).join() !== cols.filter(c => !OPTIONAL.includes(c) || c in r).join());
     wrong.length ? fail(`${name}: ${wrong.length} row(s) whose columns differ from the schema (first: ${Object.keys(wrong[0]).join(', ')})`) : ok(`${name}: ${rows.length} row(s), columns match the schema`);
     const pk = cols[0], ids = rows.map(r => String(r[pk]));
     new Set(ids).size !== ids.length ? fail(`${name}: duplicate ${pk}`) : 0;
   }
   const LEGACY = ['home_page.json', 'competition_winners.json', 'branches.json', 'branches-master.json', 'branch-directory.json', 'regions.json', 'submissions.json', 'explorer-photos.json', 'photo-sizes.json', 'home.json'];
   const DEV = 'GALLERY_AUTH_DEV.json', tableFiles = new Set(Object.keys(SCHEMA).map(n => { try { return DATA.fileOf(n); } catch (e) { return ''; } }));
-  if (Object.keys(SCHEMA).length !== DATA.TABLES.length) fail(`the schema documents ${Object.keys(SCHEMA).length} tables, js/data/data-files.js names ${DATA.TABLES.length}`);
+  if (Object.keys(SCHEMA).length !== DATA.TABLES.length) fail(`the schema documents ${Object.keys(SCHEMA).length} tables, tools/data-files.js names ${DATA.TABLES.length}`);
   const extra = fs.readdirSync(P('data')).filter(f => /\.(geo)?json$/.test(f) && !tableFiles.has(f) && f !== DEV);
   const unknown = extra.filter(f => !LEGACY.includes(f) && f !== 'sri-lanka-provinces.geojson');
   unknown.length ? fail('data files that are not tables: ' + unknown.join(', ')) : ok(`every data file is a GALLERY_ schema table (plus the development-only ${DEV})`);
@@ -57,14 +58,14 @@ export function validate(ROOT) {
     const dupOf = f => RB.map(f).filter((v, i, a) => v != null && a.indexOf(v) !== i);
     if (dupOf(b => b.branch_id).length) e.push('duplicate branch_id ' + dupOf(b => b.branch_id));
     if (dupOf(b => b.branch_code).length) e.push('duplicate branch_code ' + dupOf(b => b.branch_code));
-    act.filter(b => typeof b.branch_code !== 'string' || (!!b.region_id !== !!b.region_name)).forEach(b => e.push(`${b.branch_name}: active without code, or region id / name incomplete`));
-    const common = act.filter(b => !b.region_id), off = act.filter(b => b.region_id);   // common branches (Head Office) sit outside the regions
-    RB.filter(b => b.is_active === false && b.region_id != null).forEach(b => e.push(`${b.branch_name}: inactive row still has a region`));
-    const rid = {}; act.filter(b => b.region_id).forEach(b => { (rid[b.region_id] = rid[b.region_id] || new Set()).add(b.region_name); });
-    Object.entries(rid).filter(([, s]) => s.size > 1).forEach(([k, s]) => e.push(`region_id ${k} has several names: ${[...s]}`));
+    act.filter(b => typeof b.branch_code !== 'string').forEach(b => e.push(`${b.branch_name}: active without a branch code`));
+    const common = act.filter(b => !b.region_name), off = act.filter(b => b.region_name);   // common branches (Head Office) sit outside the regions
+    RB.filter(b => b.is_active === false && b.region_name).forEach(b => e.push(`${b.branch_name}: inactive row still has a region`));
+    const regions = new Set(off.map(b => b.region_name));
     if (RB.some(b => /miscellaneous/i.test(`${b.branch_name} ${b.region_name}`))) e.push('Miscellaneous is present');
-    act.filter(b => b.location_verified && (b.latitude == null || b.longitude == null)).forEach(b => e.push(`${b.branch_name}: verified without coordinates`));
-    e.length ? e.forEach(fail) : ok(`region & branch master data: ${off.length} branches in ${Object.keys(rid).length} operational regions + ${common.map(b => b.branch_name).join(', ') || 'no'} common branch, ${RB.length - act.length} inactive legacy row(s), ${act.filter(b => !b.location_verified).length} without verified coordinates`); }
+    RB.filter(b => b.location != null && !(Array.isArray(b.location) && b.location.length === 2 && b.location[0] >= 5.8 && b.location[0] <= 10 && b.location[1] >= 79.4 && b.location[1] <= 82))
+      .forEach(b => e.push(`${b.branch_name}: location must be [latitude, longitude] inside Sri Lanka`));
+    e.length ? e.forEach(fail) : ok(`region & branch master data: ${off.length} branches in ${regions.size} operational regions + ${common.map(b => b.branch_name).join(', ') || 'no'} common branch, ${RB.length - act.length} inactive legacy row(s)`); }
 
   /* photographs ↔ folders */
   const parents = [...(T.events || []).map(r => ['event_submissions', 'event_id', r.event_id, r]), ...(T.competitions || []).map(r => [r.competition_type === 'OPEN' ? 'open_submissions' : 'internal_submissions', 'competition_id', r.competition_id, r])];
@@ -129,8 +130,9 @@ export function validate(ROOT) {
   old.length ? fail('old images/albums references in: ' + old.join(', ')) : ok('no references to images/albums remain');
 
   /* static protection of pending / rejected */
-  const wc = fs.existsSync(P('web.config')) ? fs.readFileSync(P('web.config'), 'utf8') : '';
-  /segment="pending"/.test(wc) && /segment="rejected"/.test(wc) ? ok('web.config blocks direct URLs to pending and rejected folders') : fail('web.config does not block pending / rejected folders');
+  // photographs and data are never static files: the .NET API serves photographs only through /media (with a visibility check)
+  const prog = fs.existsSync(P('backend', 'SLIC.Galleries.Api', 'Program.cs')) ? fs.readFileSync(P('backend', 'SLIC.Galleries.Api', 'Program.cs'), 'utf8') : '';
+  prog.includes('MapFallback("/media/') && !/RequestPath\s*=\s*"\/(images|data)/.test(prog) ? ok('images/ and data/ are not static folders (photographs only through /media)') : fail('Program.cs exposes images/ or data/ as static files');
 
   return { ok: !bad.length, lines, problems: bad };
 }

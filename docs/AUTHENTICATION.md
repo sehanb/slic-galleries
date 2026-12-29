@@ -1,126 +1,103 @@
-# Sign-in for the Admin Portal and Employee Uploads
+# Sign-in for the Admin Portal, Employee Uploads and open-competition participants
 
-Both portals use one shared sign-in with two methods:
+The .NET API (`AuthService`, `AuthController`) handles every sign-in; React only shows the forms
+(`frontend/src/components/SignInPanel.jsx`). Sessions are separate HttpOnly cookies per portal (`admin`, `employee`,
+`participant`); nothing about the session is kept in browser storage. Every protected request checks the caller's roles on
+the server — `can()` in React only decides which buttons are shown.
 
-- **Default: EPF number + password**, checked by the existing employee authentication service.
-- **"Don't have a password? Sign in with OTP": EPF number + registered email or mobile number.** The code goes to the registered email first. It goes by SMS when there is no email, or when email delivery fails. Employees with both can switch between them. The code is never sent to an address the user typed.
-
-Open Competition participants on `submit.html` do **not** use this. They keep their own CAPTCHA and OTP check in `js/submit/verify.js`.
-
-| Portal | Login route | Page design | After sign-in |
-|---|---|---|---|
-| Admin | `admin.html#/login?next=…` | `js/admin/admin-login.js`, `css/auth-admin*.css` | `next` if the person's roles allow it, otherwise the Admin Dashboard |
-| Employee Uploads | `portal.html#/login?next=…` | `js/portal-login.js`, `css/auth-employee*.css` | `next` (event and competition QR links keep it), otherwise the Dashboard |
-
-The project uses hash routing, so `/admin/login` and `/portal/login` are served as `admin.html#/login` and `portal.html#/login`.
-
-## Shared code (one implementation)
-
-- `js/auth/auth.js` contains these services:
-  - `AuthenticationService`: `requestOtp`, `resendOtp`, `verifyOtp`.
-  - `SessionService`: session, watch, sign-out and revoke.
-  - `AuthorizationService`: `isAdmin` and portal access.
-  - Redirect validation (`safeNext`) and the audit trail.
-  - All settings live in `AUTH.config`.
-- `js/auth/auth-ui.js` contains the UI pieces:
-  - `EmployeeIdentityForm`, `EmailOtpVerification`, `OtpInput` and the success state.
-  - Shared styles are in `css/auth.css`.
-- Email templates:
-  - `emails/otp-code.html` (Outlook and Gmail safe);
-  - `emails/otp-code.txt` (plain text).
-  - Subject line: *SLIC General Galleries – Verification Code*.
-
-## Settings (`AUTH.config`)
-
-### Code and abuse protection
-
-| Setting | Default |
-|---|---|
-| OTP length | 6 digits |
-| Code validity | 5 minutes |
-| Resend cooldown | 60 seconds |
-| Verification attempts per code | 5 |
-| Code requests per person | 5 per 15 minutes |
-| Failed detail checks before a security check is required | 3 |
-
-### Sessions by portal
-
-| Setting | Employee Uploads | Admin |
+| Portal | Login route | After sign-in |
 |---|---|---|
-| Standard session | 24 hours | 8 hours |
-| "Keep me signed in" | Up to 30 days | Off (`allowRemember:false`) |
-| Inactivity timeout | None | 30 minutes |
+| Admin | `/admin/login?next=…` | `next` when the person's roles allow that page, otherwise the dashboard |
+| Employee Uploads | `/employee/login?next=…` | `next` — event and internal-competition QR links keep their destination (`/employee/upload?event=…`, `/employee/entry?competition=…`), otherwise the dashboard. A QR destination that is open or upcoming is previewed on the sign-in page |
+| Open competition participant | on the competition page (`/submit/open-competition/<slug>`) | CAPTCHA, then a one-time code to the mobile number; a 2-hour participant session holding only the verified contact |
 
-No remembered session can exceed `maxRememberDays: 30`.
+Employees and administrators sign in with **EPF number + password** (the existing employee authentication service) or
+**"Don't have a password? Sign in with OTP"**: EPF number + registered e-mail or mobile; the code goes only to the contact on
+record. Employees may tick "Keep me signed in" (30 days); admin sessions end after 30 minutes of inactivity.
 
-### Prototype sign-in switch (`prototype`)
+## API
 
-| Value | Effect |
+| Endpoint | |
 |---|---|
-| `'localhost'` (default) | Development sign-in works only on this computer. |
-| `'on'` | Also works on a test server. |
-| `'off'` | Production. There is no stand-in, and sign-in waits for the real API. |
+| `POST /api/auth/password` | EPF + password (+ `remember` for the employee portal) |
+| `POST /api/auth/otp/request`, `POST /api/auth/otp/verify` | employee / admin one-time code |
+| `GET /api/auth/captcha`, `POST /api/auth/participant/otp/request`, `POST /api/auth/participant/verify` | open-competition participant |
+| `GET /api/auth/session?portal=…`, `POST /api/auth/logout?portal=…` | who is signed in; sign out |
 
-**Never set `'on'` on the live site.**
+Codes: 6 digits, 5 minutes, limited attempts; only a hashed verifier is kept; a new code replaces the previous one; repeated
+failed sign-ins are rate-limited ("Too many attempts. Please wait a few minutes and try again."). Codes are never logged.
 
-## Temporary: any details sign in
+## Not connected in this phase
 
-`AUTH.config.prototype` is `'on'` and `acceptAnyDetails` is `true` for now. Any EPF number plus a valid-looking email address signs in to both portals as a System Administrator. The name shown is taken from the email address (`kamal.perera@...` shows as Kamal Perera). The code still appears in the on-screen Development mailbox. Set `acceptAnyDetails: false` and `prototype: 'off'` before go-live.
+The SLIC employee authentication service, e-mail and SMS delivery are **not connected**. Outside Development those calls
+return 503 — nothing is simulated in production.
 
-## Development test identities (prototype only)
+In the **Development** environment with `Auth:DevelopmentSignIn = true`, the API uses the made-up identities in
+`data/GALLERY_AUTH_DEV.json` (password `Test@2026`) and returns the one-time code in the response. The screens show it in a
+panel marked **"Development code — no real SMS is sent"** (participants) or the development mailbox (employees /
+administrators); it is never presented as a real e-mail or SMS.
 
-These are in `data/GALLERY_AUTH_DEV.json`. They are made up for testing and are **not real employee details**. The `.invalid` domain cannot receive mail.
+`GALLERY_AUTH_DEV.json` is development-only: it contains no real employee details or production credentials (the
+`.invalid` e-mail domain cannot receive mail) and must never be deployed.
 
-Do not deploy `data/GALLERY_AUTH_DEV.json` to production.
+| EPF | Role in the test data |
+|---|---|
+| 000101 (SAMPLE-RS) | System Administrator — both portals |
+| 000102 (SAMPLE-DF) | Reviewer — admin (limited pages) and employee portal |
+| 000103 (SAMPLE-TJ) | Manager and reviewer |
+| 000201 | Ordinary employee — employee portal only, refused by the admin portal |
+| 000202 | Inactive — always refused |
+| 000203 / 000204 / 000205 | e-mail fails → SMS / SMS only / password only |
 
-Every test password is `Test@2026`. Mobile numbers are fake, and no SMS is ever sent.
+## Still required for production
 
-| EPF | Email | Mobile | Password | Tests |
-|---|---|---|---|---|
-| 000101 | ruwani.silva@slic-dev.invalid | 0700000101 | yes | System Administrator: both portals; switch email ⇄ SMS |
-| 000102 | dilani.fernando@slic-dev.invalid | — | yes | Reviewer: admin, limited pages |
-| 000103 | tharindu.jayasuriya@slic-dev.invalid | 0700000103 | yes | Manager and reviewer |
-| 000201 | test.employee@slic-dev.invalid | 0700000201 | yes | Ordinary employee: Employee Uploads only, refused by Admin |
-| 000202 | inactive.test@slic-dev.invalid | — | yes | Inactive account: always refused |
-| 000203 | bounce.test@slic-dev.invalid | 0700000203 | no | Email delivery fails, so the code falls back to SMS |
-| 000204 | — | 0700000204 | no | SMS only (no email on record) |
-| 000205 | — | — | yes | No contact details: password sign-in only |
+1. Connect `POST /api/auth/password` to the existing employee authentication service, and the one-time codes to the approved
+   corporate e-mail service (templates `emails/otp-code.html`, `emails/otp-code.txt`; subject *SLIC General Galleries –
+   Verification Code*) and SMS gateway — credentials only in server configuration.
+2. Validate EPF, contact, active status and roles against the HR employee master; return one generic error for every failure.
+3. Replace the arithmetic CAPTCHA with the approved provider (token verified on the server before a code is sent).
+4. Write sign-in events to the central audit store; agree the support contact shown on the sign-in screens.
 
-In prototype mode the code is not emailed or texted. It appears in a **Development mailbox / SMS** panel on the screen.
+## Employee sign-in: AD, Employee Details API and employee synchronization
 
-The code itself is never stored, logged or written to the console. Only a salted SHA-256 verifier is kept.
+One workflow serves the Admin and Employee portals (`AuthService` → `EmployeeSyncService`). It is used whenever the
+`GALLERY_AUTH_DEV.json` test identities are off (`Auth:DevelopmentSignIn = false`).
 
-## Still required for production (backend)
+| Step | Production mode | Development mode |
+|---|---|---|
+| Credentials | AD Login API (`AdAuthenticationService`) | `EmployeeAuthentication:DevelopmentCommonPassword` (never accepted in Production) |
+| Employee details | Employee Details API, header `X-Api-Key` = `employeDetailsApiKey` from `GALLERY_SETTINGS`, `includePhoto=false` | same |
+| Checks | `success`, `data.verified`, `data.person`, `employment.employeeNumber` = the entered number, `employment.isActive` (and `account` / `directory` `isActive` when given) | same |
+| Mapping (`employment.costCenter`, trimmed, exact) | 1. active department by `department_name` → branch = Head Office; 2. active branch by `branch_name`, no department (names compared ignoring upper / lower case); 3. none → sign-in refused, cost centre shown | same |
+| Synchronization | `GALLERY_EMPLOYEES` insert or update by `epf_no` = `employeeNumber` (`employee_name` = `displayName`, `email` = `userPrincipalName`, `mobile_no` = `telephone`, branch, department, `ACTIVE`) | same |
+| Portal | Admin: an active `GALLERY_ADMIN_USERS` role, else `ADMIN_ACCESS_DENIED`; Employee: an active employee | same |
 
-1. **Sign-in API.** Build the endpoints listed at the top of `js/auth/auth.js`, plus `POST /api/auth/password` (EPF + password, through the existing employee authentication service) and channel switching (email ⇄ SMS). Then replace `devBackend` with `fetch()` calls. The UI does not change.
-   - **SMS:** send through the approved SMS gateway. Keep its credentials on the server only.
-2. **Employee master.** Validate against the HR employee master:
-   - EPF, registered email, active status and admin roles must all come from the same record;
-   - send the code only to that record's email;
-   - return the same generic error for every failure.
-3. **OTP on the server:**
-   - generate codes with a CSPRNG;
-   - store only a hashed verifier, bound to employee, portal, request, expiry and attempt count;
-   - make each code single-use;
-   - invalidate the previous code when a new one is issued;
-   - enforce rate limits per EPF, per IP and per email delivery;
-   - require CAPTCHA (the approved provider) when activity looks suspicious.
-4. **Email.** Send through the approved corporate email service using the templates in `emails/`. Keep SMTP and API credentials only in backend configuration.
-5. **Sessions:**
-   - use HttpOnly, Secure, SameSite=Lax (or Strict) cookies, with CSRF tokens on state-changing requests;
-   - keep nothing in `localStorage`;
-   - enforce absolute and inactivity expiry, renewal within the maximum lifetime, logout, revocation, deactivation and role changes on every request.
-   - Today the prototype keeps a session record in browser storage, and that is only a stand-in.
-6. **Authorisation.** Every protected admin operation must check the caller's roles on the server. `ADM.can()` only decides what the screens show.
-7. **Audit.** Write sign-in events to the central audit store. The prototype keeps them in `localStorage['slic.auth.audit']`. The events are:
-   - code requested;
-   - signed in;
-   - failed verification;
-   - session created;
-   - signed out;
-   - expired;
-   - revoked;
-   - unauthorised admin attempt.
+- A confirmed *not found / not verified / inactive* answer sets an existing employee `INACTIVE` (no row is created) and ends
+  their open sessions on the next request. Timeouts, network errors, a rejected key, HTTP 5xx or an unreadable response answer
+  `EMPLOYEE_API_UNAVAILABLE` and never change the status. An unmapped cost centre is not treated as a leaver.
+- Error codes (`{ "error", "code" }`): `INVALID_CREDENTIALS`, `EMPLOYEE_NOT_FOUND`, `EMPLOYEE_INACTIVE`, `EMPLOYEE_NOT_VERIFIED`,
+  `COST_CENTER_NOT_FOUND`, `HEAD_OFFICE_NOT_CONFIGURED`, `EMPLOYEE_API_UNAVAILABLE`, `DATABASE_UNAVAILABLE`, `ADMIN_ACCESS_DENIED`.
+- Passwords, the common password, the API key, connection strings and API responses are never logged or stored.
+- Employee API roles (`account.role`) are ignored; gallery roles come only from `GALLERY_ADMIN_USERS`.
+- OTP sign-in is unchanged (development codes only).
 
-   Never log codes.
-8. **Support contact.** `AUTH.config.support` currently says "Contact your HR or Marketing administrator". Replace it with the approved support address once one is agreed.
+### Configuration
+
+`appsettings.json` is the only settings file: `ApplicationSettings:Mode` (`Development` or `Production`), `Auth:DevelopmentSignIn`
+(`false`: the GALLERY_AUTH_DEV.json test identities are off; the regression runner turns them on for its own scratch run), `ConnectionStrings:OracleConnectionDev` / `OracleConnectionProd`,
+`EmployeeAuthentication` (`AdLoginApiUrl`, `EmployeeDetailsApiUrl`, `DevelopmentCommonPassword`, `RequestTimeoutSeconds`).
+`EmployeeDetailsApiUrl` is the address up to `people/`: the entered EPF number is added after it (`GET …/people/{epf}?includePhoto=false`, header `X-Api-Key`). `AdLoginApiUrl` is called with `POST` and the JSON body `{ "UserName": "<epf>", "Password": "<password>" }`: HTTP 2xx = accepted (unless the body has `"success": false`), 400 / 401 / 403 = wrong credentials, anything else = temporarily unavailable.
+
+Put real values in user secrets or server environment variables, e.g. `ConnectionStrings__OracleConnectionProd`,
+`EmployeeAuthentication__DevelopmentCommonPassword`. Start-up refuses: an unknown mode; `Development` mode outside the
+Development / Uat environments; anything but `Production` mode in the Production environment. In Production mode
+`DevelopmentCommonPassword` is ignored even when it is set: only AD checks passwords. `OracleConnectionFactory` is the only code that picks the connection (no fallback from production to development).
+
+### Pending integration
+
+- **AD Login API response** — success is read from the HTTP status (see above); confirm how the API reports a wrong password.
+- **Employee Details API** — confirm that `includePhoto=false` is accepted.
+- **Oracle** — `OracleEmployeeStore` (parameterized SQL, `MERGE` on `epf_no`) covers sign-in synchronization; the gallery tables
+  have no Oracle provider yet, so `DataStorage:Provider` stays `Json`.
+- **Department cost-centre codes** — departments match on `department_name` (exact, case-insensitive), so each name must equal
+  the HRIS cost centre (e.g. `ICT`).

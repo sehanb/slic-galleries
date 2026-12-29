@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SLIC General Galleries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/media/branding/slic-logo.png">
+  <link rel="apple-touch-icon" href="/media/branding/slic-logo.png">
+  <style>/* first-visit loader before the app's code arrives (same look as components/Loading.jsx BrandLoader); appears after 250ms */
+    .brand-loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(110deg,#EAF6FC 0%,#F7FAFC 60%,#FFF4F6 100%);animation:blIn .3s ease .25s both}
+    .bl-in{display:flex;flex-direction:column;align-items:center;gap:14px}.bl-in img{height:88px;width:auto}.bl-in .bl-anniv{height:40px}
+    .bl-line{position:relative;width:140px;height:3px;border-radius:3px;background:#D5E8EE;overflow:hidden}
+    .bl-line i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#00A5B5,#146C91);animation:rlMove 1.1s ease-in-out infinite}
+    .bl-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    @keyframes blIn{from{opacity:0}to{opacity:1}}@keyframes rlMove{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+    @media (prefers-reduced-motion:reduce){.bl-line i{animation-duration:2.4s}}
+  </style>
+</head>
+<body>
+  <div id="app"><div class="brand-loader" role="status" aria-live="polite"><div class="bl-in"><img src="/media/branding/slic-logo.png" alt="SLIC General" width="120" height="88"><img class="bl-anniv" src="/media/branding/anniv65.png" alt="" aria-hidden="true"><span class="bl-line" aria-hidden="true"><i></i></span><span class="bl-vh">Loading…</span></div></div></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

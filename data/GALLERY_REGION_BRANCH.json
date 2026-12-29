@@ -3,1584 +3,2160 @@
     "branch_id": "BR001",
     "branch_code": "HO",
     "branch_name": "Head Office",
-    "region_id": null,
     "region_name": null,
-    "latitude": 6.923,
-    "longitude": 79.8535,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.923,
+      79.8535
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR057",
     "branch_code": "172",
     "branch_name": "Digana",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.295,
-    "longitude": 80.734,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31054",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.295,
+      80.734
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR051",
     "branch_code": "86",
     "branch_name": "Gampola",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.131,
-    "longitude": 80.5657,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30118",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.131,
+      80.5657
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR143",
     "branch_code": "173",
     "branch_name": "Kandy City Branch",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.2936,
-    "longitude": 80.635,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30195",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.2936,
+      80.635
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR144",
     "branch_code": "16",
     "branch_name": "Kandy Main Branch",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.2906,
-    "longitude": 80.6337,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31482",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.2906,
+      80.6337
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR055",
     "branch_code": "414",
     "branch_name": "Katugasthota",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.3167,
-    "longitude": 80.6167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30673",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      80.6167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR129",
     "branch_code": "17",
     "branch_name": "Kegalle",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.2508,
-    "longitude": 80.3464,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31641",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.2508,
+      80.3464
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR048",
     "branch_code": "35",
     "branch_name": "Matale",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.4675,
-    "longitude": 80.6234,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31474",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.4675,
+      80.6234
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR136",
     "branch_code": "76",
     "branch_name": "Mawanella",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.25,
-    "longitude": 80.45,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32127",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.25,
+      80.45
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR052",
     "branch_code": "69",
     "branch_name": "Nawalapitiya",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.0458,
-    "longitude": 80.5331,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30512",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.0458,
+      80.5331
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR145",
     "branch_code": "171",
     "branch_name": "Pilimathalawa",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.2647,
-    "longitude": 80.544,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30680",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.2647,
+      80.544
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR146",
     "branch_code": "88",
     "branch_name": "Rikillagaskada",
-    "region_id": 1,
     "region_name": "Central",
-    "latitude": 7.145,
-    "longitude": 80.78,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31478",
+    "regional_manager": "30156",
+    "branch_aliases": null,
+    "location": [
+      7.145,
+      80.78
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR091",
     "branch_code": "343",
     "branch_name": "Akkaraipattu",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 7.2167,
-    "longitude": 81.85,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32271",
+    "regional_manager": "31468",
+    "branch_aliases": null,
+    "location": [
+      7.2167,
+      81.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR089",
     "branch_code": "48",
     "branch_name": "Ampara",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 7.297,
-    "longitude": 81.6829,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31591",
+    "regional_manager": "31940",
+    "branch_aliases": null,
+    "location": [
+      7.297,
+      81.6829
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR088",
     "branch_code": "22",
     "branch_name": "Batticaloa",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 7.7102,
-    "longitude": 81.6924,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32250",
+    "regional_manager": "31468",
+    "branch_aliases": null,
+    "location": [
+      7.7102,
+      81.6924
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR090",
     "branch_code": "49",
     "branch_name": "Kalmunai",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 7.4167,
-    "longitude": 81.8167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31562",
+    "regional_manager": "31468",
+    "branch_aliases": null,
+    "location": [
+      7.4167,
+      81.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR092",
     "branch_code": "161",
     "branch_name": "Kanthale",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 8.354,
-    "longitude": 80.964,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31560",
+    "regional_manager": "31468",
+    "branch_aliases": null,
+    "location": [
+      8.354,
+      80.964
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR147",
     "branch_code": "228",
     "branch_name": "Samanthurai",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 7.373,
-    "longitude": 81.832,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      7.373,
+      81.832
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR087",
     "branch_code": "36",
     "branch_name": "Trincomalee",
-    "region_id": 2,
     "region_name": "Eastern",
-    "latitude": 8.5874,
-    "longitude": 81.2152,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30284",
+    "regional_manager": "31468",
+    "branch_aliases": null,
+    "location": [
+      8.5874,
+      81.2152
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR110",
     "branch_code": "18",
     "branch_name": "Anuradhapura",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.3114,
-    "longitude": 80.4037,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30599",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.3114,
+      80.4037
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR148",
     "branch_code": "407",
     "branch_name": "Aralaganvila",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 7.781,
-    "longitude": 81.172,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31883",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      7.781,
+      81.172
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR149",
     "branch_code": "406",
     "branch_name": "Bakamoona",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 7.786,
-    "longitude": 80.816,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30870",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      7.786,
+      80.816
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR150",
     "branch_code": "186",
     "branch_name": "Dehiattakandiya",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 7.689,
-    "longitude": 81.048,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31789",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      7.689,
+      81.048
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR116",
     "branch_code": "37",
     "branch_name": "Hingurakgoda",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.05,
-    "longitude": 80.95,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31771",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.05,
+      80.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR151",
     "branch_code": "203",
     "branch_name": "Horowpathana Branch",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.544,
-    "longitude": 80.874,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30585",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.544,
+      80.874
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR152",
     "branch_code": "96",
     "branch_name": "Kaduruwela",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 7.935,
-    "longitude": 81.013,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31364",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      7.935,
+      81.013
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR112",
     "branch_code": "91",
     "branch_name": "Kekirawa",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.0333,
-    "longitude": 80.6,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32282",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.0333,
+      80.6
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR113",
     "branch_code": "427",
     "branch_name": "Medawachchiya",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.5333,
-    "longitude": 80.4667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30896",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.5333,
+      80.4667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR153",
     "branch_code": "408",
     "branch_name": "Padawi Parakramapura",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.76,
-    "longitude": 80.78,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31419",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.76,
+      80.78
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR114",
     "branch_code": "123",
     "branch_name": "Tambuttegama",
-    "region_id": 3,
     "region_name": "North Central",
-    "latitude": 8.164,
-    "longitude": 80.297,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30571",
+    "regional_manager": "30799",
+    "branch_aliases": null,
+    "location": [
+      8.164,
+      80.297
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR154",
     "branch_code": "191",
     "branch_name": "Chankani",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.657,
-    "longitude": 79.963,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30868",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.657,
+      79.963
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR080",
     "branch_code": "355",
     "branch_name": "Chavakachcheri",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.661,
-    "longitude": 80.159,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30530",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.661,
+      80.159
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR079",
     "branch_code": "23",
     "branch_name": "Jaffna",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.6615,
-    "longitude": 80.0255,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30568",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.6615,
+      80.0255
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR082",
     "branch_code": "362",
     "branch_name": "Kilinochchi",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.3833,
-    "longitude": 80.4,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31575",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.3833,
+      80.4
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR083",
     "branch_code": "187",
     "branch_name": "Mannar",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 8.9814,
-    "longitude": 79.9037,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31670",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      8.9814,
+      79.9037
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR085",
     "branch_code": "188",
     "branch_name": "Mullaitivu",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.2667,
-    "longitude": 80.8167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30911",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.2667,
+      80.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR086",
     "branch_code": "101",
     "branch_name": "Nelliadi",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 9.807,
-    "longitude": 80.207,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31484",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      9.807,
+      80.207
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR084",
     "branch_code": "24",
     "branch_name": "Vavunia",
-    "region_id": 4,
     "region_name": "Northern",
-    "latitude": 8.7514,
-    "longitude": 80.4971,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31499",
+    "regional_manager": "30499",
+    "branch_aliases": null,
+    "location": [
+      8.7514,
+      80.4971
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR003",
     "branch_code": "51",
     "branch_name": "Awissawella",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.9515,
-    "longitude": 80.2111,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31476",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.9515,
+      80.2111
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR130",
     "branch_code": "93",
     "branch_name": "Balangoda",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.65,
-    "longitude": 80.6833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30257",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.65,
+      80.6833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR133",
     "branch_code": "110",
     "branch_name": "Eheliyagoda",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.85,
-    "longitude": 80.2667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31535",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.85,
+      80.2667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR131",
     "branch_code": "75",
     "branch_name": "Embilipitiya",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.3431,
-    "longitude": 80.8492,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31365",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.3431,
+      80.8492
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR135",
     "branch_code": "94",
     "branch_name": "Kahawatta",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.586,
-    "longitude": 80.565,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30356",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.586,
+      80.565
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR141",
     "branch_code": "109",
     "branch_name": "Kalawana",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.5667,
-    "longitude": 80.4167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31354",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.5667,
+      80.4167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR155",
     "branch_code": "411",
     "branch_name": "Pallebedda",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.533,
-    "longitude": 80.648,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.533,
+      80.648
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR128",
     "branch_code": "13",
     "branch_name": "Ratnapura",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 6.6828,
-    "longitude": 80.3992,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30595",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      6.6828,
+      80.3992
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR138",
     "branch_code": "416",
     "branch_name": "Ruwanwella",
-    "region_id": 5,
     "region_name": "Rathnapura",
-    "latitude": 7.0667,
-    "longitude": 80.2333,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32275",
+    "regional_manager": "30199",
+    "branch_aliases": null,
+    "location": [
+      7.0667,
+      80.2333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR002",
     "branch_code": "95",
     "branch_name": "Aluthgama",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.4333,
-    "longitude": 80,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31344",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.4333,
+      80
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR066",
     "branch_code": "30",
     "branch_name": "Ambalangoda",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.2372,
-    "longitude": 80.0542,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31053",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.2372,
+      80.0542
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR069",
     "branch_code": "151",
     "branch_name": "Baddegama",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.1833,
-    "longitude": 80.2,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30185",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.1833,
+      80.2
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR005",
     "branch_code": "121",
     "branch_name": "Bandaragama",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.714,
-    "longitude": 79.988,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31694",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.714,
+      79.988
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR067",
     "branch_code": "77",
     "branch_name": "Elpitiya",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.2833,
-    "longitude": 80.1667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30348",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.2833,
+      80.1667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR063",
     "branch_code": "14",
     "branch_name": "Galle",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.0329,
-    "longitude": 80.2168,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30362",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.0329,
+      80.2168
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR015",
     "branch_code": "67",
     "branch_name": "Horana",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.7158,
-    "longitude": 80.0636,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30373",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.7158,
+      80.0636
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR020",
     "branch_code": "12",
     "branch_name": "Kalutara",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.5854,
-    "longitude": 79.9607,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30074",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.5854,
+      79.9607
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR030",
     "branch_code": "84",
     "branch_name": "Mathugama",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.522,
-    "longitude": 80.114,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.522,
+      80.114
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR156",
     "branch_code": "413",
     "branch_name": "Neluwa",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.383,
-    "longitude": 80.367,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31418",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.383,
+      80.367
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR038",
     "branch_code": "83",
     "branch_name": "Panadura",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.7122,
-    "longitude": 79.9026,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31366",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.7122,
+      79.9026
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR157",
     "branch_code": "74",
     "branch_name": "Talgaswela",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.239,
-    "longitude": 80.22,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32105",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.239,
+      80.22
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR158",
     "branch_code": "78",
     "branch_name": "Udugama",
-    "region_id": 6,
     "region_name": "Southern 1",
-    "latitude": 6.218,
-    "longitude": 80.337,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31327",
+    "regional_manager": "31203",
+    "branch_aliases": null,
+    "location": [
+      6.218,
+      80.337
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR071",
     "branch_code": "85",
     "branch_name": "Akuressa",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 6.0833,
-    "longitude": 80.4833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30045",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      6.0833,
+      80.4833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR074",
     "branch_code": "33",
     "branch_name": "Deniyaya",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 6.3333,
-    "longitude": 80.5667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30418",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      6.3333,
+      80.5667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR073",
     "branch_code": "90",
     "branch_name": "Dikwella",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 5.9667,
-    "longitude": 80.6667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30495",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      5.9667,
+      80.6667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR159",
     "branch_code": "189",
     "branch_name": "Hakmana Branch",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 6.08,
-    "longitude": 80.658,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31432",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      6.08,
+      80.658
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR160",
     "branch_code": "117",
     "branch_name": "Kamburupitiya",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 6.075,
-    "longitude": 80.564,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      6.075,
+      80.564
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR064",
     "branch_code": "15",
     "branch_name": "Matara",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 5.9549,
-    "longitude": 80.555,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31886",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      5.9549,
+      80.555
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR072",
     "branch_code": "89",
     "branch_name": "Weligama",
-    "region_id": 7,
     "region_name": "Southern 2",
-    "latitude": 5.9756,
-    "longitude": 80.4297,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30233",
+    "regional_manager": "30321",
+    "branch_aliases": null,
+    "location": [
+      5.9756,
+      80.4297
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR077",
     "branch_code": "31",
     "branch_name": "Ambalantota",
-    "region_id": 8,
     "region_name": "Southern 3",
-    "latitude": 6.1167,
-    "longitude": 81.0167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30150",
+    "regional_manager": "30374",
+    "branch_aliases": null,
+    "location": [
+      6.1167,
+      81.0167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR078",
     "branch_code": "32",
     "branch_name": "Beliatta",
-    "region_id": 8,
     "region_name": "Southern 3",
-    "latitude": 6.0167,
-    "longitude": 80.75,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30377",
+    "regional_manager": "30374",
+    "branch_aliases": null,
+    "location": [
+      6.0167,
+      80.75
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR065",
     "branch_code": "357",
     "branch_name": "Hambantota",
-    "region_id": 8,
     "region_name": "Southern 3",
-    "latitude": 6.1241,
-    "longitude": 81.1185,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30317",
+    "regional_manager": "30374",
+    "branch_aliases": null,
+    "location": [
+      6.1241,
+      81.1185
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR075",
     "branch_code": "127",
     "branch_name": "Tangalle",
-    "region_id": 8,
     "region_name": "Southern 3",
-    "latitude": 6.0236,
-    "longitude": 80.7897,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30049",
+    "regional_manager": "30374",
+    "branch_aliases": null,
+    "location": [
+      6.0236,
+      80.7897
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR076",
     "branch_code": "97",
     "branch_name": "Tissamaharama",
-    "region_id": 8,
     "region_name": "Southern 3",
-    "latitude": 6.2836,
-    "longitude": 81.2903,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30182",
+    "regional_manager": "30374",
+    "branch_aliases": null,
+    "location": [
+      6.2836,
+      81.2903
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR011",
     "branch_code": "66",
     "branch_name": "Gampaha",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.0917,
-    "longitude": 79.9992,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32559",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.0917,
+      79.9992
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR017",
     "branch_code": "29",
     "branch_name": "Ja Ela",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.0833,
-    "longitude": 79.8833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31475",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.0833,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR021",
     "branch_code": "158",
     "branch_name": "Kandana",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.05,
-    "longitude": 79.8833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30268",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.05,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR161",
     "branch_code": "184",
     "branch_name": "Kochchikade",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.26,
-    "longitude": 79.858,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30155",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.26,
+      79.858
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR104",
     "branch_code": "43",
     "branch_name": "Marawila",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.45,
-    "longitude": 79.8167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      7.45,
+      79.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR031",
     "branch_code": "122",
     "branch_name": "Minuwangoda",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.1667,
-    "longitude": 79.95,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30117",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.1667,
+      79.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR034",
     "branch_code": "19",
     "branch_name": "Negombo",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.2083,
-    "longitude": 79.8358,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31481",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.2083,
+      79.8358
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR035",
     "branch_code": "34",
     "branch_name": "Nittambuwa",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.1428,
-    "longitude": 80.0989,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30264",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.1428,
+      80.0989
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR043",
     "branch_code": "64",
     "branch_name": "Veyangoda",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.1667,
-    "longitude": 80.0833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31479",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.1667,
+      80.0833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR100",
     "branch_code": "62",
     "branch_name": "Wennappuwa",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.3667,
-    "longitude": 79.85,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30981",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.3667,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR046",
     "branch_code": "128",
     "branch_name": "Yakkala",
-    "region_id": 9,
     "region_name": "Upper Western",
-    "latitude": 7.0833,
-    "longitude": 80.0333,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31573",
+    "regional_manager": "31472",
+    "branch_aliases": null,
+    "location": [
+      7.0833,
+      80.0333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR118",
     "branch_code": "21",
     "branch_name": "Badulla",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.9934,
-    "longitude": 81.055,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31598",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.9934,
+      81.055
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR119",
     "branch_code": "70",
     "branch_name": "Bandarawela",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.8292,
-    "longitude": 80.9947,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30403",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.8292,
+      80.9947
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR126",
     "branch_code": "136",
     "branch_name": "Bibile",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 7.16,
-    "longitude": 81.224,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32234",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      7.16,
+      81.224
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR053",
     "branch_code": "87",
     "branch_name": "Hatton",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.8917,
-    "longitude": 80.5958,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31572",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.8917,
+      80.5958
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR122",
     "branch_code": "38",
     "branch_name": "Mahiyanganaya",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 7.3167,
-    "longitude": 81.0167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31032",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      81.0167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR120",
     "branch_code": "47",
     "branch_name": "Monaragala",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.8725,
-    "longitude": 81.351,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31756",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.8725,
+      81.351
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR049",
     "branch_code": "45",
     "branch_name": "Nuwara Eliya",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.9497,
-    "longitude": 80.7891,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31473",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.9497,
+      80.7891
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR121",
     "branch_code": "46",
     "branch_name": "Welimada",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.9167,
-    "longitude": 80.9,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31471",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.9167,
+      80.9
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR124",
     "branch_code": "73",
     "branch_name": "Wellawaya",
-    "region_id": 10,
     "region_name": "Uva",
-    "latitude": 6.7381,
-    "longitude": 81.1025,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30642",
+    "regional_manager": "30133",
+    "branch_aliases": null,
+    "location": [
+      6.7381,
+      81.1025
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR108",
     "branch_code": "68",
     "branch_name": "Giriulla",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.3167,
-    "longitude": 80.1167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30187",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      80.1167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR097",
     "branch_code": "41",
     "branch_name": "Kuliyapitiya",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.4667,
-    "longitude": 80.05,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31063",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.4667,
+      80.05
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR162",
     "branch_code": "138",
     "branch_name": "Kurunegala City branch",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.487,
-    "longitude": 80.365,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30583",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.487,
+      80.365
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR163",
     "branch_code": "20",
     "branch_name": "Kurunegala Main Branch",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.486,
-    "longitude": 80.362,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31322",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.486,
+      80.362
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR164",
     "branch_code": "102",
     "branch_name": "Malsiripura",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.604,
-    "longitude": 80.435,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30030",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.604,
+      80.435
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR109",
     "branch_code": "415",
     "branch_name": "Mawathagama",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.432,
-    "longitude": 80.443,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30529",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.432,
+      80.443
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR102",
     "branch_code": "108",
     "branch_name": "Narammala",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.4167,
-    "longitude": 80.25,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31878",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.4167,
+      80.25
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR165",
     "branch_code": "430",
     "branch_name": "Polgahawela",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.333,
-    "longitude": 80.3,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30817",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.333,
+      80.3
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR139",
     "branch_code": "426",
     "branch_name": "Rambukkana",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.324,
-    "longitude": 80.393,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30232",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.324,
+      80.393
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR166",
     "branch_code": "428",
     "branch_name": "Rideegama",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.55,
-    "longitude": 80.49,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30514",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.55,
+      80.49
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR137",
     "branch_code": "60",
     "branch_name": "Warakapola",
-    "region_id": 11,
     "region_name": "Wayamba 1",
-    "latitude": 7.2333,
-    "longitude": 80.2167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30982",
+    "regional_manager": "30359",
+    "branch_aliases": null,
+    "location": [
+      7.2333,
+      80.2167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR167",
     "branch_code": "44",
     "branch_name": "Anamaduwa",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.881,
-    "longitude": 80.008,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31056",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.881,
+      80.008
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR099",
     "branch_code": "40",
     "branch_name": "Chilaw",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.5756,
-    "longitude": 79.7951,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30814",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.5756,
+      79.7951
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR050",
     "branch_code": "63",
     "branch_name": "Dambulla",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.8567,
-    "longitude": 80.6518,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30654",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.8567,
+      80.6518
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR168",
     "branch_code": "39",
     "branch_name": "Galewela",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.759,
-    "longitude": 80.567,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31693",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.759,
+      80.567
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR107",
     "branch_code": "65",
     "branch_name": "Galgamuwa",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.9833,
-    "longitude": 80.2833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30744",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.9833,
+      80.2833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR169",
     "branch_code": "429",
     "branch_name": "Maho",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.822,
-    "longitude": 80.278,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30366",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.822,
+      80.278
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR101",
     "branch_code": "50",
     "branch_name": "Nikaweratiya",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.7167,
-    "longitude": 80.1167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30072",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.7167,
+      80.1167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR098",
     "branch_code": "42",
     "branch_name": "Puttalam",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 8.0362,
-    "longitude": 79.8283,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30787",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      8.0362,
+      79.8283
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR106",
     "branch_code": "82",
     "branch_name": "Wariyapola",
-    "region_id": 12,
     "region_name": "Wayamba 2",
-    "latitude": 7.628,
-    "longitude": 80.24,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31431",
+    "regional_manager": "30046",
+    "branch_aliases": null,
+    "location": [
+      7.628,
+      80.24
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR006",
     "branch_code": "28",
     "branch_name": "Battaramulla",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.8992,
-    "longitude": 79.9181,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.8992,
+      79.9181
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
   },
   {
     "branch_id": "BR170",
     "branch_code": "11",
     "branch_name": "City Office",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.935,
-    "longitude": 79.847,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30990",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.935,
+      79.847
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR009",
     "branch_code": "165",
     "branch_name": "Dehiwela",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.8508,
-    "longitude": 79.864,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31006",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.8508,
+      79.864
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR171",
     "branch_code": "156",
     "branch_name": "Kirulapane",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.878,
-    "longitude": 79.877,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30634",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.878,
+      79.877
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR033",
     "branch_code": "111",
     "branch_name": "Moratuwa",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.7731,
-    "longitude": 79.8816,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31246",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.7731,
+      79.8816
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR036",
     "branch_code": "79",
     "branch_name": "Nugegoda",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.8649,
-    "longitude": 79.8997,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30950",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.8649,
+      79.8997
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR172",
     "branch_code": "162",
     "branch_name": "Pitakotte",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.878,
-    "longitude": 79.91,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30992",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.878,
+      79.91
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR042",
     "branch_code": "72",
     "branch_name": "Ratmalana",
-    "region_id": 13,
     "region_name": "Western 1",
-    "latitude": 6.8167,
-    "longitude": 79.8833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31553",
+    "regional_manager": "30535",
+    "branch_aliases": null,
+    "location": [
+      6.8167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR173",
     "branch_code": "353",
     "branch_name": "Colombo Metro 01",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.937,
-    "longitude": 79.85,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30034",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.937,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR174",
     "branch_code": "140",
     "branch_name": "Colombo Metro 02",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.918,
-    "longitude": 79.856,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30894",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.918,
+      79.856
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR175",
     "branch_code": "141",
     "branch_name": "Colombo Metro 03",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.906,
-    "longitude": 79.853,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30070",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.906,
+      79.853
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR176",
     "branch_code": "147",
     "branch_name": "Colombo Metro 04",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.893,
-    "longitude": 79.856,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30775",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.893,
+      79.856
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR177",
     "branch_code": "350",
     "branch_name": "Colombo Metro 06",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.874,
-    "longitude": 79.861,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30726",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.874,
+      79.861
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR178",
     "branch_code": "354",
     "branch_name": "Colombo Metro 10",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.92,
-    "longitude": 79.865,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31477",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.92,
+      79.865
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR179",
     "branch_code": "170",
     "branch_name": "Colombo Metro 11",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.95,
-    "longitude": 79.87,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30780",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.95,
+      79.87
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR018",
     "branch_code": "114",
     "branch_name": "Kadawata",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 7.0167,
-    "longitude": 79.95,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31561",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      7.0167,
+      79.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR024",
     "branch_code": "81",
     "branch_name": "Kiribathgoda",
-    "region_id": 14,
     "region_name": "Western 2",
-    "latitude": 6.9833,
-    "longitude": 79.9167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31323",
+    "regional_manager": "30716",
+    "branch_aliases": null,
+    "location": [
+      6.9833,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR180",
     "branch_code": "412",
     "branch_name": "Athurugiriya",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.876,
-    "longitude": 79.99,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31180",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.876,
+      79.99
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR014",
     "branch_code": "98",
     "branch_name": "Homagama",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.8667,
-    "longitude": 80,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31204",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.8667,
+      80
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR016",
     "branch_code": "423",
     "branch_name": "Ingiriya",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.744,
-    "longitude": 80.152,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30361",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.744,
+      80.152
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR019",
     "branch_code": "27",
     "branch_name": "Kaduwela",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.9333,
-    "longitude": 79.9833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30157",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.9333,
+      79.9833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR026",
     "branch_code": "424",
     "branch_name": "Kottawa",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.8333,
-    "longitude": 79.9667,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31500",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.8333,
+      79.9667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR028",
     "branch_code": "26",
     "branch_name": "Maharagama",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.8458,
-    "longitude": 79.9269,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30199",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.8458,
+      79.9269
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR029",
     "branch_code": "154",
     "branch_name": "Malabe",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.9,
-    "longitude": 79.9333,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31179",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.9,
+      79.9333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR040",
     "branch_code": "80",
     "branch_name": "Piliyandala",
-    "region_id": 15,
     "region_name": "Western 3",
-    "latitude": 6.8,
-    "longitude": 79.9167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "32219",
+    "regional_manager": "30573",
+    "branch_aliases": null,
+    "location": [
+      6.8,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR004",
     "branch_code": "58",
     "branch_name": "Bambalapitiya",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 6.8833,
-    "longitude": 79.8583,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30747",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      6.8833,
+      79.8583
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR008",
     "branch_code": "144",
     "branch_name": "Borella Branch",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 6.9167,
-    "longitude": 79.8833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": null,
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      6.9167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR181",
     "branch_code": "59",
     "branch_name": "Kotahena",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 6.948,
-    "longitude": 79.862,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30522",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      6.948,
+      79.862
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR182",
     "branch_code": "422",
     "branch_name": "Kotikawatta",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 6.93,
-    "longitude": 79.905,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30627",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      6.93,
+      79.905
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR039",
     "branch_code": "181",
     "branch_name": "Pettah",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 6.9333,
-    "longitude": 79.85,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30279",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      6.9333,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR041",
     "branch_code": "405",
     "branch_name": "Ragama",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 7.0333,
-    "longitude": 79.9167,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "30735",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      7.0333,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   },
   {
     "branch_id": "BR044",
     "branch_code": "106",
     "branch_name": "Wattala",
-    "region_id": 16,
     "region_name": "Western 4",
-    "latitude": 7.0167,
-    "longitude": 79.8833,
-    "location_verified": true,
-    "is_active": true
+    "branch_manager": "31055",
+    "regional_manager": "31571",
+    "branch_aliases": null,
+    "location": [
+      7.0167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
   }
 ]

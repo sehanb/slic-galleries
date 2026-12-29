@@ -1,0 +1,100 @@
+[
+  {
+    "admin_user_id": 1,
+    "epf_no": "SAMPLE-RS",
+    "role": "super_admin",
+    "permissions_json": {
+      "roles": [
+        "super_admin",
+        "admin",
+        "manager",
+        "publisher"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": null
+  },
+  {
+    "admin_user_id": 2,
+    "epf_no": "SAMPLE-KP",
+    "role": "manager",
+    "permissions_json": {
+      "roles": [
+        "manager"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": "2026-12-24T13:18:18+05:30"
+  },
+  {
+    "admin_user_id": 3,
+    "epf_no": "SAMPLE-DF",
+    "role": "reviewer",
+    "permissions_json": {
+      "roles": [
+        "reviewer"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": null
+  },
+  {
+    "admin_user_id": 4,
+    "epf_no": "SAMPLE-TJ",
+    "role": "manager",
+    "permissions_json": {
+      "roles": [
+        "manager",
+        "reviewer"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": null
+  },
+  {
+    "admin_user_id": 5,
+    "epf_no": "SAMPLE-NW",
+    "role": "publisher",
+    "permissions_json": {
+      "roles": [
+        "publisher"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": null
+  },
+  {
+    "admin_user_id": 6,
+    "epf_no": "SAMPLE-AB",
+    "role": "reviewer",
+    "permissions_json": {
+      "roles": [
+        "reviewer"
+      ]
+    },
+    "is_active": true,
+    "created_at": null,
+    "updated_at": "2026-12-24T17:03:57+05:30"
+  },
+  {
+    "admin_user_id": 7,
+    "epf_no": "32575",
+    "role": "super_admin",
+    "permissions_json": {
+      "roles": [
+        "super_admin",
+        "admin",
+        "manager",
+        "publisher"
+      ]
+    },
+    "is_active": true,
+    "created_at": "2026-12-24T16:45:05+05:30",
+    "updated_at": "2026-12-24T16:45:05+05:30"
+  }
+]

@@ -9,8 +9,7 @@ images/
   internal-competitions/<slug>/pending|approved|rejected   internal competition entries (winners stay in approved)
   website-sliders/home|open-competitions|internal-competitions   promotional slider images uploaded in Website Content
   covers/  banners/  branding/                             site assets, never submissions
-assets/maps/sri-lanka-provinces.geojson                    map geometry
-data/GALLERY_<NAME>.json                                   13 tables (future Oracle tables GALLERY_<NAME>; names in js/data/data-files.js)
+data/GALLERY_<NAME>.json                                   13 tables (future Oracle tables GALLERY_<NAME>)
                                                            + GALLERY_AUTH_DEV.json, development-only sign-in, never deployed
 ```
 
@@ -18,71 +17,53 @@ data/GALLERY_<NAME>.json                                   13 tables (future Ora
 - **Approval levels:** a photograph stays in `pending` until its last approval level is done. The waiting level is the
   photograph's `approval_level`; every decision is a `GALLERY_REVIEW_HISTORY` row. There are no folders per level.
 - **One copy:** a photograph is in exactly one folder, matching the array it is listed in. Winners are references in
-  `GALLERY_COMPETITIONS.winners_json`, and slider photographs are references in `GALLERY_WEBSITE_CONTENT.slider_images_json`. Neither is ever
-  a copy.
+  `GALLERY_COMPETITIONS.winners_json`, and slider photographs are references in `GALLERY_WEBSITE_CONTENT.slider_images_json`.
+  Neither is ever a copy. Archiving a record moves nothing.
+- **Thumbnails:** uploads made in the browser also save a small `<name>-t.<ext>` beside the photograph; when one is missing,
+  `/media` serves the photograph itself.
 
 ## Where each kind of information lives
 
 | Information | Stored in |
 |---|---|
 | The photograph file | the status folder of its event or competition |
-| File name, caption, submission category, size, waiting level | the photograph object in the submission row |
+| File name, caption, submission category, size, waiting level, administrative uploader | the photograph object in the submission row |
 | Who submitted it; branch and department at that time; participant details | the submission row |
-| Approval decisions, rejection reasons, judging scores and remarks | `GALLERY_REVIEW_HISTORY` (administrators only) |
+| Approval decisions, rejection reasons, judging votes / scores / remarks, administrative-upload audit | `GALLERY_REVIEW_HISTORY` (administrators only) |
+| Judging configuration, round state, results status | `GALLERY_COMPETITIONS.judging_settings_json` |
 | Awards and their display order | `GALLERY_COMPETITIONS.winners_json` |
 | Slides and slider photographs of Home, Open Competitions and Internal Competitions | `GALLERY_WEBSITE_CONTENT` |
 
 ## What the public can see
 
-The site shows only approved photographs, and only for published events and competitions. Winners are shown only while
-the competition's results are public (`judging_settings_json.results_public` is not `false`). Slider references to
-photographs that are no longer approved or published are skipped.
+The site shows only approved photographs, and only for published (not archived) events and competitions. Winners are shown
+only while the competition's results are confirmed and public. Slider references to photographs that are no longer approved
+or published are skipped.
 
-| Where it runs | Folder protection | How the site finds photographs |
-|---|---|---|
-| Storage service | Blocks pending, rejected and unpublished approved folders, and `data/GALLERY_REVIEW_HISTORY.json` | Cached folder listings and small paged API answers (below) |
-| IIS (`web.config`) | Blocks pending and rejected folders, `backup/`, `tools/`, `server/` and `GALLERY_REVIEW_HISTORY.json` | No folder listing, so the seed submission rows stand in for it (`DB.mode === 'seed'`) |
+Photographs are delivered only through `/media/<path>` (`MediaController`): site assets and approved photographs of
+published records to anyone; pending, rejected, unpublished and archived photographs only to signed-in administrators, and an
+employee's own submissions to that employee. Neither `images/` nor `data/` is a static folder, and the API returns only the
+fields each page needs — no EPF numbers, contacts, review history, judges' scores or remarks in public responses.
 
-On IIS, unpublished approved folders are reachable by anyone who guesses the address. Production must put the folder rules
-behind the API. The prototype pages still read the other tables directly, including submission rows with EPF numbers and open
-participants' contacts. The production API must return only the fields each page needs.
+## Who changes files and data
 
-## Storage service
+Only the .NET API changes files, submission rows, review history, winners or website content: `ImageStorage` for files and
+`IGalleryData.WriteAsync` for the tables (one unit of work at a time, atomic JSON writes, earlier tables and file moves
+restored when a later step fails, anything that cannot be undone written to `recovery.log`). A change based on an outdated
+`updated_at` is refused with 409. The browser never writes to `data/` or `images/`; it optimises and enhances photographs on
+the device and uploads the result.
 
-`server/storage-service.mjs` is the only code that changes files, submission rows, review history, winners or website content.
-
-| Operation | What it does |
+| API | Does |
 |---|---|
-| `GET approved` (`?id=&offset=&limit=`) | Approved file names per published folder, or one record's photographs, newest first, up to 100 at a time. |
-| `GET winners?id=` | A competition's `winners_json`, resolved to approved paths. Results must be public. |
-| `GET slider?page=` | A page's slides, each with only as many photograph paths as its collage shows. |
-| `GET reviews?type=&submission_id=` | The review history of one submission (administrators only). |
-| `upload` | Saves to pending, adds a lightweight photograph object, and enforces the upload limit. |
-| `decision` | Approves (next level, or approved at the last), rejects (reason required) or reopens to pending, adds a `GALLERY_REVIEW_HISTORY` row, and removes the photograph's winner entries and slider references when it leaves approved. |
-| `delete` | Removes the file and its JSON object, with the same winner and slider clean-up. |
-| `judge` | Adds a `JUDGING` row (score or shortlist) for an approved photograph. |
-| `winners` | Replaces `winners_json`. Only approved photographs of the competition are accepted, a photograph cannot hold the same award twice, and no ranked place can be given twice. |
-| `content` | Saves one `GALLERY_WEBSITE_CONTENT` row. References that are no longer approved are dropped and reported. |
-| `slider-upload` | Saves a promotional image to `images/website-sliders/<page>/`. |
-| `folders` | Creates the three status folders for a new event or competition. |
-
-Writes run one at a time and every JSON write is atomic. An operation that changes several tables puts the earlier ones back
-if a later write fails, and undoes a file move if saving fails. Anything it cannot undo is written to `server/recovery.log`.
-Requests can send what they saw (`expect`, `expect_updated_at`), and a change based on an outdated state is refused with 409.
-`updated_at` has millisecond precision and always moves forward, so two saves in the same second are still told apart.
-Listings, winners and sliders are cached, cleared by every write, and refreshed after 60 seconds to catch changes made outside
-the service.
-
-The browser never writes to `data/` or `images/`. In this prototype, admin and portal actions, including Website Content drafts,
-are saved in the browser. When the storage service is running and the administrator is authorised, Website Content also publishes
-through `content` and uploads promotional images through `slider-upload`.
+| `POST /api/submissions/{event or internal}/{id}`, `POST /api/submissions/open/{id}` | employee and verified-participant uploads to **pending** (window, eligibility and limits checked for every file) |
+| `POST /api/admin-uploads/{kind}/{id}` | Upload Media: administrative upload on behalf of a branch / department (no employee is selected and no EPF is invented; `epf_no` stays empty) (allowed after the deadline; limit override only by a System Administrator with a reason; optional approve-on-upload); `uploaded_by` on the photograph and an `UPLOAD` review row |
+| `POST /api/reviews/decision` | approve (next level, or approved at the last), reject (reason), reopen; removes winner and slider references when a photograph leaves approved |
+| `POST /api/reviews/judge`, `/api/judging/*` | judging votes and scores, closing and reopening rounds, confirming / reopening / publishing results |
+| `PUT /api/records/competitions/{id}/winners` | replaces `winners_json` (approved photographs only, no award or ranked place twice, locked while results are confirmed) |
+| `PUT /api/website-content/{page}`, `POST …/images`, `POST …/preview` | Website Content rows, promotional images in `images/website-sliders/<page>/`, draft preview |
+| `POST /api/records/{kind}` | a new event or competition (DRAFT, mandatory submission dates) and its three status folders |
+| `POST /api/records/{kind}/{id}/archive`, `…/restore` | archive (nothing moved or deleted) and restore (to UNPUBLISHED) |
 
 ```
-STORAGE_ADMIN_TOKEN=<secret> node server/storage-service.mjs 8080   # serve the site and the storage API
-node tools/validate.mjs                                             # folders ↔ JSON ↔ schema check
-node tools/migrate.mjs [--remove-legacy]                            # stage 1 (done): old albums → folders and tables
-node tools/migrate-content.mjs [--remove-legacy]                    # stage 2: lightweight photographs, winners_json, review_history, website_content
+node tools/validate.mjs        # folders ↔ JSON ↔ schema consistency check (read-only)
 ```
-
-`STORAGE_ADMIN_TOKEN` stands in for the real administrator session. The .NET API must check the signed-in administrator and
-their role instead.

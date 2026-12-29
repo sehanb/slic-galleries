@@ -81,7 +81,7 @@
   },
   {
     "category_id": 11,
-    "category_name": "Sports & Wellness",
+    "category_name": "Sports",
     "category_color": "#5B7385",
     "category_icon": "tag",
     "display_order": 11,
@@ -97,42 +97,10 @@
   },
   {
     "category_id": 13,
-    "category_name": "Art",
-    "category_color": "#5B7385",
-    "category_icon": "tag",
-    "display_order": 13,
-    "is_active": true
-  },
-  {
-    "category_id": 14,
     "category_name": "Photography",
     "category_color": "#5B7385",
     "category_icon": "tag",
     "display_order": 14,
-    "is_active": true
-  },
-  {
-    "category_id": 15,
-    "category_name": "Talent",
-    "category_color": "#5B7385",
-    "category_icon": "tag",
-    "display_order": 15,
-    "is_active": true
-  },
-  {
-    "category_id": 16,
-    "category_name": "Décor",
-    "category_color": "#5B7385",
-    "category_icon": "tag",
-    "display_order": 16,
-    "is_active": true
-  },
-  {
-    "category_id": 17,
-    "category_name": "Innovation",
-    "category_color": "#5B7385",
-    "category_icon": "tag",
-    "display_order": 17,
     "is_active": true
   }
 ]

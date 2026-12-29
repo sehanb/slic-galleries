@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+# the React build is generated into the API's wwwroot
+backend/SLIC.Galleries.Api/wwwroot/
+publish/
+# Node
+node_modules/
+frontend/dist/
+# local configuration and secrets
+appsettings.*.local.json
+*.pfx
+.env
+.env.*
+# JSON provider runtime files
+data/*.tmp
+data/recovery.log
+server/recovery.log

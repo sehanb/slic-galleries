@@ -1,0 +1,23 @@
+// Appearance save (admin) → GALLERY_EVENTS.appearance_settings_json → public event page (scratch :5091).
+import { open, ok, read } from '../lib/cdp.mjs';
+const out = process.argv[2]; const ev = () => read('GALLERY_EVENTS').find(e => e.event_id === 'ann');
+const P = await open(out); await P.vp(1440, 900);
+await P.go('/event/' + ev().slug, 3500);
+const before = await P.ev(`getComputedStyle(document.querySelector('.page-hero, .ev-hero, header + section, section')).backgroundImage`);
+await P.login('SAMPLE-RS', '/admin/events/ann?tab=appearance'); await P.wait(1500);
+await P.click('.a-lk-modes button', 'Standard theme'); await P.wait(300);
+ok('theme cards shown', (await P.ev(`document.querySelectorAll('.a-thc').length`)) >= 6);
+await P.click('.a-thc', 'Evening Navy'); await P.wait(400);
+await P.setVal('.a-lk-eye input', 'Look test heading'); await P.wait(300);
+ok('unsaved changes after choosing a theme', (await P.text('.a-mh')).includes('Unsaved'));
+await P.shot('look-admin');
+await P.click('.a-mh button', 'Save changes'); await P.wait(2500);
+const A = ev().appearance_settings_json;
+ok('look saved in appearance_settings_json', !!A.look && !!A.theme && /0[0-9A-F]|#/i.test(JSON.stringify(A.theme)), JSON.stringify(A.theme).slice(0, 120));
+ok('heading saved in display', A.display?.eyebrow === 'Look test heading', JSON.stringify(A.display));
+ok('no unsaved changes after saving', !(await P.text('.a-mh')).includes('Unsaved'));
+await P.go('/event/' + ev().slug, 3500); await P.shot('look-public');
+const after = await P.ev(`getComputedStyle(document.querySelector('.page-hero, .ev-hero, header + section, section')).backgroundImage`);
+ok('public event page shows the new look', after !== before && /look test heading/i.test(await P.ev('document.body.innerText')), (before || '').slice(0, 60) + ' → ' + (after || '').slice(0, 60));
+console.log('browser errors:', P.errs.filter(e => !/beforeunload|401/.test(e)).join('\n  ') || 'none');
+P.close(); process.exit(0);

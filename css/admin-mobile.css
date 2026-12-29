@@ -60,3 +60,10 @@
   .a-cam{display:inline-flex}.a-drop{padding:18px 12px}.a-drop>b,.a-drop>small{display:none}.a-drop .a-actions{width:100%}.a-drop .a-btn{flex:1;height:46px}
   .a-files{max-height:none}.a-up-bar{flex-wrap:wrap}.a-up-bar .a-btn{flex:1;height:44px}
 }
+
+/* phone: the account in the More sheet */
+@media (max-width:760px){
+  .a-sheet-user{align-items:flex-start}.a-sheet-user b{white-space:normal;overflow-wrap:anywhere}
+  .a-sheet-user .a-acct-roles{margin-top:6px}
+  .a-sheet .a-signout{min-height:48px;font-size:15px}
+}

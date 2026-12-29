@@ -109,3 +109,6 @@
   .ep-dash{gap:22px}.ep-dmain,.ep-dside{display:contents}
   .ep-o1{order:1}.ep-o2{order:2}.ep-o3{order:3}.ep-o4{order:4}.ep-o5{order:5}
 }
+
+/* four-item bottom bar: equal widths whatever the label or element type */
+.ep-mnav.ep-mnav4>*{flex:1 1 0;width:0;min-width:0;padding:0}

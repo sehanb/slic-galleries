@@ -1,62 +1,262 @@
 [
   {
-    "department_id": 1,
-    "department_name": "Information Technology",
-    "department_short_name": "IT",
+    "department_id": "DP001",
+    "department_name": "Actruarial Analyst",
     "is_active": true
   },
   {
-    "department_id": 2,
-    "department_name": "Marketing",
-    "department_short_name": "Marketing",
+    "department_id": "DP002",
+    "department_name": "Acturial & Risk Management Services",
     "is_active": true
   },
   {
-    "department_id": 3,
-    "department_name": "Human Resources",
-    "department_short_name": "HR",
+    "department_id": "DP003",
+    "department_name": "Adminstration Unit",
     "is_active": true
   },
   {
-    "department_id": 4,
+    "department_id": "DP004",
+    "department_name": "Bancassurance - General",
+    "is_active": true
+  },
+  {
+    "department_id": "DP005",
+    "department_name": "Bancassurance & Alternate Distribution",
+    "is_active": true
+  },
+  {
+    "department_id": "DP006",
+    "department_name": "Business Channel Development",
+    "is_active": true
+  },
+  {
+    "department_id": "DP007",
+    "department_name": "Business Development Channel (TSD 2)",
+    "is_active": true
+  },
+  {
+    "department_id": "DP008",
+    "department_name": "Business Retention",
+    "is_active": true
+  },
+  {
+    "department_id": "DP009",
+    "department_name": "Call Centre",
+    "is_active": true
+  },
+  {
+    "department_id": "DP010",
+    "department_name": "Casualty",
+    "is_active": true
+  },
+  {
+    "department_id": "DP011",
+    "department_name": "CEO's Unit",
+    "is_active": true
+  },
+  {
+    "department_id": "DP012",
+    "department_name": "Chairman Secretariat",
+    "is_active": true
+  },
+  {
+    "department_id": "DP013",
+    "department_name": "CO General",
+    "is_active": true
+  },
+  {
+    "department_id": "DP014",
+    "department_name": "Colombo Circle Corporate Unit",
+    "is_active": true
+  },
+  {
+    "department_id": "DP015",
+    "department_name": "Compliance",
+    "is_active": true
+  },
+  {
+    "department_id": "DP016",
+    "department_name": "Corporate Business Division",
+    "is_active": true
+  },
+  {
+    "department_id": "DP017",
+    "department_name": "Customer Care Centre",
+    "is_active": true
+  },
+  {
+    "department_id": "DP018",
+    "department_name": "Distribution - General",
+    "is_active": true
+  },
+  {
+    "department_id": "DP019",
+    "department_name": "Employee Services & Welfare Department",
+    "is_active": true
+  },
+  {
+    "department_id": "DP020",
+    "department_name": "FBD",
+    "is_active": true
+  },
+  {
+    "department_id": "DP021",
     "department_name": "Finance",
-    "department_short_name": "Finance",
     "is_active": true
   },
   {
-    "department_id": 5,
+    "department_id": "DP022",
+    "department_name": "Fire Claims",
+    "is_active": true
+  },
+  {
+    "department_id": "DP023",
+    "department_name": "Fire Underwriting",
+    "is_active": true
+  },
+  {
+    "department_id": "DP024",
+    "department_name": "HR",
+    "is_active": true
+  },
+  {
+    "department_id": "DP025",
+    "department_name": "ICT",
+    "is_active": true
+  },
+  {
+    "department_id": "DP026",
+    "department_name": "Internal Audit",
+    "is_active": true
+  },
+  {
+    "department_id": "DP027",
+    "department_name": "Investigation",
+    "is_active": true
+  },
+  {
+    "department_id": "DP028",
+    "department_name": "Investment",
+    "is_active": true
+  },
+  {
+    "department_id": "DP029",
+    "department_name": "Legal",
+    "is_active": true
+  },
+  {
+    "department_id": "DP030",
+    "department_name": "Marine",
+    "is_active": true
+  },
+  {
+    "department_id": "DP031",
+    "department_name": "Marketing",
+    "is_active": true
+  },
+  {
+    "department_id": "DP032",
+    "department_name": "ME Operation",
+    "is_active": true
+  },
+  {
+    "department_id": "DP033",
     "department_name": "Motor Claims",
-    "department_short_name": "Motor Claims",
     "is_active": true
   },
   {
-    "department_id": 6,
+    "department_id": "DP034",
+    "department_name": "Motor Underwriting",
+    "is_active": true
+  },
+  {
+    "department_id": "DP035",
+    "department_name": "PA Claims",
+    "is_active": true
+  },
+  {
+    "department_id": "DP036",
+    "department_name": "PA Underwriting",
+    "is_active": true
+  },
+  {
+    "department_id": "DP037",
+    "department_name": "Postal Insurance",
+    "is_active": true
+  },
+  {
+    "department_id": "DP038",
+    "department_name": "Postal Unit",
+    "is_active": true
+  },
+  {
+    "department_id": "DP039",
+    "department_name": "Premises & Engineering",
+    "is_active": true
+  },
+  {
+    "department_id": "DP040",
+    "department_name": "Procurement",
+    "is_active": true
+  },
+  {
+    "department_id": "DP041",
+    "department_name": "Re-Insurance",
+    "is_active": true
+  },
+  {
+    "department_id": "DP042",
+    "department_name": "Risk Management",
+    "is_active": true
+  },
+  {
+    "department_id": "DP043",
+    "department_name": "Sales Support Services",
+    "is_active": true
+  },
+  {
+    "department_id": "DP044",
+    "department_name": "Salvage",
+    "is_active": true
+  },
+  {
+    "department_id": "DP045",
+    "department_name": "Security",
+    "is_active": true
+  },
+  {
+    "department_id": "DP046",
+    "department_name": "SHE Claims",
+    "is_active": true
+  },
+  {
+    "department_id": "DP047",
+    "department_name": "SHE Underwriting",
+    "is_active": true
+  },
+  {
+    "department_id": "DP048",
+    "department_name": "SHE/ PA - UW & Claims",
+    "is_active": true
+  },
+  {
+    "department_id": "DP049",
+    "department_name": "Special Project Department",
+    "is_active": true
+  },
+  {
+    "department_id": "DP050",
+    "department_name": "Training & Deveploment - General",
+    "is_active": true
+  },
+  {
+    "department_id": "DP051",
+    "department_name": "Transport",
+    "is_active": true
+  },
+  {
+    "department_id": "DP052",
     "department_name": "Underwriting",
-    "department_short_name": "Underwriting",
-    "is_active": true
-  },
-  {
-    "department_id": 7,
-    "department_name": "Operations",
-    "department_short_name": "Operations",
-    "is_active": true
-  },
-  {
-    "department_id": 8,
-    "department_name": "Customer Service",
-    "department_short_name": "Customer Service",
-    "is_active": true
-  },
-  {
-    "department_id": 9,
-    "department_name": "Administration",
-    "department_short_name": "Administration",
-    "is_active": true
-  },
-  {
-    "department_id": 10,
-    "department_name": "Regional Operations",
-    "department_short_name": "Regional Ops",
     "is_active": true
   }
 ]

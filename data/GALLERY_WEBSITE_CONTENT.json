@@ -133,7 +133,6 @@
           "slide_id": "sc-art",
           "source_type": "OPEN_COMPETITION",
           "source_id": "road-safety-art-2026",
-          "enabled": false,
           "label": "Children's Art",
           "sub": "Discover our award-winning young artists.",
           "award_labels": true
@@ -141,14 +140,13 @@
         {
           "slide_id": "sc-awards",
           "source_type": "EVENT",
-          "source_id": "awards",
-          "enabled": true
+          "source_id": "awards"
         },
         {
           "slide_id": "sc-decor",
           "source_type": "INTERNAL_COMPETITION",
           "source_id": "branch-christmas-decor-2025",
-          "enabled": true,
+          "enabled": false,
           "eyebrow": "Recognising our people",
           "sub": "Celebrating our winning branches.",
           "award_labels": true
@@ -157,7 +155,7 @@
           "slide_id": "sc-family",
           "source_type": "EVENT",
           "source_id": "family",
-          "enabled": true
+          "enabled": false
         },
         {
           "slide_id": "sc-xmas",
@@ -232,8 +230,8 @@
         }
       }
     },
-    "updated_by": null,
-    "updated_at": null
+    "updated_by": "31995",
+    "updated_at": "2026-12-28T09:40:29.059+05:30"
   },
   {
     "website_content_id": 2,

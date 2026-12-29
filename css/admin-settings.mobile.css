@@ -12,3 +12,48 @@
   .st-pick{align-items:flex-start;gap:6px}.st-pl{width:100%}
   .st-save .a-btn,.st-fact .a-btn{flex:1}
 }
+
+/* Users & Permissions: profile cards, bottom-sheet dialogs */
+@media (max-width:760px){
+  .us-q{max-width:none}.us-btns{width:100%;margin-left:0}.us-btns .a-btn{flex:1;height:44px}
+  .us-list{border:0;gap:10px;overflow:visible}.us-head{display:none}
+  .us-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px;border:1px solid #E3ECF1;border-radius:12px}
+  .us-row:first-child{border-top:1px solid #E3ECF1}
+  .us-who,.us-unit,.us-roles{grid-column:1/-1}.us-act{justify-content:flex-end}
+  .us-bg.a-modal-bg{padding:0;place-items:end stretch}
+  .us-dlg.a-modal,.us-pm.a-modal{width:100%;max-height:94dvh;border-radius:16px 16px 0 0}
+  .us-df{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.us-df .a-btn{flex:1;height:46px}
+  .us-find .a-btn{height:44px}.us-epf input{min-height:44px}
+  .us-pg,.us-rp{grid-template-columns:minmax(0,1fr)}
+  .us-rc{min-height:56px}.us-box{width:24px;height:24px}
+  .us-mx{display:none}.us-mxc{display:flex;flex-direction:column;gap:8px}
+}
+
+/* Audit Trail on phones: activity cards, filter sheet, full-screen details */
+@media (max-width:760px){
+  .au-head{flex-wrap:wrap}.au-head .a-btn{width:100%;height:44px;justify-content:center}
+  .au-cards{gap:8px}.au-card{padding:10px}.au-card b{font-size:20px}
+  .au-desk{display:none}.au-mfil{display:inline-flex;height:40px}
+  .au-q{flex-basis:100%}.au-range{flex:1}.au-range select{height:40px}
+  .au-custom{display:flex;gap:8px;width:100%}.au-custom .au-f{flex:1}
+  .au-list{border:0;gap:8px;overflow:visible}.au-hd{display:none}
+  .au-day{border:0;background:none;padding:6px 2px 0}
+  .au-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:12px;border:1px solid #E3ECF1;border-radius:12px}
+  .au-row>:nth-child(2){grid-column:1;grid-row:1}.au-row>:nth-child(4){grid-column:2;grid-row:1;justify-self:end}
+  .au-row>.au-desc{grid-column:1/-1;-webkit-line-clamp:3}
+  .au-row>.au-mod{grid-column:1}.au-row>.au-time{grid-column:2;justify-self:end;font-size:12px;color:#5B7684}
+  .au-row>.au-go{grid-column:1/-1}.au-go .a-btn{width:100%;height:40px;justify-content:center}
+  .au-pg{justify-content:center}.au-pgb{margin:0;width:100%;justify-content:space-between}.au-pgb .a-btn{width:44px;height:40px}
+  .au-dbg .au-drawer{width:100vw}
+  .au-dl{grid-template-columns:minmax(0,1fr)}.au-ba{grid-template-columns:minmax(0,1fr)}
+}
+
+@media (max-width:760px){
+  .bd .au-head .a-btn{width:100%;height:44px;justify-content:center}
+  .bd-list{border:0;gap:8px;overflow:visible}.bd-h{display:none}
+  .bd-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:12px;border:1px solid #E3ECF1;border-radius:12px}
+  .bd-row:first-child{border-top:1px solid #E3ECF1}
+  .bd-name{grid-column:1;grid-row:1}.bd-code{grid-column:2;grid-row:1}.bd-reg{grid-column:1/-1;font-weight:600}
+  .bd-row>[data-l]{grid-column:1/-1}.bd-row>[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:650;color:#5B7684;text-transform:uppercase;letter-spacing:.03em}
+  .bd-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

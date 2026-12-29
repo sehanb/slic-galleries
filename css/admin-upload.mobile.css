@@ -6,7 +6,9 @@
 }
 @media (max-width:760px){
   .a-upw{grid-template-columns:minmax(0,1fr);gap:12px}
-  .adm .a-content:has(>.a-upw){padding-bottom:calc(var(--a-mnav) + 132px + env(safe-area-inset-bottom))}
+  .adm .a-content:has(>.a-upw){padding-bottom:calc(var(--a-mnav) + 200px + env(safe-area-inset-bottom))}
+  .a-u-ap{order:2;width:100%;max-width:none;min-height:52px}
+  .a-u-al{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.a-u-al-r{grid-column:2;grid-row:1/3}.a-u-al-s{text-align:left}
   .adm #aUpH .a-head{min-height:0;padding:8px 12px}
   .adm #aUpH .a-head .a-actions{width:auto}
   .a-u-hd{order:5;flex-basis:100%}
@@ -33,7 +35,7 @@
   /* action bar above the app bottom navigation */
   .adm .a-content>.a-u-bar{position:fixed;left:0;right:0;bottom:calc(var(--a-mnav) + env(safe-area-inset-bottom));z-index:50;flex-wrap:wrap;gap:6px;min-height:0;padding:8px 12px;border-radius:14px 14px 0 0;border-width:1px 0 0}
   .a-u-bl b{white-space:normal}
-  .a-u-br{width:100%}.a-u-br .a-btn{flex:1;height:44px}.a-u-go{min-width:0;flex:2!important}
+  .a-u-br{width:100%;order:3}.a-u-br .a-btn:not(.a-u-go){flex:0 0 auto;padding:0 14px}.a-u-go{white-space:nowrap}.a-u-br .a-btn{flex:1;height:44px}.a-u-go{min-width:0;flex:2!important}
 
   /* details dialog: full-height sheet, photo on top */
   .a-u-dlgbg{padding:0;align-items:end}

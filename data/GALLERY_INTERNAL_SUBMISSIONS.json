@@ -19,7 +19,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2002,
@@ -42,7 +43,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2003,
@@ -65,7 +67,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2004,
@@ -88,7 +91,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2005,
@@ -111,7 +115,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2006,
@@ -134,7 +139,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2007,
@@ -157,7 +163,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2008,
@@ -180,7 +187,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2009,
@@ -203,7 +211,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2010,
@@ -228,7 +237,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2011,
@@ -253,7 +263,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2012,
@@ -278,7 +289,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2013,
@@ -303,7 +315,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2014,
@@ -328,7 +341,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2015,
@@ -353,7 +367,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2016,
@@ -378,7 +393,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2017,
@@ -403,14 +419,15 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2018,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
     "branch_id": "BR001",
-    "department_id": 1,
+    "department_id": "DP025",
     "participant_details_json": {
       "entrant_name": "Information Technology",
       "entrant_type": "department",
@@ -427,14 +444,15 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2019,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
     "branch_id": "BR001",
-    "department_id": 5,
+    "department_id": "DP033",
     "participant_details_json": {
       "entrant_name": "Motor Claims",
       "entrant_type": "department"
@@ -450,14 +468,15 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2020,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
     "branch_id": "BR001",
-    "department_id": 2,
+    "department_id": "DP031",
     "participant_details_json": {
       "entrant_name": "Marketing",
       "entrant_type": "department"
@@ -473,14 +492,15 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2021,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
     "branch_id": "BR001",
-    "department_id": 4,
+    "department_id": "DP021",
     "participant_details_json": {
       "entrant_name": "Finance",
       "entrant_type": "department"
@@ -496,14 +516,15 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2022,
     "competition_id": "innovation-challenge-2026",
     "epf_no": null,
     "branch_id": "BR001",
-    "department_id": 3,
+    "department_id": "DP024",
     "participant_details_json": {
       "entrant_name": "Human Resources",
       "entrant_type": "department"
@@ -519,7 +540,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2023,
@@ -543,7 +565,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2024,
@@ -567,7 +590,8 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   },
   {
     "submission_id": 2025,
@@ -590,6 +614,7 @@
     ],
     "rejected_images_json": [],
     "submitted_at": null,
-    "updated_at": null
+    "updated_at": null,
+    "is_admin_upload": false
   }
 ]

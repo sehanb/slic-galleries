@@ -1,5 +1,10 @@
 # Region & branch migration
 
+> **Historical record.** This report describes a one-off data conversion made for the former static site (tag
+> `pre-react-baseline`); the scripts named here were removed with the static implementation. The current rules are in
+> `docs/database-schema.md` and `docs/architecture.md`.
+
+
 Source: `region branches.xls` (144 records), exported to `tools/source/region-branches.csv`. Re-run with `node tools/migrate-branches.mjs`.
 
 ## Summary

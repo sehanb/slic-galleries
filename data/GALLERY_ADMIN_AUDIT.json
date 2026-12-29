@@ -1,0 +1,461 @@
+[
+  {
+    "audit_id": 1,
+    "epf_no": "31995",
+    "module": "AUTH",
+    "action": "ADMIN_LOGIN_SUCCESS",
+    "reference_id": null,
+    "description": "Signed in to the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-28T04:56:09Z"
+  },
+  {
+    "audit_id": 2,
+    "epf_no": "31995",
+    "module": "AUTH",
+    "action": "ADMIN_LOGOUT",
+    "reference_id": null,
+    "description": "Signed out of the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-28T04:56:26Z"
+  },
+  {
+    "audit_id": 3,
+    "epf_no": "32575",
+    "module": "AUTH",
+    "action": "ADMIN_LOGIN_SUCCESS",
+    "reference_id": null,
+    "description": "Signed in to the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-28T04:56:35Z"
+  },
+  {
+    "audit_id": 4,
+    "epf_no": "32575",
+    "module": "AUTH",
+    "action": "ADMIN_LOGIN_SUCCESS",
+    "reference_id": null,
+    "description": "Signed in to the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-28T05:38:18Z"
+  },
+  {
+    "audit_id": 5,
+    "epf_no": "32575",
+    "module": "AUTH",
+    "action": "ADMIN_LOGIN_SUCCESS",
+    "reference_id": null,
+    "description": "Signed in to the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-28T05:43:17Z"
+  },
+  {
+    "audit_id": 6,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_BRANCHES_FAILED",
+    "reference_id": null,
+    "description": "Manual branch synchronisation failed",
+    "changes_json": {
+      "reason": "DATABASE_UNAVAILABLE"
+    },
+    "created_at": "2026-12-28T06:29:06Z"
+  },
+  {
+    "audit_id": 7,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_BRANCHES",
+    "reference_id": null,
+    "description": "Branch directory synchronisation completed",
+    "changes_json": {
+      "branches_retrieved": 143,
+      "new_branches": 0,
+      "updated_branches": 138,
+      "branch_manager_changes": 136,
+      "regional_manager_changes": 138,
+      "missing_manager_assignments": 3,
+      "conflicts": 4,
+      "missing_from_source": 0
+    },
+    "created_at": "2026-12-28T07:30:39Z"
+  },
+  {
+    "audit_id": 8,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "REGISTER_MANAGERS",
+    "reference_id": "bms",
+    "description": "Registered 95 manager employees",
+    "changes_json": {
+      "registered": 95,
+      "failed": 41
+    },
+    "created_at": "2026-12-28T07:31:30Z"
+  },
+  {
+    "audit_id": 9,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "REGISTER_MANAGERS",
+    "reference_id": "bms",
+    "description": "Registered 16 manager employees",
+    "changes_json": {
+      "registered": 16,
+      "failed": 25
+    },
+    "created_at": "2026-12-28T07:32:59Z"
+  },
+  {
+    "audit_id": 10,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "AUTO_SYNC_BRANCHES",
+    "reference_id": null,
+    "description": "Branch directory synchronisation completed",
+    "changes_json": {
+      "branches_retrieved": 143,
+      "new_branches": 0,
+      "updated_branches": 0,
+      "branch_manager_changes": 0,
+      "regional_manager_changes": 0,
+      "missing_manager_assignments": 3,
+      "conflicts": 4,
+      "missing_from_source": 0
+    },
+    "created_at": "2026-12-28T08:05:31Z"
+  },
+  {
+    "audit_id": 11,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_MANAGERS",
+    "reference_id": "bms",
+    "description": "Manager registration completed (136 managers)",
+    "changes_json": {
+      "participation": "bms",
+      "total_managers": 136,
+      "already_registered": 111,
+      "newly_registered": 3,
+      "mapping_issues": 19,
+      "api_failures": 0,
+      "not_found_or_inactive": 3,
+      "ready": 114
+    },
+    "created_at": "2026-12-28T08:25:15Z"
+  },
+  {
+    "audit_id": 12,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_MANAGERS",
+    "reference_id": "rms",
+    "description": "Manager registration completed (17 managers)",
+    "changes_json": {
+      "participation": "rms",
+      "total_managers": 17,
+      "already_registered": 1,
+      "newly_registered": 13,
+      "mapping_issues": 2,
+      "api_failures": 0,
+      "not_found_or_inactive": 1,
+      "ready": 14
+    },
+    "created_at": "2026-12-28T08:28:06Z"
+  },
+  {
+    "audit_id": 13,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "CREATE",
+    "reference_id": "65-event",
+    "description": "Created event \"65-event\"",
+    "changes_json": null,
+    "created_at": "2026-12-28T10:55:40Z"
+  },
+  {
+    "audit_id": 14,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "AUTO_SYNC_BRANCHES",
+    "reference_id": null,
+    "description": "Branch directory synchronisation completed",
+    "changes_json": {
+      "branches_retrieved": 143,
+      "new_branches": 0,
+      "updated_branches": 0,
+      "branch_manager_changes": 0,
+      "regional_manager_changes": 0,
+      "missing_manager_assignments": 3,
+      "conflicts": 4,
+      "missing_from_source": 0
+    },
+    "created_at": "2026-12-28T10:57:11Z"
+  },
+  {
+    "audit_id": 15,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_MANAGERS",
+    "reference_id": "bms",
+    "description": "Manager registration completed (136 managers)",
+    "changes_json": {
+      "participation": "bms",
+      "total_managers": 136,
+      "already_registered": 114,
+      "newly_registered": 0,
+      "mapping_issues": 19,
+      "api_failures": 0,
+      "not_found_or_inactive": 3,
+      "ready": 114
+    },
+    "created_at": "2026-12-28T10:57:28Z"
+  },
+  {
+    "audit_id": 16,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_MANAGERS",
+    "reference_id": "brms",
+    "description": "Manager registration completed (152 managers)",
+    "changes_json": {
+      "participation": "brms",
+      "total_managers": 152,
+      "already_registered": 149,
+      "newly_registered": 0,
+      "mapping_issues": 21,
+      "api_failures": 0,
+      "not_found_or_inactive": 4,
+      "ready": 127
+    },
+    "created_at": "2026-12-28T10:58:05Z"
+  },
+  {
+    "audit_id": 17,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "CREATE",
+    "reference_id": "65-event2",
+    "description": "Created event \"65 event\"",
+    "changes_json": null,
+    "created_at": "2026-12-28T11:03:19Z"
+  },
+  {
+    "audit_id": 18,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "UPDATE",
+    "reference_id": "65-event2",
+    "description": "Updated event \"65 event\"",
+    "changes_json": {
+      "submission_start_at": {
+        "old": "2027-01-01T07:26",
+        "new": "2026-12-27T07:26"
+      }
+    },
+    "created_at": "2026-12-28T11:05:51Z"
+  },
+  {
+    "audit_id": 19,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "AUTO_SYNC_BRANCHES",
+    "reference_id": null,
+    "description": "Branch directory synchronisation completed",
+    "changes_json": {
+      "branches_retrieved": 143,
+      "new_branches": 0,
+      "updated_branches": 0,
+      "branch_manager_changes": 0,
+      "regional_manager_changes": 0,
+      "missing_manager_assignments": 3,
+      "conflicts": 4,
+      "missing_from_source": 0
+    },
+    "created_at": "2026-12-28T11:12:18Z"
+  },
+  {
+    "audit_id": 20,
+    "epf_no": "32575",
+    "module": "APPROVALS",
+    "action": "APPROVE",
+    "reference_id": "65-event2",
+    "description": "Approved a photograph of \"65 event\" (level 1)",
+    "changes_json": {
+      "submission_id": 1058,
+      "file_name": "1058_001.jpg",
+      "level": 1
+    },
+    "created_at": "2026-12-29T02:38:54Z"
+  },
+  {
+    "audit_id": 21,
+    "epf_no": "32575",
+    "module": "APPROVALS",
+    "action": "REJECT",
+    "reference_id": "65-event2",
+    "description": "Rejected a photograph of \"65 event\"",
+    "changes_json": {
+      "submission_id": 1059,
+      "file_name": "1059_001.jpg",
+      "status": {
+        "old": "pending",
+        "new": "rejected"
+      }
+    },
+    "created_at": "2026-12-29T02:39:04Z"
+  },
+  {
+    "audit_id": 22,
+    "epf_no": "32575",
+    "module": "APPROVALS",
+    "action": "APPROVE",
+    "reference_id": "65-event2",
+    "description": "Approved a photograph of \"65 event\" (level 1)",
+    "changes_json": {
+      "submission_id": 1060,
+      "file_name": "1060_001.jpg",
+      "level": 1
+    },
+    "created_at": "2026-12-29T02:39:05Z"
+  },
+  {
+    "audit_id": 23,
+    "epf_no": "32575",
+    "module": "APPROVALS",
+    "action": "APPROVE",
+    "reference_id": "65-event2",
+    "description": "Approved a photograph of \"65 event\" (level 1)",
+    "changes_json": {
+      "submission_id": 1061,
+      "file_name": "1061_001.jpg",
+      "level": 1
+    },
+    "created_at": "2026-12-29T02:39:06Z"
+  },
+  {
+    "audit_id": 24,
+    "epf_no": "32575",
+    "module": "APPROVALS",
+    "action": "REJECT",
+    "reference_id": "65-event2",
+    "description": "Rejected a photograph of \"65 event\"",
+    "changes_json": {
+      "submission_id": 1062,
+      "file_name": "1062_001.jpg",
+      "status": {
+        "old": "pending",
+        "new": "rejected"
+      }
+    },
+    "created_at": "2026-12-29T02:39:09Z"
+  },
+  {
+    "audit_id": 25,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "PUBLISH",
+    "reference_id": "65-event2",
+    "description": "Published event \"65 event\"",
+    "changes_json": {
+      "publish_status": {
+        "old": "DRAFT",
+        "new": "PUBLISHED"
+      }
+    },
+    "created_at": "2026-12-29T02:40:45Z"
+  },
+  {
+    "audit_id": 26,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "UNPUBLISH",
+    "reference_id": "65-event2",
+    "description": "Unpublished event \"65 event\"",
+    "changes_json": {
+      "publish_status": {
+        "old": "PUBLISHED",
+        "new": "UNPUBLISHED"
+      }
+    },
+    "created_at": "2026-12-29T02:41:45Z"
+  },
+  {
+    "audit_id": 27,
+    "epf_no": "32575",
+    "module": "AUTH",
+    "action": "ADMIN_LOGIN_SUCCESS",
+    "reference_id": null,
+    "description": "Signed in to the administration portal",
+    "changes_json": null,
+    "created_at": "2026-12-29T03:08:15Z"
+  },
+  {
+    "audit_id": 28,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "UPDATE",
+    "reference_id": "65-event2",
+    "description": "Updated event \"65 event\"",
+    "changes_json": {
+      "participation_settings_json.max": {
+        "old": "5",
+        "new": "10"
+      }
+    },
+    "created_at": "2026-12-29T03:08:56Z"
+  },
+  {
+    "audit_id": 29,
+    "epf_no": "32575",
+    "module": "EVENTS",
+    "action": "UPDATE",
+    "reference_id": "65-event2",
+    "description": "Updated event \"65 event\"",
+    "changes_json": {
+      "participation_settings_json.scope": {
+        "old": "employee",
+        "new": "branch"
+      }
+    },
+    "created_at": "2026-12-29T03:09:49Z"
+  },
+  {
+    "audit_id": 30,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "AUTO_SYNC_BRANCHES",
+    "reference_id": null,
+    "description": "Branch directory synchronisation completed",
+    "changes_json": {
+      "branches_retrieved": 143,
+      "new_branches": 0,
+      "updated_branches": 0,
+      "branch_manager_changes": 0,
+      "regional_manager_changes": 0,
+      "missing_manager_assignments": 3,
+      "conflicts": 4,
+      "missing_from_source": 0
+    },
+    "created_at": "2026-12-29T04:30:37Z"
+  },
+  {
+    "audit_id": 31,
+    "epf_no": "32575",
+    "module": "BRANCH_DIRECTORY",
+    "action": "SYNC_MANAGERS",
+    "reference_id": "brms",
+    "description": "Manager registration completed (152 managers)",
+    "changes_json": {
+      "participation": "brms",
+      "total_managers": 152,
+      "already_registered": 127,
+      "newly_registered": 0,
+      "mapping_issues": 21,
+      "api_failures": 0,
+      "not_found_or_inactive": 4,
+      "ready": 127
+    },
+    "created_at": "2026-12-29T04:30:39Z"
+  }
+]

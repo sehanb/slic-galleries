@@ -1,9 +1,26 @@
 [
   {
-    "settings_id": 1,
-    "show_department_filter": true,
-    "show_category_filter": true,
+    "setting_key": "showCategoryFilter",
+    "setting_value": "false",
+    "updated_by": null,
+    "updated_at": "2026-12-24T13:18:31+05:30"
+  },
+  {
+    "setting_key": "showDepartmentFilter",
+    "setting_value": "false",
+    "updated_by": null,
+    "updated_at": "2026-12-24T13:18:31+05:30"
+  },
+  {
+    "setting_key": "employeDetailsApiKey",
+    "setting_value": "rzk_smN8JrFmH3tNjlzNPCwwNkX6L2ofY2TzfPWZQ1FZnwQ",
     "updated_by": null,
     "updated_at": null
+  },
+  {
+    "setting_key": "branchDirectorySync",
+    "setting_value": "{\"synced_at\":\"2026-12-29T04:30:37Z\",\"mode\":\"automatic\",\"branches_retrieved\":143,\"new_branches\":0,\"updated_branches\":0,\"locations_estimated\":0,\"unchanged_branches\":139,\"branch_manager_changes\":0,\"regional_manager_changes\":0,\"missing_branch_managers\":3,\"missing_regional_managers\":1,\"conflicts\":[\"411\",\"84\",\"43\",\"28\"],\"invalid_rows\":0,\"missing_from_source\":[]}",
+    "updated_by": "32575",
+    "updated_at": "2026-12-29T10:00:37+05:30"
   }
 ]

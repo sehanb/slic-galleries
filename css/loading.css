@@ -1,0 +1,105 @@
+/* Shared loading feedback + entrance motion for the public website (components/Loading.jsx). Opacity / transform only. */
+:root{--ld-teal:#00A5B5;--ld-blue:#146C91;--ld-red:#EF4056;--ld-sk:#E6EFF3;--ld-sk2:#F3F8FA}
+
+/* first-visit branded loader: invisible for the first 250ms, so quick loads never flash it */
+.brand-loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(110deg,#EAF6FC 0%,#F7FAFC 60%,#FFF4F6 100%);animation:blIn .3s ease .25s both}
+.bl-in{display:flex;flex-direction:column;align-items:center;gap:14px}
+.bl-in img{height:88px;width:auto}.bl-in .bl-anniv{height:40px}
+.bl-line{position:relative;width:140px;height:3px;border-radius:3px;background:#D5E8EE;overflow:hidden}
+.bl-line i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--ld-teal),var(--ld-blue));animation:rlMove 1.1s ease-in-out infinite}
+.bl-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes blIn{from{opacity:0}to{opacity:1}}
+
+/* route / page-data indicator: a 3px line directly under the sticky header */
+.rl-bar{position:fixed;left:0;right:0;top:var(--header-h,72px);z-index:95;height:3px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s ease}
+.rl-bar.on{opacity:1}
+.rl-bar i{position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,var(--ld-teal),var(--ld-blue) 70%,var(--ld-red));border-radius:0 3px 3px 0;animation:rlMove 1.2s ease-in-out infinite}
+.rl-bar:not(.on) i{animation:none}
+body.m-app .rl-bar{top:0}
+@keyframes rlMove{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+
+/* page entry: page body fades and rises 8px; header, footer and mobile navigation stay still */
+.pt-enter>:not(.site-header):not(.mobile-nav):not(.site-footer):not(.m-nav):not(.rl-bar):not(.brand-loader){animation:ptIn .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ptIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:767px){.pt-enter>:not(.site-header):not(.mobile-nav):not(.site-footer):not(.m-nav):not(.rl-bar){animation-duration:.2s}}
+
+/* skeletons */
+.sk{display:block;border-radius:12px;background:var(--ld-sk)}
+.sk-shim{background:linear-gradient(90deg,var(--ld-sk) 0,var(--ld-sk2) 40%,var(--ld-sk) 80%) 0 0/800px 100%;animation:igShimmer 1.4s linear infinite}
+.sk-grid{columns:4 220px;column-gap:10px}.sk-grid .sk{width:100%;margin:0 0 10px;break-inside:avoid}
+.sk-rows{display:flex;flex-direction:column;gap:10px;padding:6px 2px}.sk-row{height:14px;border-radius:7px}
+.inline-loader{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans,inherit);color:var(--ld-blue)}
+.inline-loader i{width:14px;height:14px;border-radius:50%;border:2px solid #CFE3E8;border-top-color:var(--ld-teal);animation:spin .8s linear infinite}
+@keyframes igShimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* cards: fade + 8px rise; only the first visible group is staggered (no hundreds of delays) */
+.evp-card,.cpw-card,.evp-feat-row,.evp-feat{animation:cardIn .34s cubic-bezier(.2,.7,.2,1) both}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(2){animation-delay:40ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(3){animation-delay:80ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(4){animation-delay:120ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(5){animation-delay:160ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(6){animation-delay:200ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(7){animation-delay:240ms}
+:is(.evp-card,.cpw-card,.evp-feat-row):nth-child(8){animation-delay:280ms}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* collage: first appearance staggers the photographs (main photo first, 45ms apart); slide changes crossfade */
+.collage.cx-first>.ph{animation:phIn .42s ease both}
+.collage.cx-first>.ph:nth-child(2){animation-delay:45ms}.collage.cx-first>.ph:nth-child(3){animation-delay:90ms}
+.collage.cx-first>.ph:nth-child(4){animation-delay:135ms}.collage.cx-first>.ph:nth-child(5){animation-delay:180ms}
+.collage.cx-first>.ph:nth-child(n+6){animation-delay:225ms}
+@keyframes phIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.stage-frame{position:relative}
+.collage.cx-out{position:absolute;z-index:2;margin:0;pointer-events:none;animation:cxOut .5s ease .02s both}
+@keyframes cxOut{from{opacity:1}to{opacity:0}}
+.collage .ph.sk-ph{background:var(--ld-sk);cursor:default}
+
+/* fullscreen viewer: background fades, photograph scales in */
+.viewer{animation:vwIn .22s ease both}.viewer .v-img{animation:vwImg .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vwIn{from{opacity:0}to{opacity:1}}
+@keyframes vwImg{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.v-wait{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite;pointer-events:none}
+
+/* gallery: earlier results stay (dimmed) while a filter change loads; an error replaces skeletons */
+.ig-grid.ig-stale{opacity:.55;transition:opacity .2s ease;pointer-events:none}
+.ig-grid{transition:opacity .25s ease}
+.ig-err-first{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 12px;text-align:center;color:#52778B}
+
+@media (prefers-reduced-motion:reduce){
+  .pt-enter>*,.evp-card,.cpw-card,.evp-feat-row,.evp-feat,.collage.cx-first>.ph,.viewer,.viewer .v-img{animation:none!important}
+  .collage.cx-out{animation:cxOut .15s linear both}
+  .sk-shim,.rl-bar i,.bl-line i{animation-duration:2.4s}
+}
+
+/* branch map (components/BranchMap.jsx): the drawing fades in once the outline is ready; the box keeps its size meanwhile */
+.xp-map-canvas{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
+.xp-map.is-ready .xp-map-canvas{opacity:1}
+.xp-map-msg.sk-shim{color:var(--ld-blue)}
+@media (prefers-reduced-motion:reduce){.xp-map-canvas{transition:none}}
+
+/* branch markers: one teardrop pin per branch (no count bubbles); --mk grows with the map zoom */
+.xp-pin.mk,.g2 .xp-pin.mk{position:absolute;display:block;width:var(--mk,12px);height:calc(var(--mk,12px) * 1.33);padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+  transform:translate(-50%,-100%);transform-origin:50% 100%;cursor:pointer;filter:drop-shadow(0 1px 1.5px rgba(8,70,93,.38));transition:transform .15s ease}
+.xp-pin.mk::before,.g2 .xp-pin.mk::before{content:none}
+.xp-pin.mk svg{display:block;width:100%;height:100%;overflow:visible}
+.xp-pin.mk path{fill:var(--pin-color);stroke:#fff;stroke-width:1.6}
+.xp-pin.mk circle{fill:#fff}
+.xp-pin.mk.off path{stroke-width:1.2}.xp-pin.mk.off{filter:drop-shadow(0 1px 1px rgba(8,70,93,.2))}
+.xp-pin.mk:hover,.xp-pin.mk:focus-visible{z-index:4;transform:translate(-50%,-100%) scale(1.3)}
+.xp-pin.mk:focus-visible{outline:none}.xp-pin.mk:focus-visible path{stroke:#084C61;stroke-width:2}
+.xp-pin.mk.sel{z-index:5;transform:translate(-50%,-100%) scale(1.45)}
+.xp-pin.mk.sel path{stroke-width:1.4}
+.xp-map-tip b{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.xp-pin.mk{transition:none}}
+
+/* region bubbles (map overview): branch count of each operational region; click zooms in to its branch pins */
+.xp-pin.rg,.g2 .xp-pin.rg{position:absolute;display:grid;place-items:center;width:30px;height:30px;padding:0;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;
+  background:#0A7F96;color:#fff;font:700 12.5px/1 var(--sans);box-shadow:0 2px 6px rgba(8,70,93,.35);cursor:pointer;transition:transform .15s ease,background .15s ease}
+.xp-pin.rg::before,.g2 .xp-pin.rg::before{content:none}
+.xp-pin.rg.off,.g2 .xp-pin.rg.off{background:#B9C8CD;color:#fff}
+.xp-pin.rg:hover,.xp-pin.rg:focus-visible{z-index:4;transform:translate(-50%,-50%) scale(1.12);background:#087086}
+.xp-pin.rg.off:hover,.xp-pin.rg.off:focus-visible{background:#A3B5BB}
+.xp-pin.rg:focus-visible{outline:2px solid #084C61;outline-offset:2px}
+@media (max-width:767px){.xp-pin.rg,.g2 .xp-pin.rg{width:32px;height:32px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.xp-pin.rg{transition:none}}
