@@ -1,0 +1,22 @@
+/* SLIC General anniversary branding (components/AnniversaryBranding.jsx): a large gold metallic number (the same visual height as
+   the official logo) and the two-row slogan "YEARS OF SRI LANKA / INSURANCE GENERAL" in the logo's colours (teal, "GENERAL" red).
+   Text only. 1em of .anb = the logo height of the place it is shown in (header / splash). */
+/* exact colours sampled from the official logo (#00ACBA teal, #EF4B5C red); a deep, rich metallic gold */
+:root{--anb-num:1.38em;--anb-dy:.012em;--anb-gold-c:#C49A3A;--anb-teal:#00ACBA;--anb-red:#EF4B5C;--anb-gold:linear-gradient(172deg,#E9C35A 0%,#C99A2E 22%,#9E6E14 46%,#D7A93C 64%,#8E5E0E 84%,#B9862A 100%)}
+.anb{display:inline-flex;align-items:center;gap:.16em;line-height:1;white-space:nowrap;font-size:46px}
+.anb-n{display:block;flex:none;font:600 var(--anb-num,1.4em)/1 var(--sans,"DM Sans",Arial,sans-serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.06em;color:var(--anb-gold-c);position:relative;top:var(--anb-dy,0)}
+.anb-s{display:flex;flex-direction:column;justify-content:center;gap:.04em;font:800 .235em/1.1 var(--sans,"DM Sans",system-ui,sans-serif);letter-spacing:0;color:var(--anb-teal);opacity:1;white-space:nowrap}
+.anb-s .anb-r{color:var(--anb-red)}
+
+/* header: 1em = the logo height there */
+.brand .anb{font-size:46px}
+@media (min-width:1001px){.public-app .brand .anb{font-size:clamp(36px,5.2vh,46px)}}
+
+/* logo + divider + branding (splash / first-visit loader) */
+.anb-lock{display:inline-flex;align-items:center;gap:20px}
+.anb-sep{width:1px;align-self:stretch;margin:4px 0;background:linear-gradient(180deg,transparent,#99CDD1,transparent)}
+.anb-lock-splash .anb-logo{height:96px;width:auto}
+.anb-lock-splash .anb{font-size:96px}
+
+@media (max-width:600px){.anb-lock{gap:10px}.anb-lock-splash .anb-logo{height:50px}.anb-lock-splash .anb{font-size:50px}}
+@media (max-width:360px){.anb-lock{gap:8px}.anb-lock-splash .anb-logo{height:42px}.anb-lock-splash .anb{font-size:42px}}

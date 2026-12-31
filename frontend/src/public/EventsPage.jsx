@@ -80,6 +80,7 @@ export default function EventsPage() {
     <Header active="Events" search={{ value: q, onChange: setQ, onSubmit: v => set({ q: v }), placeholder: 'Search events, branches, departments…' }} />
     <PageHero cls="hero-tight evp-hero" eyebrow="Explore our moments" hi="Our" post=" Event Galleries" sub="Discover memorable celebrations, achievements and experiences across Sri Lanka." />
     <main className="wrap wide overlap evp">
+      {M && !V.length ? <NoEvents /> : <>
       {M && <FilterBar hostId="evf" className="gf-wrap evp-filters" label="Event filters" segments={segs} active={active} setActive={setActive} panel={panel}
         onClear={k => set({ [k]: '' })} end={() => null}
         lead={<div className="evp-status" role="radiogroup" aria-label="Event status">{STAT.map(([k, l]) =>
@@ -96,8 +97,27 @@ export default function EventsPage() {
             {F.year ? grid(pastShown) : [...new Set(pastShown.map(v => v.year))].map(y => <Fragment key={y}><div className="evp-year"><h3>{y}</h3></div>{grid(pastShown.filter(v => v.year === y))}</Fragment>)}
             {past.length > pastShown.length && <div className="evp-more" ref={more}><span className="evp-skel" /><span className="evp-skel" /><span className="evp-skel" /></div>}</section>}
         </>}
-      </div>
+      </div></>}
     </main>
     <Footer />
   </>;
+}
+
+/* No published events at all (the normal listing returns by itself as soon as one is published): a welcoming empty state */
+function NoEvents() {
+  return <section className="evp-none" aria-labelledby="evp-none-h">
+    <svg className="evp-none-art" viewBox="0 0 160 140" aria-hidden="true">
+      <defs><linearGradient id="evnA" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#00A5B5" /><stop offset="1" stopColor="#146C91" /></linearGradient></defs>
+      <circle cx="80" cy="72" r="62" fill="#E6F6F9" />
+      <rect x="34" y="34" width="92" height="80" rx="14" fill="#fff" stroke="#BFE3EC" strokeWidth="2" />
+      <path d="M34 48a14 14 0 0 1 14-14h64a14 14 0 0 1 14 14v8H34z" fill="url(#evnA)" />
+      <rect x="52" y="24" width="8" height="20" rx="4" fill="#084C61" /><rect x="100" y="24" width="8" height="20" rx="4" fill="#084C61" />
+      {[0, 1, 2, 3].flatMap(c => [0, 1, 2].map(r => <rect key={c * 3 + r} x={46 + c * 18} y={66 + r * 14} width="12" height="8" rx="2.5" fill={c === 2 && r === 1 ? "#EF4056" : "#D4EEF3"} />))}
+      <circle cx="122" cy="104" r="17" fill="#fff" stroke="#00A5B5" strokeWidth="2.5" /><circle cx="122" cy="104" r="7" fill="none" stroke="#146C91" strokeWidth="2.5" />
+      <rect x="114" y="84" width="10" height="5" rx="2" fill="#146C91" />
+    </svg>
+    <h2 id="evp-none-h">More Moments Are Coming</h2>
+    <p>Exciting events, memorable celebrations and new experiences are on the way. Stay tuned to discover what’s next at SLIC General.</p>
+    <div className="evp-none-go"><Link className="btn primary" to="/gallery"><Icon name="album" />Explore Gallery</Link><Link className="btn ghost" to="/">Back to Home</Link></div>
+  </section>;
 }

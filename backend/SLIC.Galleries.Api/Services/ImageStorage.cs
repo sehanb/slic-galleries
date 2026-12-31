@@ -57,13 +57,44 @@ public sealed class ImageStorage
 
     public void Invalidate(string? folder = null) { if (folder == null) _listings.Clear(); else _listings.TryRemove(folder, out _); }
 
-    /// <summary>Streams an upload to the folder under a name chosen by <paramref name="pickName"/> (never the client's name).</summary>
+    /// <summary>The accepted-photograph policy, checked on the server for every upload (photographs, thumbnails, covers, website
+    /// images): JPEG only (the browser converts everything), at most MaxUploadBytes, MaxImageSide and MaxImagePixels.
+    /// <paramref name="info"/> comes from the real file header (ImageProbe), never from the name or the browser's type.</summary>
+    /// <param name="header">a header banner: up to HeaderMaxWidth × HeaderMaxHeight instead of MaxImageSide on both sides</param>
+    public ImageProbe.Info CheckPhoto(ImageProbe.Info? info, long length, string what = "photograph", bool header = false)
+    {
+        if (length <= 0) throw new ApiException(400, $"The {what} is empty.", "INVALID_IMAGE");
+        if (length > Options.MaxUploadBytes) throw new ApiException(400, $"The {what} is larger than {Options.MaxUploadBytes / 1024} KB.", "IMAGE_TOO_LARGE");
+        if (info == null || info.Extension != "jpg") throw new ApiException(400, $"Only JPEG {what}s are accepted. Please upload through the application, which converts photographs automatically.", "INVALID_IMAGE");
+        if (header)
+        {
+            if (info.Width < 1 || info.Height < 1 || info.Width > Options.HeaderMaxWidth || info.Height > Options.HeaderMaxHeight)
+                throw new ApiException(400, $"The {what} can be at most {Options.HeaderMaxWidth} × {Options.HeaderMaxHeight} pixels.", "IMAGE_TOO_LARGE");
+        }
+        else if (info.Width < 1 || info.Height < 1 || info.Width > Options.MaxImageSide || info.Height > Options.MaxImageSide || (long)info.Width * info.Height > Options.MaxImagePixels)
+            throw new ApiException(400, $"The {what} can be at most {Options.MaxImageSide} pixels on a side.", "IMAGE_TOO_LARGE");
+        return info;
+    }
+
+    /// <summary>Writes an upload under a name chosen by the API (never the client's name). JPEGs are rewritten without metadata
+    /// (EXIF / GPS / XMP / comments / trailing data) and must be structurally valid — see JpegSanitizer.</summary>
     public async Task SaveAsync(string folder, string fileName, Stream content, CancellationToken ct)
     {
         var dest = Physical(folder + "/" + fileName);
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-        await using var fs = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
-        await content.CopyToAsync(fs, ct);
+        if (System.Text.RegularExpressions.Regex.IsMatch(fileName, @".jpe?g$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            using var ms = new MemoryStream();
+            await content.CopyToAsync(ms, ct);   // bounded: MaxUploadBytes was checked before
+            var clean = JpegSanitizer.Clean(ms.GetBuffer().AsSpan(0, (int)ms.Length));
+            await using var fj = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+            await fj.WriteAsync(clean, ct);
+        }
+        else
+        {
+            await using var fs = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+            await content.CopyToAsync(fs, ct);
+        }
         Invalidate(folder);
     }
 
@@ -116,6 +147,16 @@ public sealed class ImageStorage
         var name = $".m-{Guid.NewGuid():N}.{extension}";
         await SaveAsync(folder, name, content, ct);
         return folder + "/" + name;
+    }
+
+    /// <summary>Renames a staged file (same folder) to its final name — a fast metadata operation, safe inside a database
+    /// transaction. Refuses to overwrite.</summary>
+    public void Place(string stagedRelative, string folder, string fileName)
+    {
+        var dest = Physical(folder + "/" + fileName);
+        if (File.Exists(dest)) throw new ApiException(409, "A file with this name is already in the destination folder");
+        File.Move(Physical(stagedRelative), dest);
+        Invalidate(folder);
     }
 
     /// <summary>Puts staged files in place of a photograph (and its thumbnail), possibly in another folder / under another name.

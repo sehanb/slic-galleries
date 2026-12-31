@@ -44,3 +44,8 @@
   .wc-full.a-modal-bg{padding:12px}
 }
 @media (max-width:760px){.adm.kb .wc-bar{bottom:0}}
+@media (max-width:760px){
+  .wc-modal-bg .a-modal.wc-sm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .wc-f2,.wc-f3{grid-template-columns:minmax(0,1fr)}.wc-sm-form{padding:4px 14px 14px}
+  .wc-sm-foot .a-btn{flex:1;height:44px}.wc-pv-name{display:none}
+}

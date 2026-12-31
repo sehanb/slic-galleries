@@ -95,32 +95,14 @@ public sealed class AuditService(IGalleryData db, ILogger<AuditService> log)
     private static DateTime? Day(string? d, bool end) => DateTime.TryParseExact(d, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var x)
         ? DateTime.SpecifyKind(x.AddDays(end ? 1 : 0), DateTimeKind.Unspecified) - Colombo : null;   // Colombo calendar day → UTC bounds
 
-    private async Task<(List<AdminAudit> Rows, Dictionary<string, string> Names)> FilteredAsync(Filter f)
-    {
-        var names = (await db.EmployeesAsync()).ToDictionary(e => e.EpfNo, e => e.EmployeeName, StringComparer.OrdinalIgnoreCase);
-        DateTime? from = Day(f.From, false), to = Day(f.To, true);
-        var q = f.Q?.Trim();
-        var rows = (await db.AuditAsync()).Where(a =>
-        {
-            if (f.Epf is { Length: > 0 } && !string.Equals(a.EpfNo, f.Epf, StringComparison.OrdinalIgnoreCase)) return false;
-            if (f.Module is { Length: > 0 } && a.Module != f.Module) return false;
-            if (f.Action is { Length: > 0 } && a.Action != f.Action) return false;
-            if (from != null || to != null)
-            {
-                if (!DateTime.TryParse(a.CreatedAt, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var t)) return false;
-                if (from != null && t < from) return false;
-                if (to != null && t >= to) return false;
-            }
-            if (q is { Length: > 0 })
-            {
-                var name = a.EpfNo != null ? names.GetValueOrDefault(a.EpfNo) : null;
-                if (!(a.Description.Contains(q, StringComparison.OrdinalIgnoreCase) || (a.EpfNo ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
-                      || (name ?? "").Contains(q, StringComparison.OrdinalIgnoreCase) || (a.ReferenceId ?? "").Contains(q, StringComparison.OrdinalIgnoreCase))) return false;
-            }
-            return true;
-        }).OrderByDescending(a => a.AuditId).ToList();
-        return (rows, names);
-    }
+    private static string? Utc(DateTime? d) => d?.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>The filter as a store query: the store filters, counts and pages (Oracle: in SQL) — the table is never loaded whole.</summary>
+    private static AuditQuery Query(Filter f, int offset, int limit, bool facets = false) =>
+        new(f.Epf, f.Module, f.Action, Utc(Day(f.From, false)), Utc(Day(f.To, true)), f.Q, offset, limit, facets);
+
+    private async Task<Dictionary<string, string>> NamesAsync() =>
+        (await db.EmployeesAsync()).ToDictionary(e => e.EpfNo, e => e.EmployeeName, StringComparer.OrdinalIgnoreCase);
 
     private static object Shape(AdminAudit a, Dictionary<string, string> names) => new
     {
@@ -131,15 +113,16 @@ public sealed class AuditService(IGalleryData db, ILogger<AuditService> log)
     public async Task<object> QueryAsync(Filter f)
     {
         var size = f.Size is 25 or 50 or 100 ? f.Size : 50;
-        var (rows, names) = await FilteredAsync(f);
-        var pages = Math.Max(1, (rows.Count + size - 1) / size); var page = Math.Clamp(f.Page, 1, pages);
-        var all = await db.AuditAsync();
+        var names = await NamesAsync();
+        var res = await db.AuditQueryAsync(Query(f, (Math.Max(1, f.Page) - 1) * size, size, facets: true));
+        var pages = Math.Max(1, (res.Total + size - 1) / size); var page = Math.Clamp(f.Page, 1, pages);
+        if (page != Math.Max(1, f.Page)) res = await db.AuditQueryAsync(Query(f, (page - 1) * size, size, facets: true));   // past the last page
         return new
         {
-            total = rows.Count, page, size, pages,
-            items = rows.Skip((page - 1) * size).Take(size).Select(a => Shape(a, names)),
-            admins = all.Where(a => a.EpfNo != null).Select(a => a.EpfNo!).Distinct(StringComparer.OrdinalIgnoreCase).Select(e => new { epf_no = e, name = names.GetValueOrDefault(e) }).OrderBy(x => x.name ?? x.epf_no),
-            actions = all.Select(a => a.Action).Distinct().OrderBy(x => x)
+            total = res.Total, page, size, pages,
+            items = res.Items.Select(a => Shape(a, names)),
+            admins = res.AdminEpfs.Distinct(StringComparer.OrdinalIgnoreCase).Select(e => new { epf_no = e, name = names.GetValueOrDefault(e) }).OrderBy(x => x.name ?? x.epf_no),
+            actions = res.Actions
         };
     }
 
@@ -147,7 +130,7 @@ public sealed class AuditService(IGalleryData db, ILogger<AuditService> log)
     public async Task<object> SummaryAsync()
     {
         var today = DateTime.UtcNow.Add(Colombo).ToString("yyyy-MM-dd");
-        var (rows, _) = await FilteredAsync(new Filter(null, today, today, null, null, null));
+        var rows = (await db.AuditQueryAsync(Query(new Filter(null, today, today, null, null, null), 0, -1))).Items;
         return new
         {
             today = rows.Count, admins_today = rows.Where(a => a.EpfNo != null).Select(a => a.EpfNo).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
@@ -160,7 +143,8 @@ public sealed class AuditService(IGalleryData db, ILogger<AuditService> log)
     /// prefixed with an apostrophe. The export itself is audited.</summary>
     public async Task<byte[]> ExportAsync(Filter f, ClaimsPrincipal user)
     {
-        var (rows, names) = await FilteredAsync(f);
+        var names = await NamesAsync();
+        var rows = (await db.AuditQueryAsync(Query(f, 0, -1))).Items;
         static string Cell(string? v)
         {
             v ??= "";

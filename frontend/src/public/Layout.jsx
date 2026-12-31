@@ -1,10 +1,12 @@
+import { HeroBanner, TitleText } from '../components/Heading.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { COMP_TYPES } from './theme.js';
-import { hiStyle } from '../utils/format.js';
-import { useCompTypes } from './data.js';
+import { useCompTypes, useNav } from './data.js';
 import ContactFloatingMenu from './ContactFloatingMenu.jsx';
+import { HeaderSearch } from './SmartSearch.jsx';
+import { AnniversaryBranding } from '../components/AnniversaryBranding.jsx';
 
 /* Site header (desktop navigation with the Competitions menu, search, mobile menu) and footer. */
 const ITEMS = [['Home', '/'], ['Events', '/events'], ['Gallery', '/gallery'], ['Competitions', null]];
@@ -13,7 +15,9 @@ export function Header({ active, search }) {
   const [dd, setDd] = useState(false), [menu, setMenu] = useState(false), ddRef = useRef(null);
   const navigate = useNavigate();
   const types = useCompTypes() || [], comps = types.map(k => COMP_TYPES[k]);
-  const items = ITEMS.filter(([, to]) => to || comps.length);   // no public competitions → no Competitions item at all
+  const nav = useNav();
+  // no public competitions → no Competitions item; no published, listed events → no Events item (shown until known)
+  const items = ITEMS.filter(([n, to]) => (to || comps.length) && (n !== 'Events' || nav?.events !== false));
   useEffect(() => {
     if (!dd) return;
     const out = e => { if (!ddRef.current?.contains(e.target)) setDd(false); };
@@ -27,14 +31,10 @@ export function Header({ active, search }) {
     return () => { document.removeEventListener('click', out); document.removeEventListener('keydown', key); };
   }, [dd]);
 
-  const submit = e => {
-    e.preventDefault();
-    if (search) search.onSubmit(e.currentTarget.q.value); else navigate('/gallery');
-  };
   return <>
     <header className="site-header">
       <Link className="brand" to="/"><img className="logo" src="/media/branding/slic-logo.png" alt="SLIC General" /><span className="sep" />
-        <img className="anniv" src="/media/branding/anniv65.png" alt="65th Anniversary — Years of Trust, Protection and Progress" /></Link>
+        <AnniversaryBranding size="header" /></Link>
       <nav className="nav">{items.map(([n, to]) => to
         ? <Link key={n} to={to} className={n === active ? 'on' : ''}>{n}</Link>
         : <div key={n} ref={ddRef} className={'nav-dd' + (n === active ? ' on' : '') + (dd ? ' open' : '')}>
@@ -44,11 +44,7 @@ export function Header({ active, search }) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: t.icon }} />
                 <span><b>{t.label}</b><small>{t.desc}</small></span></Link>)}</div>
           </div>)}</nav>
-      <form className="search" onSubmit={submit}>
-        <input name="q" type={search ? 'search' : 'text'} placeholder={search?.placeholder || 'Search events, branches, photos…'} aria-label="Search"
-          {...(search ? { value: search.value, onChange: e => search.onChange(e.target.value) } : {})} />
-        <button className="go" aria-label="Search" />
-      </form>
+      <HeaderSearch pageSearch={search} />
       <button className="burger" aria-label="Menu" onClick={() => setMenu(!menu)}><span /><span /><span /></button>
     </header>
     <nav className={'mobile-nav' + (menu ? ' open' : '')} onClick={e => e.target.closest('a') && setMenu(false)}>
@@ -64,17 +60,27 @@ export const Footer = () => <footer className="site-footer">
   <img className="footer-waves" src="/media/branding/home-footer-waves.svg" alt="" />
   <img className="footer-skyline" src="/media/branding/home-footer-skyline.svg" alt="SLIC building and Sri Lankan landmarks" />
   <ContactFloatingMenu />
-  <p className="footer-credit"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg>Developed by SLIC General IT Team</p>
+  <p className="footer-credit">Developed by SLIC General IT Team</p>
 </footer>;
 
 /** Page title band (same design as the home band). Theme colours come from the data or default to the anniversary look. */
 export function PageHero(o) {
+  const name = (o.pre || '') + (o.hi || '') + (o.post || '');
+  // record pages: the name stays the browser title and the page heading (visually hidden when a header image is shown alone)
+  useEffect(() => { if (!o.docTitle || !name) return; const before = document.title; document.title = name + ' · SLIC General Galleries'; return () => { document.title = before; }; }, [o.docTitle, name]);
+  if (o.banner) return <section className={'page-hero hero-img' + (o.cls ? ' ' + o.cls : '')} style={{ '--hero-bg': o.banner.bg }}>
+    {o.back && <Link className="hero-back" to={o.back[0]}>← {o.back[1]}</Link>}
+    {name && <h1 className="sr-only">{name}</h1>}
+    <HeroBanner b={o.banner} alt={name} />
+    {o.children}
+  </section>;
   return <section className={'page-hero' + (o.cls ? ' ' + o.cls : '')} style={o.bg ? { '--hero-bg': o.bg } : undefined}>
     {o.back && <Link className="hero-back" to={o.back[0]} style={o.subC ? { color: o.subC } : undefined}>← {o.back[1]}</Link>}
-    <div className="eyebrow" style={o.eye ? { color: o.eye } : undefined}>{o.eyebrow}</div>
-    <h1 style={o.title ? { color: o.title } : undefined}>{o.pre || ''}<em style={hiStyle(o.hiC)}>{o.hi || ''}</em>{o.post || ''}</h1>
-    {o.sub && <p style={o.subC ? { color: o.subC } : undefined}>{o.sub}</p>}
-    {o.meta?.length > 0 && <div className="hero-meta" style={o.subC ? { color: o.subC } : undefined}>
+    {o.hideText && name && <h1 className="sr-only">{name}</h1>}
+    {!o.hideText && <><div className="eyebrow" style={o.eye ? { color: o.eye } : undefined}>{o.eyebrow}</div>
+    <h1 style={o.title ? { color: o.title } : undefined}><TitleText pre={o.pre} hi={o.hi} post={o.post} hiC={o.hiC} /></h1></>}
+    {o.sub && !o.hideText && <p style={o.subC ? { color: o.subC } : undefined}>{o.sub}</p>}
+    {o.meta?.length > 0 && !o.hideText && <div className="hero-meta" style={o.subC ? { color: o.subC } : undefined}>
       {o.meta.map((m, i) => <Fragment key={i}>{i > 0 && <span className="dia" />}{m}</Fragment>)}</div>}
     {o.children}
   </section>;

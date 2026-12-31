@@ -1,18 +1,36 @@
 namespace SLIC.Galleries.Api.Configuration;
 
-/// <summary>appsettings "DataStorage": which data provider runs, and where the JSON tables are.</summary>
+/// <summary>appsettings "DataStorage": the Oracle database (the only store of business data).</summary>
 public sealed class DataStorageOptions
 {
-    public string Provider { get; set; } = "Json";            // Json | Oracle
-    public string JsonDirectory { get; set; } = "../../data";
+    /// <summary>The application schema; when the runtime account is a different (least-privilege) user the session switches to it.</summary>
+    public string OracleSchema { get; set; } = "SLIC_MARKETING";
+    /* Oracle connection pool (used when the connection string does not set them; agree the maximum with the DBA) */
+    public int OracleMinPoolSize { get; set; } = 1;
+    public int OracleMaxPoolSize { get; set; } = 20;
+    public int OracleConnectionTimeoutSeconds { get; set; } = 15;
+    public int OracleStatementCacheSize { get; set; } = 50;
 }
 
 /// <summary>appsettings "ImageStorage": the physical folder that holds images/ (stored paths start with "images/").</summary>
 public sealed class ImageStorageOptions
 {
     public string RootDirectory { get; set; } = "../../images";
-    public long MaxUploadBytes { get; set; } = 15 * 1024 * 1024;
-    public int MaxImageSide { get; set; } = 8000;
+    /* the accepted photograph (frontend policy.js PURPOSE: re-encoded JPEG, ≤ 1600 px, ≤ 500 KB); the API enforces it independently.
+       Header banners (event / competition headers, slider headers) may be wider: ≤ HeaderMaxWidth × HeaderMaxHeight. */
+    public long MaxUploadBytes { get; set; } = 500 * 1024;
+    public int MaxImageSide { get; set; } = 1600;
+    public long MaxImagePixels { get; set; } = 1600L * 1600;
+    public int HeaderMaxWidth { get; set; } = 2000;
+    public int HeaderMaxHeight { get; set; } = 1000;
+    public int MaxPhotosPerRequest { get; set; } = 10;
+}
+
+/// <summary>appsettings "Authentication": EnableOtp switches every one-time-code feature (employee / admin OTP sign-in, open
+/// competition verification). Off by default in every environment; the code is kept for a later release. No admin toggle.</summary>
+public sealed class OtpFeatureOptions
+{
+    public bool EnableOtp { get; set; }
 }
 
 /// <summary>appsettings "Auth".</summary>
@@ -20,12 +38,18 @@ public sealed class AuthOptions
 {
     /// <summary>Development sign-in with the test identities in GALLERY_AUTH_DEV.json. Ignored outside the Development environment.</summary>
     public bool DevelopmentSignIn { get; set; }
-    public string DevFile { get; set; } = "GALLERY_AUTH_DEV.json";
+    /// <summary>Development / UAT only: the test identities file, relative to the API folder (never deployed to production).</summary>
+    public string DevFile { get; set; } = "../../dev/GALLERY_AUTH_DEV.json";
     public int OtpLength { get; set; } = 6;
     public int OtpMinutes { get; set; } = 5;
     public int OtpMaxAttempts { get; set; } = 5;
     public int AdminSessionHours { get; set; } = 24;
     public int EmployeeSessionHours { get; set; } = 24;
+    /// <summary>The fixed session length for a portal from sign-in: the configured hours, never more than 24.</summary>
+    public TimeSpan SessionLength(string portal) => TimeSpan.FromHours(Math.Clamp(portal == "admin" ? AdminSessionHours : EmployeeSessionHours, 1, 24));
+
+    /// <summary>True when a session issued at <paramref name="issued"/> is past its fixed lifetime (or has no issue time, e.g. an old cookie).</summary>
+    public static bool SessionExpired(DateTimeOffset? issued, DateTimeOffset now, TimeSpan life) => issued == null || now - issued.Value > life || issued.Value > now.AddMinutes(5);
 }
 
 public static class Paths
@@ -41,16 +65,11 @@ public sealed class ApplicationSettings
     public string Mode { get; set; } = Development;
     public bool IsProduction => Mode == Production;
 
-    /// <summary>Refuses to start on a mode / environment mismatch, so development sign-in can never run in production.</summary>
+    /// <summary>The only check: Mode must be one of the two values. Production = OracleConnectionProd + AD login; everything else is identical.</summary>
     public void Validate(IHostEnvironment env, EmployeeAuthOptions auth)
     {
         if (Mode is not (Development or Production))
             throw new InvalidOperationException($"ApplicationSettings:Mode must be '{Development}' or '{Production}' (found '{Mode}').");
-        if (env.IsProduction() && !IsProduction)
-            throw new InvalidOperationException("ApplicationSettings:Mode must be 'Production' in the Production environment.");
-        if (!IsProduction && !(env.IsDevelopment() || env.IsEnvironment("Uat")))
-            throw new InvalidOperationException("ApplicationSettings:Mode 'Development' is only allowed in the Development or Uat environment.");
-        // Production mode: DevelopmentCommonPassword is ignored (never read at sign-in); only AD checks passwords
     }
 }
 

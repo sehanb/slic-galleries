@@ -9,8 +9,7 @@ photographs. Nothing is sent by e-mail or SMS, Oracle is not used, and the test 
 | Setting | UAT value | Where |
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Uat` | IIS application pool / `web.config` environment variable |
-| `DataStorage:Provider` | `Json` (Oracle is not implemented and is never contacted) | `appsettings.json` |
-| `DataStorage:JsonDirectory` | the UAT copy, e.g. `D:\SLIC-Galleries-UAT\data` | `DataStorage__JsonDirectory` environment variable |
+| `ConnectionStrings:OracleConnectionDev` | the UAT / test schema (never production — refused by the identity check) | `ConnectionStrings__OracleConnectionDev` environment variable |
 | `ImageStorage:RootDirectory` | the UAT copy, e.g. `D:\SLIC-Galleries-UAT\images` | `ImageStorage__RootDirectory` environment variable |
 | `Auth:DevelopmentSignIn` | `true` — test identities from the UAT copy of `GALLERY_AUTH_DEV.json`, one-time codes shown on screen | `Auth__DevelopmentSignIn` environment variable |
 | E-mail / SMS | not connected — no message is ever sent; the screens say "Development code — no real SMS is sent" | — |
@@ -36,8 +35,8 @@ dotnet publish backend/SLIC.Galleries.Api -c Release -o D:\SLIC-Galleries-UAT\ap
 $env:ASPNETCORE_ENVIRONMENT = 'Uat'; dotnet D:\SLIC-Galleries-UAT\app\SLIC.Galleries.Api.dll --urls http://localhost:5100
 ```
 
-Check `GET /api/health` → `{"status":"ok","provider":"Json"}` and `node tools/validate.mjs` against the UAT copy (it is
-read-only). To reset UAT, stop the site and copy the folders again.
+Check `GET /api/health` → `{"status":"ok","database":"ok"}`. Load or reset the UAT schema with the migration utility
+(`reset` + `migrate --data <archive or test dataset>`, database/README.md) and copy `images\` again.
 
 ## Required network restrictions (UAT server)
 

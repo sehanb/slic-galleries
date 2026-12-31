@@ -301,7 +301,7 @@
   {
     "epf_no": "32575",
     "employee_name": "Sehan Devaka Bandara",
-    "email": "sehanb@slicgeneral.com",
+    "email": "32575@example.invalid",
     "mobile_no": "+94717050685",
     "branch_id": "BR001",
     "department_id": "DP025",
@@ -314,7 +314,7 @@
   {
     "epf_no": "31995",
     "employee_name": "Hasindu Galbadage",
-    "email": "hasindug@slicgeneral.com",
+    "email": "31995@example.invalid",
     "mobile_no": "94772371840",
     "branch_id": "BR001",
     "department_id": "DP025",

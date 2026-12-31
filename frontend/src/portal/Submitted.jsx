@@ -94,7 +94,7 @@ function useManage({ kind, id, editor, after }) {
     try { const f = await item(file); if (PC.enabled) { await prepare(f, PC.auto); setWork(null); setEd({ f, p, replace: true }); } else await save(p, f, true); }
     catch (e) { fail(e, p); } };
   async function save(p, f, isReplace) { setWork(p.id); setLabel('Saving…');
-    try { await sendItem(path(p), f, PC, { caption: p.caption || '', method: 'PUT', form: { op: isReplace ? 'replace' : 'edit' } }); releaseItem(f); setWork(null);
+    try { await sendItem(path(p), f, PC, { caption: p.caption || '', purpose: kind === 'open' ? 'artwork' : 'photo', method: 'PUT', form: { op: isReplace ? 'replace' : 'edit' } }); releaseItem(f); setWork(null);
       after(isReplace ? 'Photograph replaced.' : 'Changes saved.'); }
     catch (e) { releaseItem(f); fail(e, p); } }
   const closeEditor = saved => { const x = ed; setEd(null); if (!x) return;

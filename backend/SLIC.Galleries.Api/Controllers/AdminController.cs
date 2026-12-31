@@ -20,6 +20,10 @@ public sealed class RecordsController(RecordService records) : ControllerBase
     [HttpGet] public Task<List<object>> List() => records.ListAsync();
     [HttpGet("{kind}/{id}")] public async Task<object> Get(string kind, string id) => await records.GetAsync(Kind(kind), id);
     [HttpGet("{kind}/{id}/items")] public Task<List<object>> Items(string kind, string id, [FromServices] ReviewService reviews) => reviews.ItemsAsync(Kind(kind), id);
+    /// <summary>Paged item list: ?status=pending|approved|rejected|published|all&amp;category=&amp;region=&amp;branch=&amp;dept=&amp;q=&amp;from=&amp;sort=new|old|by|branch&amp;offset=&amp;limit= (≤ 100).</summary>
+    [HttpGet("{kind}/{id}/items/page")]
+    public Task<object> ItemsPage(string kind, string id, [FromServices] ReviewService reviews, string? status, string? category, string? region, string? branch, string? dept, string? q, string? from, string? sort, int offset = 0, int limit = 50) =>
+        reviews.ItemsPageAsync(Kind(kind), id, new(status, category, region, branch, dept, q, from, sort, offset, limit));
     [HttpPost("{kind}")] public async Task<object> Create(string kind, SaveRequest r) => await records.CreateAsync(Kind(kind), r.Row, User);
     [HttpPut("{kind}/{id}")] public async Task<object> Update(string kind, string id, SaveRequest r) => await records.UpdateAsync(Kind(kind), id, r.Row, r.ExpectUpdatedAt, User);
     [HttpPost("{kind}/{id}/publish")] public Task<object> Publish(string kind, string id) => records.PublishAsync(Kind(kind), id, true, User);
@@ -29,7 +33,7 @@ public sealed class RecordsController(RecordService records) : ControllerBase
     [HttpPut("competitions/{id}/winners")] public Task<object> Winners(string id, WinnersRequest r) => records.SetWinnersAsync(id, r.Winners, r.ExpectUpdatedAt, User);
 
     /// <summary>Cover or banner image upload; returns the stored path to put in cover_image_path / banner_image_path.</summary>
-    [HttpPost("assets/{folder}"), RequestSizeLimit(20 * 1024 * 1024)]
+    [HttpPost("assets/{folder}"), RequestSizeLimit(2 * 1024 * 1024)]
     public async Task<object> Asset(string folder, IFormFile file, CancellationToken ct)
     {
         await using var s = file.OpenReadStream();
@@ -47,6 +51,10 @@ public sealed class JudgingController(JudgingService judging) : ControllerBase
     public sealed record ReasonRequest(string Reason);
     public sealed record OptionalReason(string? Reason);
     [HttpGet("{id}")] public Task<object> Summary(string id) => judging.SummaryAsync(id, User);
+    /// <summary>Entry cards for Final Winners / a round grid, one page at a time (?stage=winners|r1…&cat&award&js&sort&who&offset&limit), or ?ids=a,b.</summary>
+    [HttpGet("{id}/entries")]
+    public Task<object> Entries(string id, string? stage, string? cat, string? award, string? js, string? sort, bool who = false, string? ids = null, int offset = 0, int limit = 30) =>
+        judging.EntriesAsync(id, new(stage, cat, award, js, sort, who, ids, offset, limit), User);
     [HttpPut("{id}/config")] public Task<object> Config(string id, ConfigRequest r) => judging.SaveConfigAsync(id, r.Judging, r.ExpectUpdatedAt, User);
     [HttpPost("{id}/rounds/{round:int}/close")] public Task<object> Close(string id, int round, CloseRequest r) => judging.CloseRoundAsync(id, round, r.Advanced, User);
     [HttpPost("{id}/rounds/{round:int}/reopen")] public Task<object> Reopen(string id, int round, ReasonRequest r) => judging.ReopenRoundAsync(id, round, r.Reason, User);
@@ -99,11 +107,11 @@ public sealed class AdminController(ContentService content, RecordService record
     [HttpPost("website-content/{pageKey}/preview")] public Task<object> PreviewContent(string pageKey, ContentRequest r, [FromServices] PublicService pub) => content.PreviewAsync(pageKey.ToUpperInvariant(), r.Row, pub, User);
     [HttpPut("website-content/{pageKey}")] public Task<object> SaveContent(string pageKey, ContentRequest r) => content.SaveAsync(pageKey.ToUpperInvariant(), r.Row, r.ExpectUpdatedAt, User);
 
-    [HttpPost("website-content/{pageKey}/images"), RequestSizeLimit(20 * 1024 * 1024)]
-    public async Task<object> SliderImage(string pageKey, IFormFile file, CancellationToken ct)
+    [HttpPost("website-content/{pageKey}/images"), RequestSizeLimit(2 * 1024 * 1024)]
+    public async Task<object> SliderImage(string pageKey, IFormFile file, [FromQuery] string? purpose, CancellationToken ct)
     {
         await using var s = file.OpenReadStream();
-        return await content.UploadSliderImageAsync(pageKey.ToUpperInvariant(), file.FileName, s, file.Length, User, ct);
+        return await content.UploadSliderImageAsync(pageKey.ToUpperInvariant(), file.FileName, s, file.Length, User, ct, purpose == "header");
     }
 
     [HttpPost("categories")] public Task<Category> AddCategory(Category c) { c.CategoryId = 0; return records.SaveCategoryAsync(c, User); }
@@ -147,7 +155,7 @@ public sealed class AdminController(ContentService content, RecordService record
         return sync.SyncAsync(User, r.Auto, ct, r.Force);
     }
     private void RequireEditor() { if (!Permissions.Can(User.Roles(), "edit") && !Permissions.Can(User.Roles(), "create")) throw new ApiException(403, "You do not have permission for this action"); }
-    public sealed record ManagerMapRequest(string EpfNo, string BranchId, string? DepartmentId);
+    public sealed record ManagerMapRequest(string EpfNo, string BranchId, string? DepartmentId, bool Remember = false);
     /// <summary>Manager table → Resolve mapping: the verified lookup is reused (no new API call); System / Super Administrators.</summary>
     [HttpGet("branch-directory/managers/preview/{epfNo}")]
     public async Task<object> ManagerPreview(string epfNo, [FromServices] BranchSyncService sync, CancellationToken ct)
@@ -158,7 +166,7 @@ public sealed class AdminController(ContentService content, RecordService record
         return await adminUsers.PreviewRowAsync(d, await es.DecideAsync(d, ct), User, ct);
     }
     [HttpPost("branch-directory/managers/map")]
-    public Task<object> MapManager(ManagerMapRequest r, [FromServices] BranchSyncService sync, CancellationToken ct) => sync.MapManagerAsync(r.EpfNo, r.BranchId, r.DepartmentId, User, ct);
+    public Task<object> MapManager(ManagerMapRequest r, [FromServices] BranchSyncService sync, CancellationToken ct) => sync.MapManagerAsync(r.EpfNo, r.BranchId, r.DepartmentId, User, ct, r.Remember);
     [HttpGet("branch-directory/managers/{kind}")] public Task<object> Managers(string kind, [FromServices] BranchSyncService sync, CancellationToken ct) { RequireEditor(); return sync.ManagersAsync(kind, ct); }
     public sealed record ProcessRequest(int Max = 5, bool Retry = false);
     [HttpPost("branch-directory/managers/{kind}/process")] public Task<object> ProcessManagers(string kind, ProcessRequest r, [FromServices] BranchSyncService sync, CancellationToken ct) { RequireEditor(); return sync.ProcessManagersAsync(kind, r.Max, r.Retry, User, ct); }
@@ -208,7 +216,7 @@ public sealed class AdminController(ContentService content, RecordService record
     }
 
     /// <summary>Administrative upload on behalf of an employee or participant (limits may be overridden by a System Administrator).</summary>
-    [HttpPost("uploads/{kind}/{recordId}"), RequestSizeLimit(400 * 1024 * 1024)]
+    [HttpPost("uploads/{kind}/{recordId}"), RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<object> Upload(string kind, string recordId, [FromForm] string? epfNo, [FromForm] string? participantName, [FromForm] bool overrideLimits, CancellationToken ct)
     {
         Permissions.Require(User, "upload");

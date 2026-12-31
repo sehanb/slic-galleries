@@ -10,6 +10,8 @@ import { LinkPanel, publicUrl, submitUrl } from './Qr.jsx';
 import Review, { ref, stOf } from './Review.jsx';
 import { addDays, fmt, nowLocal, reloadRecords, TODAY } from './store.js';
 import { Empty, Ic, useUi } from './ui.jsx';
+import { optimiseImage } from '../components/photo-editor/uploads.js';
+import { SubmissionProgress } from './SubmissionProgress.jsx';
 
 /* Event & Competition management workspace (/admin/events/:id, /admin/competitions/:id): header with status and actions,
    tabs Overview · Photos / Entries · Judging & Winners (competitions) · Appearance · Settings. Everything is saved through the
@@ -35,13 +37,15 @@ export default function Workspace({ kind }) {
   const unsaved = !!(stored && w && JSON.stringify(w) !== JSON.stringify(stored));
   const catName = useCallback(cid => dir?.categories.find(c => c.category_id === cid)?.category_name || '', [dir]);
 
+  // the Judging tab needs only the record (its entries are paged by the API): the full photograph list is loaded for the other tabs
+  const needItems = tab !== 'judging';
   const load = useCallback(async () => {
-    try { const r = ensure(await loadRecord(kind, id, catName)); r.archived = r._row.publish_status === 'ARCHIVED'; if (r.archived) r.pub = 'Archived';
+    try { const r = ensure(await loadRecord(kind, id, catName, { items: needItems })); if (!needItems) { r.items = storedRef.current?.id === r.id ? storedRef.current.items : []; r.itemsPending = !r.items.length; } r.archived = r._row.publish_status === 'ARCHIVED'; if (r.archived) r.pub = 'Archived';
       const was = storedRef.current; storedRef.current = structuredClone(r); setStored(storedRef.current);
       // keeps unsaved edits (refreshing photographs, status and version); without edits the working copy is replaced
       setW(prev => prev && prev.id === r.id && was && JSON.stringify(prev) !== JSON.stringify(was) ? { ...prev, items: r.items, updatedAt: r.updatedAt, _row: r._row, pub: r.pub, archived: r.archived, results: r.results, stageState: r.stageState, winners: r.winners } : r); }
     catch (e) { if (e.status === 404) setMissing(true); else toast(e.message, 'bad'); }
-  }, [kind, id, catName]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kind, id, catName, needItems]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
   useEffect(() => { const b = e => { if (unsaved) { e.preventDefault(); e.returnValue = ''; } }; addEventListener('beforeunload', b); return () => removeEventListener('beforeunload', b); }, [unsaved]);
   useEffect(() => { if (!menu) return; const out = () => setMenu(false); setTimeout(() => document.addEventListener('click', out)); return () => document.removeEventListener('click', out); }, [menu]);
@@ -127,7 +131,9 @@ export default function Workspace({ kind }) {
 
   return <div className="a-mws">{head}{tabs}<div><ErrBox err={err} /></div><div className="a-mbody">
     {tab === 'overview' && <Overview r={r} c={c} W={W} comp={comp} go={go} onAct={doAct} onReview={() => go(W.tab, { status: 'Pending', review: 'pending' })} />}
-    {(tab === 'photographs' || tab === 'entries') && <Review recs={[r]} single scope={'ws:' + r.kind + ':' + r.id} q={{ status: q.get('status') || undefined }} startKey={q.get('review') || q.get('rv')} onChange={load} />}
+    {(tab === 'photographs' || tab === 'entries') && <SubmissionProgress r={r} refreshKey={r.items.length + ':' + r.items.reduce((n, i) => n + (i.status === 'Pending' ? 1 : i.status === 'Approved' ? 1000 : 1e6), 0)}
+      onView={(who, label) => go(tab, { who: who + '|' + label, v: String(Date.now()) })} />}
+    {(tab === 'photographs' || tab === 'entries') && <Review recs={[r]} single scope={'ws:' + r.kind + ':' + r.id} q={{ status: q.get('status') || undefined, who: q.get('who') || undefined, v: q.get('v') || undefined }} startKey={q.get('review') || q.get('rv')} onChange={load} />}
     {tab === 'judging' && (unsaved ? <Empty>Save or discard your changes first.</Empty> : <CompFlow r={r} stage={q.get('stage')} onChange={load} setStage={s => go('judging', { stage: s })} />)}
     {tab === 'appearance' && (!can('edit') ? <Empty>Your role can view but not change the appearance.</Empty> : <><Appearance r={w} set={setW} />{savebar}</>)}
     {tab === 'settings' && <div className="a-mset"><ConfigForm r={w} set={setW} errs={err} readOnly={!can('edit')} extra={{ link: <LinkPanel r={r} />, cover: <CoverField r={w} set={setW} /> }} />{cfbar}</div>}
@@ -141,8 +147,8 @@ export default function Workspace({ kind }) {
 export function CoverField({ r, set }) {
   const { toast } = useUi(); const [pick, setPick] = useState(false);
   const approved = r.items.filter(i => i.status === 'Approved');
-  const upload = async f => { const fd = new FormData(); fd.append('file', f);
-    try { const res = await api.upload('/api/records/assets/covers', fd); set(x => ({ ...x, cover: res.url, coverPath: res.path })); } catch (e) { toast(e.message, 'bad'); } };
+  const upload = async f0 => {   // optimised like every photograph (new JPEG, no metadata)
+    try { const f = await optimiseImage(f0); const fd = new FormData(); fd.append('file', f, f.name); const res = await api.upload('/api/records/assets/covers', fd); set(x => ({ ...x, cover: res.url, coverPath: res.path })); } catch (e) { toast(e.message, 'bad'); } };
   return <div className="a-field">Cover photograph <div className="a-cover">{r.cover ? <img src={r.cover} alt="Current cover photograph" /> : <span className="a-cover-none"><Ic n="image" s={20} /></span>}
     <div className="a-cover-a"><label className="a-btn ghost sm"><Ic n="upload" s={15} />{r.cover ? 'Replace' : 'Upload'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => e.target.files[0] && upload(e.target.files[0])} /></label>
       {approved.length > 0 && <button type="button" className="a-btn ghost sm" onClick={() => setPick(true)}><Ic n="photos" s={15} />Choose from photos</button>}

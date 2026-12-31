@@ -1,0 +1,28 @@
+-- NOT run by the migration utility. For the DBA, when a separate least-privilege runtime account is approved.
+--
+-- Today the application connects as the table owner SLIC_MARKETING (CREATE SESSION, CREATE TABLE, CREATE SEQUENCE; 500 MB on
+-- USERS). Recommended for UAT / production: keep SLIC_MARKETING as the schema owner used only for DDL and the one-time
+-- migration, and run the application as a separate account that can only read and write the GALLERY_ rows:
+--
+--   CREATE USER SLIC_GALLERIES_APP IDENTIFIED BY "<from the secrets store>";
+--   GRANT CREATE SESSION TO SLIC_GALLERIES_APP;
+--   -- then, as SLIC_MARKETING:
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_REGION_BRANCH  TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_DEPARTMENTS    TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON GALLERY_CATEGORIES TO SLIC_GALLERIES_APP;   -- unused categories can be deleted
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_SETTINGS       TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_EMPLOYEES      TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_ADMIN_USERS    TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_EVENTS         TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_COMPETITIONS   TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_EVENT_SUBMISSIONS    TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_INTERNAL_SUBMISSIONS TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_OPEN_SUBMISSIONS     TO SLIC_GALLERIES_APP;
+--   GRANT SELECT, INSERT ON GALLERY_REVIEW_HISTORY        TO SLIC_GALLERIES_APP;   -- append-only
+--   GRANT SELECT, INSERT ON GALLERY_ADMIN_AUDIT           TO SLIC_GALLERIES_APP;   -- append-only: no UPDATE / DELETE
+--   GRANT SELECT, INSERT, UPDATE ON GALLERY_WEBSITE_CONTENT TO SLIC_GALLERIES_APP;
+--   GRANT SELECT ON SEQ_GALLERY_CATEGORIES TO SLIC_GALLERIES_APP;   -- and every other SEQ_GALLERY_* sequence
+--
+-- The runtime account then sets CURRENT_SCHEMA = SLIC_MARKETING on connect (DataStorage:OracleSchema, see docs/deployment.md)
+-- and needs no CREATE TABLE, DROP, DBA or other-schema privileges. The read-only database-link queries used by the branch
+-- directory (BAU.SLIC_BRANCH_LIST@LIVE, BAU.SM_RSM_EPF@LIVE) need the same access the current account has today.

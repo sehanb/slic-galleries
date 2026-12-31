@@ -6,6 +6,9 @@ competitions), the Admin Portal, the Employee Upload Portal and open-competition
 The application is **React (Vite)** with an **ASP.NET Core .NET 8 Web API** (migration record: [docs/migration-checklist.md](docs/migration-checklist.md)).
 The former static HTML/JavaScript implementation is kept only in git history at the tag `pre-react-baseline`.
 
+All business data is in **Oracle** (schema `SLIC_MARKETING`): tables, migration utility, cut-over, rollback and backup in
+[database/README.md](database/README.md). The former JSON files are archived outside the repository.
+
 ## Stack
 
 - Frontend: React 18, JavaScript, Vite, React Router; the existing CSS (`css/`); one shared Canvas photo editor
@@ -29,7 +32,7 @@ dotnet run --project backend/SLIC.Galleries.Api
 cd frontend; npm install; npm run dev
 ```
 
-Development sign-in uses the made-up identities in `data/GALLERY_AUTH_DEV.json` (password `Test@2026`; one-time codes are
+Development sign-in uses the made-up identities in `dev/GALLERY_AUTH_DEV.json` (password `Test@2026`; one-time codes are
 returned by the API instead of being sent). It works only when `ASPNETCORE_ENVIRONMENT=Development`.
 
 ## Configuration
@@ -38,8 +41,8 @@ returned by the API instead of being sent). It works only when `ASPNETCORE_ENVIR
 
 | Setting | Default | |
 |---|---|---|
-| `DataStorage:Provider` | `Json` | `Oracle` is not implemented yet |
-| `DataStorage:JsonDirectory` | `../../data` | relative to the API folder, or absolute |
+| `ConnectionStrings:OracleConnectionDev` / `OracleConnectionProd` | — | never in this file: `appsettings.secrets.local.json` (local, git-ignored) or server environment variables |
+| `DataStorage:OracleSchema` | `SLIC_MARKETING` | application schema (a least-privilege runtime account switches to it) |
 | `ImageStorage:RootDirectory` | `../../images` | |
 
 ## Build and test
@@ -47,9 +50,9 @@ returned by the API instead of being sent). It works only when `ASPNETCORE_ENVIR
 ```powershell
 cd frontend; npm run build; npm test               # build goes to backend/SLIC.Galleries.Api/wwwroot
 dotnet build SLIC.Galleries.sln
-dotnet test SLIC.Galleries.sln                     # 15 tests: JSON tables, workflows, archive, judging, results
-node tools/validate.mjs                            # data ↔ photograph folders ↔ schema consistency (read-only)
-node tests/run-regression.mjs                      # API + browser regression on a scratch copy (see tests/README.md)
+dotnet test SLIC.Galleries.sln                     # 19 tests: workflows, archive, judging, results, image policy
+node tests/run-regression.mjs --oracle-test-schema # API + browser regression on the Oracle test schema (tests/README.md)
+powershell -File tools\publish.ps1                 # production package → publish\app (docs/deployment.md)
 ```
 
 ## Main routes

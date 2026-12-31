@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using SLIC.Galleries.Api.Data.Contracts;
+using SLIC.Galleries.Api.Data;
 using SLIC.Galleries.Api.Helpers;
 using SLIC.Galleries.Api.Models;
 
@@ -13,21 +14,32 @@ namespace SLIC.Galleries.Api.Services;
    so a gallery page is a filter + sort + one page of results, not a scan of folders or tables.
    Gallery order = sort key, then a hash of (seed, photo id): the same seed always gives the same order, so pages never overlap
    and a visit's shuffle stays stable while filtering (the seed is chosen by the page, once per visit). */
-public sealed class PublicService
+public sealed partial class PublicService
 {
     private readonly IGalleryData _db;
     private readonly ImageStorage _images;
     private readonly OrganisationService _org;
     private volatile Index? _index;
-    private readonly SemaphoreSlim _build = new(1, 1);
+    private readonly SemaphoreSlim _build = new(1, 1);   // one rebuild at a time: a burst of visitors waits for it instead of repeating it
+    private long _generation = 1;
+
+    /* Only changes to what the public site shows invalidate it — not sign-ins, audit rows, review history or admin accounts. */
+    private static readonly HashSet<string> PublicTables = new()
+    {
+        GalleryTables.Events, GalleryTables.Competitions, GalleryTables.EventSubmissions, GalleryTables.InternalSubmissions, GalleryTables.OpenSubmissions,
+        GalleryTables.WebsiteContent, GalleryTables.Categories, GalleryTables.RegionBranch, GalleryTables.Departments, GalleryTables.Settings
+    };
 
     public PublicService(IGalleryData db, ImageStorage images, OrganisationService org)
     {
         _db = db; _images = images; _org = org;
-        db.Changed += _ => Invalidate();
+        db.Changed += t => { if (t.Overlaps(PublicTables)) Invalidate(); };   // raised after the commit
     }
 
-    public void Invalidate() { _index = null; _images.Invalidate(); }
+    /// <summary>Changes whenever published content may have changed; public responses use it as their ETag (see PublicCacheAttribute).</summary>
+    public long Generation => Interlocked.Read(ref _generation);
+
+    public void Invalidate() { Interlocked.Increment(ref _generation); _index = null; _images.Invalidate(); }
 
     public static string MediaUrl(string relativePath) => "/media/" + relativePath["images/".Length..];
     public static string ThumbUrl(string relativePath) => MediaUrl(ImageStorage.Thumb(relativePath));
@@ -50,6 +62,7 @@ public sealed class PublicService
         try
         {
             if (_index is { } again) return again;
+            var gen = Generation;   // an index built from data that changed meanwhile is returned once but never kept
             var events = await _db.EventsAsync();
             var comps = await _db.CompetitionsAsync();
             var employees = (await _db.EmployeesAsync()).ToDictionary(e => e.EpfNo, e => e.EmployeeName);
@@ -82,7 +95,9 @@ public sealed class PublicService
                     }
                 }
             }
-            return _index = new Index { Published = published, Photos = photos, ByRecord = photos.ToLookup(p => p.RecordId) };
+            var built = new Index { Published = published, Photos = photos, ByRecord = photos.ToLookup(p => p.RecordId) };
+            if (gen == Generation) _index = built;
+            return built;
         }
         finally { _build.Release(); }
     }
@@ -120,15 +135,30 @@ public sealed class PublicService
         return EventDto(e, ix, cats);
     }
 
-    private static object EventDto(GalleryEvent e, Index ix, Dictionary<int, string> cats)
+    /* The listing-card image of an event / competition: 1. the Cover photograph chosen in its Details — an uploaded cover
+       (images/covers/, public) or one of its own approved, published photographs; 2. otherwise the record's first approved
+       photograph; 3. otherwise null (the pages show their branded placeholder). A cover that is missing on disk or no longer
+       approved is never returned (no broken or unapproved image). Independent of the header image and of slider images. */
+    private (string? url, string? thumb) CoverOf(GalleryRecord r, List<Photo> photos)
+    {
+        if (r.CoverImagePath is { Length: > 0 } c)
+        {
+            if (c.StartsWith("images/covers/") && _images.Exists(c))
+                return (MediaUrl(c), _images.Exists(ImageStorage.Thumb(c)) ? ThumbUrl(c) : MediaUrl(c));
+            if (photos.Any(p => p.Path == c)) return (MediaUrl(c), ThumbUrl(c));
+        }
+        return photos.Count > 0 ? (MediaUrl(photos[^1].Path), ThumbUrl(photos[^1].Path)) : (null, null);
+    }
+
+    private object EventDto(GalleryEvent e, Index ix, Dictionary<int, string> cats)
     {
         var photos = ix.ByRecord[e.EventId].ToList();
-        var cover = e.CoverImagePath ?? (photos.Count > 0 ? photos[^1].Path : null);
+        var (cover, coverThumb) = CoverOf(e, photos);
         return new
         {
             id = e.EventId, slug = e.Slug, name = e.EventName, description = e.Description, year = YearOf(e),
             start_date = e.EventStartDate, end_date = e.EventEndDate, category = e.CategoryId is int c ? cats.GetValueOrDefault(c) : null,
-            cover = cover is { } p ? MediaUrl(p) : null, cover_thumb = cover is { } q ? ThumbUrl(q) : null, banner = e.BannerImagePath is { } b ? MediaUrl(b) : null,
+            cover, cover_thumb = coverThumb, banner = e.BannerImagePath is { } b ? MediaUrl(b) : null,
             submission_start_at = e.SubmissionStartAt, submission_end_at = e.SubmissionEndAt, submission_status = RecordRules.SubmissionStatus(e),
             published_at = e.PublishedAt, photo_count = photos.Count, branch_count = photos.Select(p => p.BranchId).Where(x => x != null).Distinct().Count(),
             photo_categories = photos.Select((p, i) => (p, i)).OrderBy(x => x.p.SubmissionId).ThenBy(x => x.i).Select(x => x.p.CategoryName).Where(n => n != null).Distinct(),   // order of appearance in the data has_featured = photos.Any(p => p.Featured),
@@ -153,28 +183,72 @@ public sealed class PublicService
 
     /* ---------------- photographs (galleries, branch explorer, search) ---------------- */
     public sealed record PhotoQuery(string? Event, int? Year, string? Branch, string? Region, string? Department, string? Category, string? Q,
-        int Offset = 0, int Limit = 40, string? Sort = null, string? Seed = null, bool Featured = false, string? CategoryName = null);
+        int Offset = 0, int Limit = 40, string? Sort = null, string? Seed = null, bool Featured = false, string? CategoryName = null, string? Source = null);
+
+    /* Which published collections the main Gallery shows (Admin › Settings › Public Gallery Settings): events always, internal /
+       open competitions when included. Only approved photographs of published records are ever in the index. */
+    private async Task<HashSet<SubmissionKind>> GalleryKindsAsync()
+    {
+        var s = await _db.SettingsAsync(); var k = new HashSet<SubmissionKind> { SubmissionKind.Event };
+        if (SettingKeys.Bool(s, SettingKeys.IncludeInternalInGallery)) k.Add(SubmissionKind.Internal);
+        if (SettingKeys.Bool(s, SettingKeys.IncludeOpenInGallery)) k.Add(SubmissionKind.Open);
+        return k;
+    }
+    private static SubmissionKind? SourceKind(string? s) => s switch { "events" => SubmissionKind.Event, "internal" => SubmissionKind.Internal, "open" => SubmissionKind.Open, _ => null };
+    private static bool Listed(GalleryRecord r) => ((r.AppearanceSettingsJson["listing"]?["visibility"]?.ToString()) ?? "public") == "public";
+
+    /// <summary>What the public navigation and Gallery filters need, from the cached index (no extra queries): which kinds of
+    /// published, publicly listed records exist, and how many Gallery photographs each enabled source has.</summary>
+    public async Task<object> NavigationAsync()
+    {
+        var ix = await IndexAsync(); var kinds = await GalleryKindsAsync();
+        bool Any(SubmissionKind k) => ix.Published.Any(r => r.Kind == k && Listed(r));
+        return new
+        {
+            events = Any(SubmissionKind.Event), open_competitions = Any(SubmissionKind.Open), internal_competitions = Any(SubmissionKind.Internal),
+            gallery_sources = new[] { (SubmissionKind.Event, "events"), (SubmissionKind.Internal, "internal"), (SubmissionKind.Open, "open") }
+                .Where(x => kinds.Contains(x.Item1)).ToDictionary(x => x.Item2, x => ix.Photos.Count(p => p.Kind == x.Item1))
+        };
+    }
+
+    /* A visit pages through one ordering (filters + sort + seed): it is computed once and kept, bounded, until public content
+       changes — later pages are a slice, not a new sort of the whole gallery. */
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long gen, Lazy<Task<List<Photo>>> list)> _orders = new();
+    private const int MaxOrders = 300;
 
     public async Task<object> PhotosAsync(PhotoQuery q)
     {
         var ix = await IndexAsync();
-        var list = Sorted(await FilterAsync(ix, q), q.Sort, q.Seed);
+        var gen = Generation;
+        var kinds = await GalleryKindsAsync();
+        var key = string.Join("|", q.Event, q.Year, q.Branch, q.Region, q.Department, q.Category, q.Q, q.Sort, q.Seed, q.Featured, q.CategoryName, q.Source, string.Join(",", kinds.OrderBy(k => k)));
+        if (_orders.Count >= MaxOrders) _orders.Clear();   // bounded: rebuilt on demand
+        var entry = _orders.AddOrUpdate(key, _ => (gen, new Lazy<Task<List<Photo>>>(async () => Sorted(await FilterAsync(ix, q), q.Sort, q.Seed))),
+            (_, old) => old.gen == gen ? old : (gen, new Lazy<Task<List<Photo>>>(async () => Sorted(await FilterAsync(ix, q), q.Sort, q.Seed))));
+        var list = await entry.list.Value;
         var limit = Math.Clamp(q.Limit, 1, 100);
         var offset = Math.Max(0, q.Offset);
-        return new { total = list.Count, offset, limit, photos = list.Skip(offset).Take(limit).Select(PhotoDto) };
+        var slugs = ix.Published.ToDictionary(r => (r.Kind, r.Id), r => r.Slug);
+        return new { total = list.Count, offset, limit, photos = list.Skip(offset).Take(limit).Select(p => PhotoDto(p, slugs.GetValueOrDefault((p.Kind, p.RecordId)))) };
     }
 
+    /// <summary>Same order as before (primary key, then the seeded hash, then the id), computed with the keys calculated once
+    /// per photograph and one array sort.</summary>
     private static List<Photo> Sorted(List<Photo> list, string? sort, string? seed)
     {
         seed ??= "";
-        IOrderedEnumerable<Photo> o = sort switch
+        var n = list.Count; var ids = new string[n]; var h = new uint[n]; var idx = new int[n];
+        for (var i = 0; i < n; i++) { ids[i] = IdOf(list[i].FileName); h[i] = Hash(seed + ":" + ids[i]); idx[i] = i; }
+        Comparison<int> primary = sort switch
         {
-            "newest" => list.OrderByDescending(p => p.Year ?? 0),
-            "oldest" => list.OrderBy(p => p.Year ?? 0),
-            "event" => list.OrderBy(p => p.RecordName, StringComparer.OrdinalIgnoreCase),
-            _ => list.OrderByDescending(p => p.Featured)
+            "newest" => (a, b) => (list[b].Year ?? 0).CompareTo(list[a].Year ?? 0),
+            "oldest" => (a, b) => (list[a].Year ?? 0).CompareTo(list[b].Year ?? 0),
+            "event" => (a, b) => StringComparer.OrdinalIgnoreCase.Compare(list[a].RecordName, list[b].RecordName),
+            _ => (a, b) => list[b].Featured.CompareTo(list[a].Featured)
         };
-        return o.ThenBy(p => Hash(seed + ":" + IdOf(p.FileName))).ThenBy(p => IdOf(p.FileName), StringComparer.Ordinal).ToList();
+        Array.Sort(idx, (a, b) => { var c = primary(a, b); if (c != 0) return c; c = h[a].CompareTo(h[b]); if (c != 0) return c; c = string.CompareOrdinal(ids[a], ids[b]); return c != 0 ? c : a.CompareTo(b); });   // last: original position (as the stable LINQ sort did)
+        var result = new List<Photo>(n); foreach (var i in idx) result.Add(list[i]);
+        return result;
     }
 
     /// <summary>Photograph counts per branch, department and event for the current filters (the filter panels show these).</summary>
@@ -188,6 +262,7 @@ public sealed class PublicService
         {
             total = (await FilterAsync(ix, q)).Count, all_events = byEvent.Count, all_branches = byBranch.Count, all_departments = byDept.Count,
             events = byEvent.GroupBy(p => p.RecordId).ToDictionary(g => g.Key, g => g.Count()),
+            sources = (await FilterAsync(ix, q with { Source = null })).GroupBy(p => p.Kind switch { SubmissionKind.Event => "events", SubmissionKind.Open => "open", _ => "internal" }).ToDictionary(g => g.Key, g => g.Count()),
             branches = byBranch.Where(p => p.BranchId != null).GroupBy(p => p.BranchId!).ToDictionary(g => g.Key, g => g.Count()),
             departments = byDept.Where(p => p.DepartmentId != null).GroupBy(p => p.DepartmentId!).ToDictionary(g => g.Key, g => g.Count())
         };
@@ -206,7 +281,9 @@ public sealed class PublicService
 
     private async Task<List<Photo>> FilterAsync(Index ix, PhotoQuery q)
     {
-        IEnumerable<Photo> p = q.Event is { Length: > 0 } ev ? ix.ByRecord[ev] : ix.Photos.Where(x => x.Kind == SubmissionKind.Event);
+        // one record (event filter), or every enabled Gallery source (narrowed to one source when chosen)
+        var kinds = await GalleryKindsAsync(); var only = SourceKind(q.Source);
+        IEnumerable<Photo> p = q.Event is { Length: > 0 } ev ? ix.ByRecord[ev] : ix.Photos.Where(x => kinds.Contains(x.Kind) && (only == null || x.Kind == only));
         if (q.Year != null) p = p.Where(x => x.Year == q.Year);
         if (q.Branch is { Length: > 0 } br) p = p.Where(x => x.BranchId == br);
         if (q.Region != null) { var ids = await _org.BranchIdsOfRegionAsync(q.Region); p = p.Where(x => x.BranchId != null && ids.Contains(x.BranchId)); }
@@ -226,9 +303,9 @@ public sealed class PublicService
         return p.ToList();
     }
 
-    private static object PhotoDto(Photo p) => new
+    private static object PhotoDto(Photo p, string? slug = null) => new
     {
-        id = IdOf(p.FileName), record_id = p.RecordId, event_name = p.RecordName, url = MediaUrl(p.Path), thumb = ThumbUrl(p.Path),
+        id = IdOf(p.FileName), record_id = p.RecordId, record_slug = slug, kind = p.Kind == SubmissionKind.Event ? "event" : p.Kind.ToString().ToLowerInvariant(), event_name = p.RecordName, url = MediaUrl(p.Path), thumb = ThumbUrl(p.Path),
         caption = p.Caption, category_id = p.CategoryId, category = p.CategoryName, width = p.Width, height = p.Height,
         branch_id = p.BranchId, department_id = p.DepartmentId, featured = p.Featured
     };
@@ -253,16 +330,16 @@ public sealed class PublicService
     private static Competition Published(Index ix, string slugOrId) =>
         ix.Published.OfType<Competition>().FirstOrDefault(x => x.Slug == slugOrId || x.CompetitionId == slugOrId) ?? throw new ApiException(404, "Competition not found");
 
-    private static object CompetitionDto(Competition c, Index ix, Dictionary<int, string> cats)
+    private object CompetitionDto(Competition c, Index ix, Dictionary<int, string> cats)
     {
         var entries = ix.ByRecord[c.CompetitionId].ToList();
         var visible = entries.Select(p => (p.SubmissionId, p.FileName)).ToHashSet();
-        var cover = c.CoverImagePath != null && entries.Any(p => p.Path == c.CoverImagePath) ? c.CoverImagePath : entries.Count > 0 ? entries[^1].Path : null;
+        var (cover, coverThumb) = CoverOf(c, entries);
         return new
         {
             id = c.CompetitionId, slug = c.Slug, type = c.CompetitionType.ToLowerInvariant(), name = c.CompetitionName, description = c.Description,
             category = c.CategoryId is int k ? cats.GetValueOrDefault(k) : null, start_date = c.CompetitionStartDate, end_date = c.CompetitionEndDate,
-            cover = cover is { } p ? MediaUrl(p) : null, cover_thumb = cover is { } q ? ThumbUrl(q) : null, banner = c.BannerImagePath is { } b ? MediaUrl(b) : null,
+            cover, cover_thumb = coverThumb, banner = c.BannerImagePath is { } b ? MediaUrl(b) : null,
             submission_start_at = c.SubmissionStartAt, submission_end_at = c.SubmissionEndAt, submission_status = RecordRules.SubmissionStatus(c),
             entry_count = entries.Count, winner_count = c.ResultsPublic ? c.WinnersJson.Count(w => visible.Contains((w.SubmissionId, w.FileName))) : 0,
             results_public = c.ResultsPublic, award_groups = c.JudgingSettingsJson["award_groups"], appearance = c.AppearanceSettingsJson, submission_settings = PublicSubmissionSettings(c)
@@ -328,7 +405,26 @@ public sealed class PublicService
         ["HOME"] = "images/website-sliders/home", ["OPEN_COMPETITIONS"] = "images/website-sliders/open-competitions",
         ["INTERNAL_COMPETITIONS"] = "images/website-sliders/internal-competitions"
     };
-    public sealed record SlidePhoto(string Id, string Url, string Thumb, string Label);
+    public sealed record SlidePhoto(string Id, string Url, string Thumb, string Label, string? Award = null, string? Name = null, string? Category = null, int? Width = null, int? Height = null);
+
+    /* One slider entry's settings (featured_content_json.slides[i]); missing values fall back to the page's slider settings, so
+       older entries keep one slide. Same limits as ContentService.ValidateSlides. */
+    public sealed record SlideOpts(int Count, int PerSlide, int? DurationMs, bool Shuffle, string Source);
+    public static SlideOpts SlideOptions(JsonObject sl, JsonObject S, SubmissionKind kind)
+    {
+        static string? Str(JsonObject o, string k) => o[k] is JsonValue v ? v.ToString() : null;
+        static int Int(JsonObject o, string k) => int.TryParse(Str(o, k), out var v) ? v : 0;
+        bool Flag(string k) => !(S[k] is JsonValue v && v.TryGetValue<bool>(out var b) && !b);
+        var per = Math.Clamp(Int(sl, "layout") > 0 ? Int(sl, "layout") : Int(S, "max_photos") > 0 ? Int(S, "max_photos") : 9, 1, 9);
+        var count = Math.Clamp(Int(sl, "slide_count") > 0 ? Int(sl, "slide_count") : 1, 1, 5);
+        int? dur = Int(sl, "duration") is var d and >= 3000 and <= 30000 ? d : null;
+        var shuffle = sl["shuffle"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) ? sb : Str(S, "selection") == "RANDOM";
+        // events: approved photographs; competitions: the entry's source, or (older entries) the page's winner / approved switches
+        var source = kind == SubmissionKind.Event ? (Flag("include_approved") ? "approved" : "none")
+            : Str(sl, "photo_source") is var ps && ps is "winners" or "others" or "all" ? ps
+            : Flag("include_winners") && Flag("include_approved") ? "all" : Flag("include_winners") ? "winners" : Flag("include_approved") ? "approved" : "none";
+        return new SlideOpts(count, per, dur, shuffle, source);
+    }
     private static readonly Dictionary<SubmissionKind, string> PageOf = new() { [SubmissionKind.Open] = "OPEN_COMPETITIONS", [SubmissionKind.Internal] = "INTERNAL_COMPETITIONS" };
 
     /// <summary>A page's public configuration plus its slides resolved to photographs (only the configured number per slide).</summary>
@@ -370,10 +466,21 @@ public sealed class PublicService
             if (rec == null && Skip("Not published")) continue;
             var photos = ix.ByRecord[rec.Id].ToList();
             var byFile = photos.GroupBy(p => p.FileName).ToDictionary(g => g.Key, g => g.First());
-            var wins = rec is Competition c ? c.WinnersJson.Where(w => byFile.ContainsKey(w.FileName)).ToList() : new List<Winner>();
-            string LabelOf(Photo p) => rec is Competition ? wins.FirstOrDefault(w => w.FileName == p.FileName)?.AwardName ?? "" : p.Caption ?? "";
-            int.TryParse(Str(sl, "layout"), out var layout); int.TryParse(Str(S, "max_photos"), out var maxPhotos);
-            var max = Math.Clamp(layout > 0 ? layout : maxPhotos > 0 ? maxPhotos : 9, 1, 9);
+            // confirmed winners only (results public), in winners_json order (= ranking / display order)
+            // matched by (submission, file) — the photograph's stable identity — never by name or file name alone
+            var byRef = photos.GroupBy(p => (p.SubmissionId, p.FileName)).ToDictionary(g => g.Key, g => g.First());
+            var wins = rec is Competition c && c.ResultsPublic ? c.WinnersJson.Where(w => byRef.ContainsKey((w.SubmissionId, w.FileName))).ToList() : new List<Winner>();
+            var winBy = wins.GroupBy(w => (w.SubmissionId, w.FileName)).ToDictionary(g => g.Key, g => g.First());
+            var cats = RecordRules.ActiveCategories(rec).GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First().Name);
+            SlidePhoto Make(Photo p)
+            {
+                winBy.TryGetValue((p.SubmissionId, p.FileName), out var w);
+                var cid = w?.CategoryId?.ToString() ?? p.CategoryId;
+                return new SlidePhoto(IdOf(p.FileName), MediaUrl(p.Path), ThumbUrl(p.Path), rec is Competition ? w?.AwardName ?? "" : p.Caption ?? "",
+                    w?.AwardName is { Length: > 0 } an ? an : null, w != null && p.Label is { Length: > 0 } nm ? nm : null,
+                    w != null && cid != null && cats.TryGetValue(cid, out var cn) && cn.Length > 0 ? cn : null, p.Width, p.Height);
+            }
+            var o = SlideOptions(sl, S, rec.Kind);
 
             List<SlidePhoto> Pick(WebsiteContent r) => r.SliderImagesJson.Select(i =>
             {
@@ -381,25 +488,45 @@ public sealed class PublicService
                     return i.Extra?.TryGetValue("slide_id", out var sid) == true && sid.ToString() == Str(sl, "slide_id")
                         ? new SlidePhoto(IdOf(i.FileName), MediaUrl(SliderFolders[r.PageKey] + "/" + i.FileName), MediaUrl(SliderFolders[r.PageKey] + "/" + i.FileName), "") : null;
                 if (i.SourceId != rec.Id || i.SourceType != type || !byFile.TryGetValue(i.FileName, out var p)) return null;
-                if (i.Extra?.TryGetValue("selected_as", out var sa) == true && sa.ToString() == "WINNER" && wins.All(w => w.FileName != i.FileName)) return null;
-                return new SlidePhoto(IdOf(p.FileName), MediaUrl(p.Path), ThumbUrl(p.Path), LabelOf(p));
+                if (i.Extra?.TryGetValue("selected_as", out var sa) == true && sa.ToString() == "WINNER" && !winBy.ContainsKey((p.SubmissionId, p.FileName))) return null;
+                return Make(p);
             }).OfType<SlidePhoto>().ToList();
 
+            // manual choice (in its arranged order) first; otherwise the photograph source, winners first unless shuffled
             var files = Str(S, "mode") == "AUTO" ? new List<SlidePhoto>() : Pick(row);
             if (files.Count == 0 && Str(S, "mode") != "AUTO" && row.PageKey == "HOME" && rec.Kind != SubmissionKind.Event
                 && rows.FirstOrDefault(r => r.PageKey == PageOf[rec.Kind]) is { } own) files = Pick(own);
-            if (files.Count == 0)
+            var manual = files.Count > 0;
+            if (!manual)
             {
-                var newest = photos.Select(p => p.FileName);
-                var pool = (Flag("include_winners") ? wins.Select(w => w.FileName) : Enumerable.Empty<string>()).Concat(Flag("include_approved") ? newest : Enumerable.Empty<string>()).Distinct().ToList();
-                if (Str(S, "selection") == "RANDOM") pool = pool.OrderBy(_ => Random.Shared.Next()).ToList();   // shuffled once per load
-                files = pool.Select(f => new SlidePhoto(IdOf(f), MediaUrl(byFile[f].Path), ThumbUrl(byFile[f].Path), LabelOf(byFile[f]))).ToList();
+                var winP = wins.Select(w => byRef[(w.SubmissionId, w.FileName)]).Distinct().ToList();
+                IEnumerable<Photo> others = photos.Where(p => !winBy.ContainsKey((p.SubmissionId, p.FileName)));
+                var pool = (o.Source switch { "winners" => winP, "others" => others, "all" => winP.Concat(others), "approved" => photos, _ => Enumerable.Empty<Photo>() }).ToList();
+                // shuffled with a seed of the day and the slide: the same order for the whole visit (and cacheable), new each day
+                if (o.Shuffle) { var seed = today + ":" + sid + ":"; pool = pool.OrderBy(p => Hash(seed + p.FileName)).ThenBy(p => p.FileName, StringComparer.Ordinal).ToList(); }
+                files = pool.Select(Make).ToList();
             }
-            files = files.DistinctBy(x => x.Url).Take(max).ToList();
-            report?.TryAdd(sid, files.Count > 0 ? new { show = files.Count, error = (string?)null } : new { show = 0, error = (string?)"No photographs to show" });
-            if (files.Count > 0)
+            files = files.DistinctBy(x => x.Url).ToList();
+            var available = files.Count; var capacity = o.Count * o.PerSlide;
+            files = files.Take(capacity).ToList();
+            // non-empty slides only, the photographs spread evenly (every count 1–9 has its own collage layout)
+            var parts = (int)Math.Ceiling(files.Count / (double)o.PerSlide); var at = 0;
+            report?.TryAdd(sid, files.Count > 0
+                ? new { show = files.Count, slides = parts, available, capacity, manual, error = (string?)null }
+                : new { show = 0, slides = 0, available, capacity, manual, error = (string?)(o.Source switch { "winners" => "No confirmed winning photographs", "others" => "No other approved photographs", _ => "No photographs to show" }) });
+            // custom slider header image (this page's slider folder; independent of the record's own header image)
+            var headerImage = Str(sl, "header") == "image" && Str(sl, "header_source") == "custom" && Str(sl, "header_image") is { Length: > 0 } hi
+                && _images.Exists(SliderFolders[row.PageKey] + "/" + hi) ? MediaUrl(SliderFolders[row.PageKey] + "/" + hi) : null;
+            for (var k = 0; k < parts; k++)
+            {
+                var size = files.Count / parts + (k < files.Count % parts ? 1 : 0);
                 slides.Add(new { slide = sl, source_type = type, source_id = id, kind = rec.Kind == SubmissionKind.Event ? "event" : rec.Kind.ToString().ToLowerInvariant(),
-                    interval_ms = sl["duration"] ?? S["interval_ms"], photos = files });
+                    interval_ms = o.DurationMs is int d ? JsonValue.Create(d) : S["interval_ms"]?.DeepClone(), part = k + 1, parts, header_image = headerImage,
+                    // the collage display style (entry, else page default; null = the record's usual look) and whether tiles may be
+                    // matched to photograph shapes (only when the order is not fixed: shuffled automatic selection)
+                    photo_display = Str(sl, "photo_display") ?? Str(S, "photo_display"), arrange = !manual && o.Shuffle, photos = files.Skip(at).Take(size).ToList() });
+                at += size;
+            }
         }
         return slides;
     }

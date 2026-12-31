@@ -5,21 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SLIC General Galleries</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700;1,800;1,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/media/branding/slic-logo.png">
   <link rel="apple-touch-icon" href="/media/branding/slic-logo.png">
-  <style>/* first-visit loader before the app's code arrives (same look as components/Loading.jsx BrandLoader); appears after 250ms */
-    .brand-loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(110deg,#EAF6FC 0%,#F7FAFC 60%,#FFF4F6 100%);animation:blIn .3s ease .25s both}
-    .bl-in{display:flex;flex-direction:column;align-items:center;gap:14px}.bl-in img{height:88px;width:auto}.bl-in .bl-anniv{height:40px}
-    .bl-line{position:relative;width:140px;height:3px;border-radius:3px;background:#D5E8EE;overflow:hidden}
-    .bl-line i{position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#00A5B5,#146C91);animation:rlMove 1.1s ease-in-out infinite}
+  <style>/* THE single branded loading screen (src/boot.js controls it): shown at once, OUTSIDE #app, so React never replaces
+       it — the app, its code and the homepage load and render underneath; it fades straight into the page when the homepage is
+       ready (≈1 s on the first visit, at most 3 s) or as soon as any other page has rendered. Same branding as
+       components/AnniversaryBranding.jsx: official logo | gold anniversary number (text) | two-row slogan. */
+    #boot{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#F6FBFC 60%,#EAF5F8 100%);transition:opacity .4s ease,visibility .4s}
+    #boot.out{opacity:0;visibility:hidden;pointer-events:none}
+    .pl-lock{display:inline-flex;align-items:center;gap:20px;font-size:96px;animation:plIn .55s cubic-bezier(.2,.75,.25,1) both}
+    .pl-lock img{height:1em;width:auto;animation:plGlow 1.6s ease-in-out .3s infinite alternate}
+    .pl-sep{width:1px;align-self:stretch;margin:4px 0;background:linear-gradient(180deg,transparent,#99CDD1,transparent)}
+    .pl-anb{display:inline-flex;align-items:center;gap:.16em;white-space:nowrap}
+    .pl-n{--anb-num:1.38em;--anb-dy:.012em;display:block;flex:none;font:600 var(--anb-num)/1 "DM Sans",Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.06em;position:relative;top:var(--anb-dy);
+      color:#C49A3A;background:linear-gradient(100deg,#C49A3A 0%,#C49A3A 40%,#F3DE9A 50%,#C49A3A 60%,#C49A3A 100%);background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+      animation:plShine 1.6s ease-in-out .35s infinite}
+    .pl-s{display:flex;flex-direction:column;gap:.04em;font:800 .235em/1.1 "DM Sans",system-ui,sans-serif;letter-spacing:0;color:#00ACBA}.pl-s b{color:#EF4B5C;font-weight:800}
     .bl-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    @keyframes blIn{from{opacity:0}to{opacity:1}}@keyframes rlMove{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
-    @media (prefers-reduced-motion:reduce){.bl-line i{animation-duration:2.4s}}
+    .bl-fail{display:none;position:absolute;left:0;right:0;bottom:22%;font:500 14px "DM Sans",system-ui,sans-serif;color:#24414D;text-align:center}.bl-fail a{color:#087C9A;font-weight:600}
+    #boot.failed .bl-fail{display:block}
+    @media (max-width:600px){.pl-lock{gap:10px;font-size:50px}}@media (max-width:360px){.pl-lock{gap:8px;font-size:42px}}
+    @keyframes plIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+    @keyframes plGlow{from{filter:drop-shadow(0 0 8px rgba(0,165,181,.18))}to{filter:drop-shadow(0 0 20px rgba(0,165,181,.38))}}
+    @keyframes plShine{0%{background-position:120% 0}70%,100%{background-position:-20% 0}}
+    @media (prefers-reduced-motion:reduce){.pl-lock,.pl-lock img,.pl-n{animation:none}#boot{transition:opacity .15s linear}}
   </style>
 </head>
 <body>
-  <div id="app"><div class="brand-loader" role="status" aria-live="polite"><div class="bl-in"><img src="/media/branding/slic-logo.png" alt="SLIC General" width="120" height="88"><img class="bl-anniv" src="/media/branding/anniv65.png" alt="" aria-hidden="true"><span class="bl-line" aria-hidden="true"><i></i></span><span class="bl-vh">Loading…</span></div></div></div>
+  <div id="boot" role="status" aria-live="polite"><span class="pl-lock"><img src="/media/branding/slic-logo.png" alt="SLIC General" width="122" height="96"><span class="pl-sep"></span><span class="pl-anb" aria-hidden="true"><span class="pl-n" id="pl-n">65</span><span class="pl-s"><span>YEARS OF SRI LANKA</span><span>INSURANCE <b>GENERAL</b></span></span></span></span><span class="bl-fail">The website is taking longer than expected. <a href="">Reload the page</a></span><span class="bl-vh">Loading SLIC General Galleries…</span></div>
+  <div id="app"></div>
+  <script>
+    /* the anniversary number, by the same rule as src/utils/anniversary.js (Sri Lanka year − 1962, never below 65) */
+    (function () { var y; try { y = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', year: 'numeric' }).format(new Date()); } catch (e) { y = new Date().getFullYear(); }
+      document.getElementById('pl-n').textContent = Math.max(65, y - 1962);
+      /* fail-safe: if the app's code never starts (network / script error), offer a reload instead of an endless loader */
+      setTimeout(function () { var l = document.getElementById('boot'); if (l && !document.getElementById('app').firstChild) l.className += ' failed'; }, 10000); })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

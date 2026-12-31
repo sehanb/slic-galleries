@@ -18,7 +18,7 @@ export function orgReady(p, v, dir) {
   return !!b && (b.region_name ? true : !!v.dept);
 }
 
-function Searchable({ label, req, value, opts, onChange, placeholder, extra, disabled }) {
+export function Searchable({ label, req, value, opts, onChange, placeholder, extra, disabled }) {
   const [q, setQ] = useState('');
   const shown = opts.filter(o => !q || o[1].toLowerCase().includes(q.toLowerCase()) || o[0] === value);
   return <div className="om-f"><span className="om-l">{label}{req && <i className="req"> *</i>}{extra}</span>

@@ -1,0 +1,67 @@
+[
+  {
+    "review_id": 1,
+    "submission_type": "EVENT",
+    "submission_id": 1058,
+    "file_name": "1058_001.jpg",
+    "review_type": "APPROVAL",
+    "review_level": 1,
+    "reviewer_id": "32575",
+    "decision": "APPROVED",
+    "score": null,
+    "remarks": null,
+    "reviewed_at": "2026-12-29T08:08:54+05:30"
+  },
+  {
+    "review_id": 2,
+    "submission_type": "EVENT",
+    "submission_id": 1059,
+    "file_name": "1059_001.jpg",
+    "review_type": "APPROVAL",
+    "review_level": 1,
+    "reviewer_id": "32575",
+    "decision": "REJECTED",
+    "score": null,
+    "remarks": "Does not meet the submission rules",
+    "reviewed_at": "2026-12-29T08:09:04+05:30"
+  },
+  {
+    "review_id": 3,
+    "submission_type": "EVENT",
+    "submission_id": 1060,
+    "file_name": "1060_001.jpg",
+    "review_type": "APPROVAL",
+    "review_level": 1,
+    "reviewer_id": "32575",
+    "decision": "APPROVED",
+    "score": null,
+    "remarks": null,
+    "reviewed_at": "2026-12-29T08:09:05+05:30"
+  },
+  {
+    "review_id": 4,
+    "submission_type": "EVENT",
+    "submission_id": 1061,
+    "file_name": "1061_001.jpg",
+    "review_type": "APPROVAL",
+    "review_level": 1,
+    "reviewer_id": "32575",
+    "decision": "APPROVED",
+    "score": null,
+    "remarks": null,
+    "reviewed_at": "2026-12-29T08:09:06+05:30"
+  },
+  {
+    "review_id": 5,
+    "submission_type": "EVENT",
+    "submission_id": 1062,
+    "file_name": "1062_001.jpg",
+    "review_type": "APPROVAL",
+    "review_level": 1,
+    "reviewer_id": "32575",
+    "decision": "REJECTED",
+    "score": null,
+    "remarks": "Poor image quality",
+    "reviewed_at": "2026-12-29T08:09:09+05:30"
+  }
+]

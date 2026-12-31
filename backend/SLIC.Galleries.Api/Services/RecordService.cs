@@ -121,12 +121,12 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
     private static readonly string[] AuditFields = EditableColumns;
     private static readonly HashSet<string> AuditNested = new() { "participation_settings_json", "submission_settings_json", "approval_settings_json" };
     private static readonly HashSet<string> AuditOpaque = new() { "appearance_settings_json", "description" };
-    private static JsonObject Row(GalleryRecord r) => JsonSerializer.SerializeToNode(r, r.GetType(), Data.Json.JsonTables.Options)!.AsObject();
+    private static JsonObject Row(GalleryRecord r) => JsonSerializer.SerializeToNode(r, r.GetType(), Data.GalleryTables.Options)!.AsObject();
 
     /// <summary>Copies the editable columns present in the input onto the row (by their stored names).</summary>
     private void Apply(GalleryRecord r, JsonObject input)
     {
-        var row = JsonSerializer.SerializeToNode(r, r.GetType(), Data.Json.JsonTables.Options)!.AsObject();
+        var row = JsonSerializer.SerializeToNode(r, r.GetType(), Data.GalleryTables.Options)!.AsObject();
         foreach (var col in EditableColumns.Where(input.ContainsKey))
         {
             if (!row.ContainsKey(col)) continue;   // e.g. event_name on a competition
@@ -134,7 +134,7 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
             if (col.EndsWith("_image_path") && v?.ToString() is { Length: > 0 } p && !images.Exists(p)) throw new ApiException(400, $"{p} does not exist");
             row[col] = v;
         }
-        var updated = (GalleryRecord)row.Deserialize(r.GetType(), Data.Json.JsonTables.Options)!;
+        var updated = (GalleryRecord)row.Deserialize(r.GetType(), Data.GalleryTables.Options)!;
         foreach (var prop in r.GetType().GetProperties().Where(p => p.CanWrite)) prop.SetValue(r, prop.GetValue(updated));
     }
 
@@ -176,7 +176,12 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
         });
     }
 
-    /// <summary>Replaces winners_json: approved photographs of this competition only, no award assigned twice.</summary>
+    /// <summary>Replaces winners_json: approved photographs of this competition only, checked by WinnerRules (one award per entry,
+    /// the per-category limit, unique ranked positions only where the competition is ranked).</summary>
+    internal static Func<string, string> CategoryLabel(Competition c) => id =>
+        c.SubmissionSettingsJson?["categories"] is JsonArray cats && cats.OfType<JsonObject>().FirstOrDefault(x => x["id"]?.ToString() == id)?["name"]?.ToString() is { Length: > 0 } n ? n : id;
+
+    /// <summary>Replaces winners_json (see WinnerRules).</summary>
     public async Task<object> SetWinnersAsync(string id, List<Winner> winners, string? expectUpdatedAt, ClaimsPrincipal user)
     {
         Permissions.Require(user, "judge");
@@ -189,16 +194,18 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
             if (status == "confirmed" && c.WinnersJson.Count > 0 && !c.WinnersJson.Select(x => x.FileName + x.AwardName).SequenceEqual(winners.Select(x => x.FileName + x.AwardName)))
                 throw new ApiException(409, "Results are confirmed — reopen the results to change the winners");
             var subs = await w.SubmissionsOfAsync(c.Kind, c.Id);
-            var seen = new HashSet<string>();
+            var rules = WinnerRules.From(c.JudgingSettingsJson);
             foreach (var x in winners)
             {
                 var s = subs.FirstOrDefault(s => s.SubmissionId == x.SubmissionId);
                 if (s == null || !s.ApprovedImagesJson.Any(i => i.FileName == x.FileName)) throw new ApiException(409, $"{x.FileName} is not an approved photograph of this competition");
+                x.CategoryId ??= s.ApprovedImagesJson.First(i => i.FileName == x.FileName).CategoryId?.DeepClone();   // from the stored photograph when the client did not send it
                 if (string.IsNullOrWhiteSpace(x.AwardName)) throw new ApiException(400, "Every winner needs an award name");
-                foreach (var key in new[] { $"{x.SubmissionId}|{x.FileName}|{x.AwardName}", x.AwardRank != null ? $"rank|{x.AwardName}|{x.AwardRank}|{x.CategoryId}" : null })
-                    if (key != null && !seen.Add(key)) throw new ApiException(409, $"{x.AwardName} is assigned twice");
+                x.AwardName = x.AwardName.Trim();
+                x.AwardRank = WinnerRules.RankOf(rules, x.AwardName);   // a rank only for a ranked position; repeatable awards carry none
                 x.Extra = null;
             }
+            if (WinnerRules.Problems(winners, rules, CategoryLabel(c)) is { Count: > 0 } bad) throw new ApiException(409, string.Join(" ", bad));
             if (status != "confirmed") c.JudgingSettingsJson["results_status"] = winners.Count > 0 ? "draft" : "none";   // a saved selection is a draft until confirmed
             static string Key(Winner x) => $"{x.SubmissionId}|{x.FileName}|{x.AwardName}|{x.AwardRank}";
             var changed = !c.WinnersJson.Select(Key).SequenceEqual(winners.Select(Key));
@@ -223,13 +230,13 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
                 throw new ApiException(409, "A category with this name already exists");
             c.CategoryName = c.CategoryName.Trim();
             var old = (await w.CategoriesAsync()).FirstOrDefault(x => x.CategoryId == c.CategoryId && c.CategoryId != 0);
-            var oldRow = old == null ? null : JsonSerializer.SerializeToNode(old, Data.Json.JsonTables.Options)!.AsObject();
+            var oldRow = old == null ? null : JsonSerializer.SerializeToNode(old, Data.GalleryTables.Options)!.AsObject();
             await w.SaveCategoryAsync(c);
             if (oldRow == null)
                 await w.AddAuditAsync(AuditService.Entry(user, AuditModules.Settings, "CREATE_CATEGORY", c.CategoryId.ToString(), $"Created category \"{c.CategoryName}\""));
             else
             {
-                var d = AuditService.Diff(oldRow, JsonSerializer.SerializeToNode(c, Data.Json.JsonTables.Options)!.AsObject(), new[] { "category_name", "category_color", "category_icon", "display_order", "is_active" });
+                var d = AuditService.Diff(oldRow, JsonSerializer.SerializeToNode(c, Data.GalleryTables.Options)!.AsObject(), new[] { "category_name", "category_color", "category_icon", "display_order", "is_active" });
                 if (d.Count > 0) await w.AddAuditAsync(AuditService.Entry(user, AuditModules.Settings, "UPDATE_CATEGORY", c.CategoryId.ToString(), $"Updated category \"{c.CategoryName}\"", d));
             }
             return c;
@@ -254,7 +261,7 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
     /// <summary>The settings this administrator may see, as key → value (API credentials only for Super Administrators).</summary>
     public static Dictionary<string, string?> VisibleSettings(IEnumerable<GallerySetting> rows, ClaimsPrincipal user) =>
         SettingKeys.All.Where(k => user.IsSuperAdmin() || !SettingKeys.SuperAdminOnly.Contains(k))
-            .ToDictionary(k => k, k => rows.FirstOrDefault(r => r.SettingKey == k)?.SettingValue ?? (SettingKeys.Booleans.Contains(k) ? "true" : ""));
+            .ToDictionary(k => k, k => rows.FirstOrDefault(r => r.SettingKey == k)?.SettingValue ?? (SettingKeys.Booleans.Contains(k) ? (SettingKeys.DefaultOf(k) ? "true" : "false") : ""));
 
     /// <summary>Save some settings (key → value). Filters: "true" / "false"; API settings: Super Administrators only.</summary>
     public async Task<Dictionary<string, string?>> SaveSettingsAsync(Dictionary<string, string?> input, ClaimsPrincipal user)
@@ -330,8 +337,7 @@ public sealed class RecordService(IGalleryData db, ImageStorage images)
     {
         Permissions.Require(user, "edit");
         if (folder is not ("covers" or "banners")) throw new ApiException(400, "Unknown folder");
-        if (length <= 0 || length > images.Options.MaxUploadBytes) throw new ApiException(400, "The image is empty or too large");
-        var info = await ImageProbe.ReadAsync(content, ct) ?? throw new ApiException(400, "Only JPG, PNG or WebP images");
+        var info = images.CheckPhoto(await ImageProbe.ReadAsync(content, ct), length, folder == "banners" ? "header image" : "image", header: folder == "banners");
         var name = $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.{info.Extension}";
         await images.SaveAsync("images/" + folder, name, content, ct);
         return $"images/{folder}/{name}";

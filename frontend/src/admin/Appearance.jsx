@@ -1,3 +1,5 @@
+import { HeroBanner } from '../components/Heading.jsx';
+import { bannerOf } from '../public/data.js';
 import { useState } from 'react';
 import { api } from '../services/api.js';
 import { THEMES } from '../public/theme.js';
@@ -5,6 +7,7 @@ import { hiStyle } from '../utils/format.js';
 import { colours, lookTheme } from './model.js';
 import { publicUrl } from './Qr.jsx';
 import { Ic, useUi } from './ui.jsx';
+import { optimiseImage } from '../components/photo-editor/uploads.js';
 
 /* AppearanceSettings — one editor for events and competitions (workspace Appearance tab, creation wizard step 3), as in the
    static admin (js/admin/admin-appearance.js): Standard theme (preset cards) · Custom colours (grouped swatches with contrast
@@ -39,11 +42,11 @@ const tabOf = L => L.mode === 'image' ? 'image' : L.mode === 'custom' && cardOf(
 /** The public title block for a record, in its look (also used on the Overview). */
 export function HeroPreview({ r, device }) {
   const L = r.look || { mode: 'default' }, img = L.mode === 'image' && L.image, mob = device === 'mobile';
-  const t = lookTheme(img && mob && L.imageMobile ? { ...L, image: L.imageMobile } : L), s = split(r.name || 'Untitled', L.hi), showT = !(img && !L.showTitle);
+  const t = lookTheme(img && mob && L.imageMobile ? { ...L, image: L.imageMobile } : L), s = split(r.name || 'Untitled', L.hi), showT = !img;   // a header image is shown on its own: no text over it
+  if (img) { const b = bannerOf(L); return <section className={'page-hero a-pv-hero img' + (mob ? ' m' : '')} style={{ '--hero-bg': b.bg }}><HeroBanner b={b} alt={r.name || ''} mobile={mob} /></section>; }
   return <section className={'page-hero a-pv-hero' + (mob ? ' m' : '') + (img ? ' img' : '')} style={{ '--hero-bg': t.bg }}>
     {showT && <>{L.eyebrow && <div className="eyebrow" style={{ color: t.eye }}>{L.eyebrow}</div>}
-      <h1 style={{ color: t.title }}>{s.pre}{s.hi && <em style={hiStyle(t.hiC)}>{s.hi}</em>}{s.post}</h1>{r.desc && <p style={{ color: t.sub }}>{r.desc}</p>}</>}
-    <span className="a-pv-btn" style={{ background: t.btnBg, color: t.btnFg || '#fff' }}>View gallery</span></section>;
+      <h1 style={{ color: t.title }}>{s.pre}{s.hi && <em style={hiStyle(t.hiC)}>{s.hi}</em>}{s.post}</h1>{r.desc && <p style={{ color: t.sub }}>{r.desc}</p>}</>}</section>;
 }
 const Site = ({ r, device }) => { const real = (r.items || []).filter(i => i.status === 'Approved').slice(0, device === 'mobile' ? 4 : 6);
   return <div className="a-pv-site"><div className="a-pv-nav"><b>SLIC General</b><span>Galleries</span><span>Events</span><span>Competitions</span></div><HeroPreview r={r} device={device} />
@@ -62,8 +65,8 @@ export default function Appearance({ r, set, extra }) {
     else if (i === a[0] - 1 && a[1] - a[0] < 3) a[0] = i; else if (i === a[1] + 1 && a[1] - a[0] < 3) a[1] = i; else a = [i, i];
     l.hi = a ? words.slice(a[0], a[1] + 1).join(' ') : ''; });
   const iss = issuesOf(L, r);
-  const upload = async (key, f) => { const fd = new FormData(); fd.append('file', f);
-    try { const res = await api.upload('/api/records/assets/banners', fd); upL(l => { l[key] = res.url; if (key === 'image') l.mode = 'image'; }); } catch (e) { toast(e.message, 'bad'); } };
+  const upload = async (key, f0) => {   // optimised like every photograph (new JPEG, no metadata)
+    try { const f = await optimiseImage(f0, 'header'); const fd = new FormData(); fd.append('file', f, f.name); const res = await api.upload('/api/records/assets/banners', fd); upL(l => { l[key] = res.url; if (key === 'image') l.mode = 'image'; }); } catch (e) { toast(e.message, 'bad'); } };
   const segH = (k, v, opts) => <div className="a-seg sm" role="radiogroup">{opts.map(([x, n]) => <button key={x} type="button" className={v === x ? 'on' : ''} aria-pressed={v === x} onClick={() => upL(l => { l[k] = x; })}>{n}</button>)}</div>;
   const card = (key, name, c, on) => <button key={key} type="button" className={'a-thc' + (on ? ' on' : '')} role="radio" aria-checked={on} title={name}
     onClick={() => upL(l => { if (key === 'std') { l.mode = 'default'; l.preset = null; l.c = STD(); } else { l.mode = 'custom'; l.preset = key; l.c = { ...PRESETS[key][1] }; } })}>
@@ -95,22 +98,20 @@ export default function Appearance({ r, set, extra }) {
             <div className="a-drop-a"><label className="a-btn ghost sm"><Ic n="upload" s={15} />Replace image<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => e.target.files[0] && upload('image', e.target.files[0])} /></label>
               <button type="button" className="a-btn ghost sm danger-t" onClick={() => upL(l => { l.image = ''; l.mode = l.preset != null ? 'custom' : 'default'; })}><Ic n="trash" s={15} />Remove</button></div></div>
           : <label className="a-drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; f && upload('image', f); }}><Ic n="image" s={26} /><b>Drag a banner image here</b>
-            <small>or <u>select an image</u> · JPG, PNG or WebP · about 2000 × 600 px works best</small><input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => e.target.files[0] && upload('image', e.target.files[0])} /></label>}
+            <small>or <u>select an image</u> · JPG, PNG or WebP · 2000 × 250 or 2000 × 300 px recommended (compact header)</small><input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => e.target.files[0] && upload('image', e.target.files[0])} /></label>}
         {L.image && <><div className="a-lk-row"><div className="a-field">Position{segH('pos', L.pos, [['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['bottom', 'Bottom']])}</div>
             <div className="a-field">Fit{segH('fit', L.fit, [['cover', 'Fill (crop)'], ['contain', 'Show whole image']])}</div></div>
           <div className="a-lk-row"><label className="a-field">Darken image <span className="a-range"><input type="range" min="0" max="80" step="5" value={L.overlayOp} onChange={e => upL(l => { l.overlayOp = +e.target.value; })} /><output>{L.overlayOp}%</output></span></label>
             <label className="a-sw sm"><span className="a-sw-c" style={{ background: L.overlay }}><input type="color" value={L.overlay} aria-label="Shade colour" onChange={e => upL(l => { l.overlay = e.target.value; })} /></span><span className="a-sw-t"><b>Shade</b><small>{L.overlay.toUpperCase()}</small></span></label></div>
-          {L.showTitle && L.overlayOp < 25 && <p className="a-cw" role="status"><Ic n="alert" s={13} /><span>White title text may be hard to read on this image.</span><button type="button" className="a-link" onClick={() => upL(l => { l.overlayOp = 40; })}>Darken image</button></p>}
           <div className="a-lk-mob">{L.imageMobile ? <><span className="a-lk-mthumb" style={{ background: `url(${L.imageMobile}) center/cover` }} /><span>Separate phone image</span><button type="button" className="a-link" onClick={() => upL(l => { l.imageMobile = ''; })}>Remove</button></>
             : <label className="a-link"><Ic n="mobile" s={14} />Add a separate phone image (optional)<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => e.target.files[0] && upload('imageMobile', e.target.files[0])} /></label>}</div></>}</div>}
-      <div className="a-lk-sec"><h4>Title <small>Uses the {r.kind === 'event' ? 'event' : 'competition'} name</small></h4>
+      {tab !== 'image' && <div className="a-lk-sec"><h4>Title <small>Uses the {r.kind === 'event' ? 'event' : 'competition'} name</small></h4>
         {L.legacy && <p className="a-cw"><Ic n="alert" s={13} /><span>The current public page uses older wording: <b>“{L.legacy.title || r.name}”</b>. The name shown here is used when you next publish.</span>
           <button type="button" className="a-link" onClick={() => set(x => { const n = structuredClone(x); if (L.legacy.title) n.name = L.legacy.title; if (L.legacy.sub) n.desc = L.legacy.sub; delete n.look.legacy; return n; })}>Use older wording</button></p>}
         <div className="a-words" aria-label="Highlight words in the title">{words.length ? words.map((w, i) => { const on = run && i >= run[0] && i <= run[1];
           return <button key={i} type="button" className={'a-word' + (on ? ' on' : '')} aria-pressed={!!on} onClick={() => clickWord(i)}>{w}</button>; }) : <small className="a-note">Enter a name first.</small>}</div>
         <small className="a-note">Tap words to highlight them — up to 4 in a row.</small>
-        <label className="a-field a-lk-eye">Small introductory heading <small>Optional</small><input value={L.eyebrow || ''} placeholder="e.g. CELEBRATING OUR LEGACY" maxLength={60} onChange={e => upL(l => { l.eyebrow = e.target.value; })} /></label>
-        {L.mode === 'image' && L.image && <label className="a-check sm"><input type="checkbox" checked={!!L.showTitle} onChange={e => upL(l => { l.showTitle = e.target.checked; })} /> Show the title and description on the image</label>}</div>
+        <label className="a-field a-lk-eye">Small introductory heading <small>Optional</small><input value={L.eyebrow || ''} placeholder="e.g. CELEBRATING OUR LEGACY" maxLength={60} onChange={e => upL(l => { l.eyebrow = e.target.value; })} /></label></div>}
     </section></div>
     <div className="a-look-pv"><section className="a-card a-pv">{pv}{extra}</section></div>
     {expanded && <div className="a-modal-bg adm" onClick={e => e.target === e.currentTarget && setExpanded(false)}><div className="a-modal wide a-pv-big" role="dialog" aria-modal="true" aria-label="Preview"><h3>Preview</h3>

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 // Small Chrome DevTools harness for the regression tests. Environment: SLIC_API (default http://localhost:5091),
 // SLIC_TEST_ROOT (the scratch copy with data/ and images/ — never the project's own folders), CHROME (path to Chrome / Edge).
 import fs from 'node:fs'; import { spawn, execSync } from 'node:child_process';
@@ -36,4 +37,14 @@ export async function open(out, port = 9400 + Math.floor(Math.random() * 300)) {
   return P;
 }
 export const ok = (l, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + l + (x !== '' && x != null ? '  ' + x : '')); return !!c; };
-export const read = t => JSON.parse(fs.readFileSync(DATA + '/' + t + '.json', 'utf8'));
+/* current rows of one GALLERY_ table: read from the Oracle test schema through the migration utility's read-only export
+   (the application has no JSON store any more); the development sign-in identities are the test fixture file */
+const ROOT = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const UTIL = ROOT + 'database/migration/bin/Debug/net8.0/SLIC.Galleries.Migration.dll';
+export const read = t => {
+  if (t === 'GALLERY_AUTH_DEV') return JSON.parse(fs.readFileSync(DATA + '/' + t + '.json', 'utf8'));
+  const dir = DATA + '/export';
+  const r = spawnSync('dotnet', [UTIL, 'export', '--out', dir, '--tables', t], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('export failed: ' + (r.stderr || r.stdout));
+  return JSON.parse(fs.readFileSync(dir + '/' + t + '.json', 'utf8'));
+};

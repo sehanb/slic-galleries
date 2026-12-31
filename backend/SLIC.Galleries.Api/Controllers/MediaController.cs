@@ -31,8 +31,19 @@ public sealed class MediaController(ImageStorage images, PublicService pub, IGal
         var isPublic = await pub.IsPublicAsync(rel);
         if (!isPublic && !(await HttpContext.AuthenticateAsync(AuthSchemes.Admin)).Succeeded && !await OwnPhotoAsync(rel)) return NotFound();   // 404, never "exists but forbidden"
 
-        Response.Headers.CacheControl = isPublic ? "public, max-age=300" : "private, no-store";
-        return PhysicalFile(physical, ImageStorage.ContentType(physical), enableRangeProcessing: false);
+        if (!isPublic)
+        {
+            Response.Headers.CacheControl = "private, no-store";
+            return PhysicalFile(physical, ImageStorage.ContentType(physical), enableRangeProcessing: false);
+        }
+        /* Published photographs can be withdrawn (unpublished, rejected, removed, consent withdrawn), so they are never cached
+           "immutable": the browser keeps the bytes but revalidates every use. The check above runs first, so a withdrawn
+           photograph gets 404 — never a 304. The ETag / Last-Modified come from the file: an edited or replaced photograph
+           (same name, new content) gets a new ETag, every unchanged photograph keeps its cached copy. */
+        var fi = new FileInfo(physical);
+        Response.Headers.CacheControl = "public, no-cache, must-revalidate";
+        var tag = new Microsoft.Net.Http.Headers.EntityTagHeaderValue($"\"{fi.Length:x}-{fi.LastWriteTimeUtc.Ticks:x}\"");
+        return PhysicalFile(physical, ImageStorage.ContentType(physical), new DateTimeOffset(fi.LastWriteTimeUtc), tag, enableRangeProcessing: false);
     }
 
     private async Task<bool> OwnPhotoAsync(string rel)

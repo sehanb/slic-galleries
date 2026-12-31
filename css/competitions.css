@@ -203,3 +203,77 @@
 .collage.hs-art .ph .blur{display:none}
 .collage.hs-art .ph .main{object-fit:contain}
 .collage .hs-award{position:absolute;left:10px;top:10px;z-index:2;padding:5px 10px;border-radius:4px;background:rgba(16,40,60,.78);color:#BCECEF;font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+
+/* ---- slider: winner details (confirmed winners only) ---- */
+.collage .hs-win{position:absolute;left:8px;right:auto;bottom:8px;z-index:2;max-width:calc(100% - 16px);display:flex;flex-direction:column;gap:1px;padding:7px 11px 8px;border-radius:10px;
+  background:linear-gradient(160deg,rgba(6,78,74,.88),rgba(4,47,52,.94));border-left:3px solid #E9C46A;color:#fff;font:500 12px/1.25 var(--sans);pointer-events:none;box-shadow:0 4px 14px -6px rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+.collage .hs-win b{display:flex;align-items:center;gap:5px;color:#F3CF6B;font:700 10.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collage .hs-win b svg{width:13px;height:13px;flex:none}
+.collage .hs-win span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collage .hs-win small{font-size:10.5px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- slider: header display (text · header image · collage only) ---- */
+/* Website slider header banner (2000 × 150, 13.3:1 recommended; 8:1 still supported): compact, the full width of the collage
+   card below — the same side padding as .stage at every breakpoint — shown whole (never cropped or stretched), rounded like the
+   card, 8 px above it (no overlap), so the photographs keep the height. */
+.home-band.hb-img,body.is-home .home-band.hb-img,.wc-canvas .home-band.hb-img{display:block;padding:6px 0 8px}
+.home-band.hb-img .hb-pic{display:block;width:100%;max-width:1680px;margin:0 auto;padding:0 64px;box-sizing:border-box}
+.home-band.hb-img .hb-pic img{display:block;width:100%;height:auto;object-fit:contain;border-radius:18px}
+.home-band.hb-img+.stage,body.is-home .home-band.hb-img+.stage,.wc-canvas .home-band.hb-img+.stage{margin-top:0}
+@media (min-width:1001px) and (max-width:1300px){body.is-home .home-band.hb-img .hb-pic{padding:0 40px}}
+@media (max-width:760px){.home-band.hb-img .hb-pic img{border-radius:12px}}   /* mobile side padding: mobile-pages.css */
+.wc-canvas.mobile .home-band.hb-img .hb-pic{padding:0 12px}.wc-canvas.mobile .home-band.hb-img .hb-pic img{border-radius:12px}
+.home-band.hb-none{padding-top:4px}
+.ev-nav .ev-part{margin-left:6px;font-size:.78em;font-weight:600;opacity:.7}
+
+/* ---- slider collage display styles (Website Content → photograph display style) ----
+   pd-cover: photographs fill their tiles (the event look) · pd-soft: the whole image, sharp, over a soft blurred copy of itself
+   (same image URL, CSS only) · pd-contain: the whole image on a clean neutral tile (the artwork frame, .hs-art / .cp-art) */
+.collage.pd-cover .ph,.collage.pd-soft .ph{padding:0!important;background:#E4ECEF!important}
+.collage.pd-soft .ph{overflow:hidden}
+.collage.pd-soft .ph.contain .blur{display:block;position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);object-fit:cover;filter:blur(16px) saturate(1.05) brightness(.9);opacity:.9}
+.collage.pd-soft .ph.contain .main{object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 4px 12px rgba(0,0,0,.18))}
+.collage.pd-cover .ph.contain .main{object-fit:cover!important}
+.collage .hs-win{z-index:3}
+@media (max-width:760px){
+  .home-screen .collage{gap:5px!important}
+  .collage.pd-soft .ph.contain .blur{filter:blur(10px) saturate(1.05) brightness(.9);inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px)}
+}
+
+/* ---- competition galleries: participant captions, confirmed winners (gold), the Competition Winners option ---- */
+:root{--gold:#D4AF37;--gold-l:#F6D47D;--gold-d:#8A6A12;--win-bg:#06463F}
+/* participant caption BELOW the artwork: full name (wraps), age category in secondary grey; the artwork keeps its own area */
+.ig-tile.has-cap{background:#fff;box-shadow:0 0 0 1px #E3ECEF inset}
+.ig-tile.has-cap img{bottom:var(--cap);height:calc(100% - var(--cap))}
+.ig-cap{position:absolute;left:0;right:0;bottom:0;height:var(--cap);display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 10px;background:#fff;pointer-events:none}
+.ig-cap .ig-name{font:500 13.5px/18px var(--sans);color:var(--navy);overflow-wrap:anywhere}
+.ig-cap .ig-sub{font:400 11.5px/17px var(--sans);color:#6B8590}
+/* confirmed winners: a compact gold badge in the top-left corner + a thin gold frame (no panel over the artwork) */
+.ig-badge{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;background:#F6E3A6;color:#6E520C;font:700 10.5px/1.2 var(--sans);font-style:normal;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 6px -2px rgba(0,0,0,.35);pointer-events:none}
+.ig-badge svg{width:12px;height:12px;flex:none;color:#B8901F}
+.ig-tile.ig-win{box-shadow:0 0 0 1.5px var(--gold)}
+.ig-tile.ig-win.has-cap .ig-cap{background:#FFFBEF}
+@media (max-width:767px){.ig-cap{padding:5px 8px}.ig-cap .ig-name{font-size:12.5px;line-height:16px}.ig-cap .ig-sub{font-size:11px;line-height:15px}.ig-badge{left:6px;top:6px;padding:3px 6px;font-size:10px}}
+/* sidebar: Competition Winners in gold; All Entries and categories keep the standard style */
+.cpd-mode.win{background:#FFF6DE;border-color:#EBCB74;color:var(--gold-d);font-weight:600}
+.cpd-mode.win .ic{color:var(--gold)}
+.cpd-mode.win b{min-width:24px;padding:2px 7px;border-radius:999px;background:var(--gold);color:#fff;text-align:center}
+.cpd-mode.win:hover{background:#FFEFC4;border-color:var(--gold)}
+.cpd-mode.win.on{background:linear-gradient(135deg,#06463F,#0B5D53);border-color:var(--gold);color:#fff;box-shadow:inset 3px 0 0 var(--gold),0 6px 14px -8px rgba(6,70,63,.7)}
+.cpd-mode.win.on .ic{color:var(--gold-l)}.cpd-mode.win.on b{background:var(--gold-l);color:var(--win-bg)}
+/* Competition Winners heading */
+.cpw-head h2{color:var(--win-bg)}.cpw-head .cpw-hic{color:var(--gold)}
+.cpw-head .cpw-n{padding:3px 10px;border-radius:999px;background:#FFF6DE;border:1px solid #EBCB74;color:var(--gold-d);font-weight:600}
+/* full-screen viewer: award, name, category */
+.v-person .v-award{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--win-bg);border:1px solid rgba(212,175,55,.6);color:var(--gold-l);font:700 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.v-person .v-award svg{width:14px;height:14px;color:var(--gold)}
+.v-person .v-cap{font:600 17px/1.3 var(--sans)}
+.cpd-long{font-style:normal}
+@media (max-width:900px){.cpd-mode.win{gap:6px;min-width:0}.cpd-mode.win b{flex:none}}
+@media (max-width:480px){.cpd-long{display:none}}   /* phones: "Winners" + the count badge */
+/* competition landing pages with a header image: the page label ("Open Competitions") and "Explore all competitions" sit in
+   their own row ABOVE the banner (never on it), aligned with the banner's edges */
+.cp-band.hb-img{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;row-gap:6px;padding-left:64px!important;padding-right:64px!important}
+.cp-band.hb-img .cp-kicker,.cp-band.hb-img .cp-explore{position:static;line-height:1.2}
+.cp-band.hb-img .hb-pic{flex:1 1 100%;padding:0!important}
+@media (min-width:1001px) and (max-width:1300px){body.is-home .cp-band.hb-img{padding-left:40px!important;padding-right:40px!important}}
+@media (max-width:767px){.cp-band.hb-img{padding:8px var(--m-pad) 6px!important}.cp-band.hb-img .cp-kicker{margin:0}}

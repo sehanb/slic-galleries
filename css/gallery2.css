@@ -139,7 +139,7 @@ body.is-g2{background:#FFFFFF}
 .g2 .ig-info{padding:22px 13px 10px;background:linear-gradient(to top,rgba(8,40,52,.62) 0%,rgba(8,40,52,.28) 45%,rgba(8,40,52,0) 100%)}
 .g2 .ig-event{font-size:13.5px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .g2 .ig-desc{font-size:11.5px;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.g2 .ig-tile{animation:g2-fade .45s ease both}
+/* .g2 tiles use the shared entrance (slic.css) */
 @keyframes g2-fade{from{opacity:0}to{opacity:1}}   /* opacity only: tile positions are set with transform */
 .g2 .ig-end{color:var(--accent-ink)}
 
@@ -159,3 +159,17 @@ body.is-g2{background:#FFFFFF}
   .g2 .g2-toolbar{padding:8px 8px 8px 12px}
   .g2-hero .eyebrow{letter-spacing:.18em;gap:8px;font-size:10.5px}.g2-hero .eyebrow::before,.g2-hero .eyebrow::after{width:18px}
 }
+/* Branch Explorer off (Public Gallery Settings): no side panel — the photographs use the full width */
+.g2.xp.g2-full{grid-template-columns:minmax(0,1fr)!important}
+.g2-full .g2-toolbar{flex-wrap:wrap;gap:10px}
+/* collection filter: compact pills under the heading (only enabled sources with photographs) */
+.g2-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.g2-src button{padding:5px 12px;border-radius:999px;border:1px solid #CFE0E6;background:#fff;color:#2D4C5B;font:600 12.5px var(--sans);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.g2-src button:hover{border-color:var(--g2-teal,#0A8FA3)}
+.g2-src button.on{background:var(--g2-teal,#0A8FA3);border-color:var(--g2-teal,#0A8FA3);color:#fff}
+@media (max-width:767px){.g2-src{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}.g2-src::-webkit-scrollbar{display:none}.g2-src button{flex:none}}
+/* The Event & Year dropdown keeps its standard width wherever the filter sits (Branch Explorer panel or, with the explorer
+   off, the toolbar): it must not shrink to the width of its own button. In the toolbar it is placed against the toolbar (right-aligned), never past the page edge. */
+@media (min-width:761px){.g2-full .g2-toolbar{position:relative;z-index:20}.g2-full .g2-toolbar .g2-event{position:static}
+  .g2-full .g2-event .fp-panel{left:auto;right:0;width:min(900px,100%);z-index:40}}
+.g2-full .g2-event{margin:0}

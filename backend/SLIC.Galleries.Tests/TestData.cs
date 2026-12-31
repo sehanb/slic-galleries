@@ -1,6 +1,8 @@
 namespace SLIC.Galleries.Tests;
 
-/// <summary>Each test works on its own copy of the real data/ and a small images/ tree — never on the project's files.</summary>
+/// <summary>Each test works on its own copy of the anonymised test dataset (tests/fixtures/data — no real employees, EPF numbers,
+/// contact details or secrets) and a small images/ tree, through the file-based test double (Support/JsonGalleryData).
+/// The application itself stores business data in Oracle only; tests never touch Oracle or business data.</summary>
 public sealed class TestData : IDisposable
 {
     public static readonly string RepoRoot = FindRepoRoot();
@@ -11,16 +13,15 @@ public sealed class TestData : IDisposable
     public TestData(bool withImages = false)
     {
         Directory.CreateDirectory(DataDir);
-        foreach (var f in Directory.GetFiles(Path.Combine(RepoRoot, "data"), "GALLERY_*.json")) File.Copy(f, Path.Combine(DataDir, Path.GetFileName(f)));
-        // test-only sample administrators (SAMPLE-RS …): the real data keeps only the actual administrators
-        foreach (var f in Directory.GetFiles(Path.Combine(RepoRoot, "tests", "fixtures"), "GALLERY_*.json")) File.Copy(f, Path.Combine(DataDir, Path.GetFileName(f)), true);
+        foreach (var f in Directory.GetFiles(Path.Combine(RepoRoot, "tests", "fixtures", "data"), "GALLERY_*.json")) File.Copy(f, Path.Combine(DataDir, Path.GetFileName(f)));
         Directory.CreateDirectory(ImagesDir);
     }
 
-    /// <summary>Copies one record's folder tree (pending / approved / rejected) from the real images/.</summary>
+    /// <summary>Copies one record's folder tree (pending / approved / rejected) from the small fixture copies in tests/fixtures/images
+    /// (runtime gallery photographs are not part of the repository).</summary>
     public void CopyImages(string relativeFolder)
     {
-        var src = Path.Combine(RepoRoot, relativeFolder);
+        var src = Path.Combine(RepoRoot, "tests", "fixtures", relativeFolder);
         var dst = Path.Combine(Root, relativeFolder);
         foreach (var f in Directory.Exists(src) ? Directory.GetFiles(src, "*", SearchOption.AllDirectories) : Array.Empty<string>())
         {
@@ -33,7 +34,7 @@ public sealed class TestData : IDisposable
     private static string FindRepoRoot()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !File.Exists(Path.Combine(d.FullName, "data", "GALLERY_EVENTS.json"))) d = d.Parent;
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "SLIC.Galleries.sln"))) d = d.Parent;
         return d?.FullName ?? throw new InvalidOperationException("Repository root not found");
     }
 

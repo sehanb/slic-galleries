@@ -51,7 +51,8 @@ export const photoLoader = (q, M, showEvent) => ({ offset, limit, signal }) =>
   api.get('/api/public/photos', { ...q, offset, limit }, { signal }).then(r => ({
     total: r.total,
     items: r.photos.map(p => ({ id: p.id, url: p.url, thumb: p.thumb, caption: p.caption || '', width: p.width, height: p.height, category: p.category,
-      info: { event: showEvent ? p.event_name : p.category || '', eventHref: showEvent && M.slugOf[p.record_id] ? '/event/' + encodeURIComponent(M.slugOf[p.record_id]) : '' } }))
+      info: { event: showEvent ? p.event_name : p.category || '', eventHref: !showEvent ? '' : p.kind && p.kind !== 'event' ? (p.kind === 'open' ? '/open-competition/' : '/internal-competition/') + encodeURIComponent(p.record_slug || p.record_id)
+        : M.slugOf[p.record_id] ? '/event/' + encodeURIComponent(M.slugOf[p.record_id]) : '' } }))
   }));
 
 const sum = (o, keys) => keys.reduce((n, k) => n + (o?.[k] || 0), 0);

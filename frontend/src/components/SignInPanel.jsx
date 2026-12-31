@@ -47,45 +47,45 @@ const Alert = ({ k, tone = '' }) => { const m = Array.isArray(k) ? k : MSG[k] ||
   return <div className={'au-alert' + (tone ? ' ' + tone : '')} role="alert">{I.alert(18)}<span style={Array.isArray(k) ? { whiteSpace: 'pre-line' } : undefined}><b>{m[0]}</b>{m[1] ? (Array.isArray(k) ? '\n' : ' ') + m[1] : ''}{['rate', 'locked'].includes(k) && <> <span className="au-sup">{SUPPORT}.</span></>}</span></div>; };
 const Field = ({ label, icon, children }) => <label className="au-f"><span>{label}</span><span className="au-in-w">{icon}{children}</span></label>;
 
-/** <SignInPanel portal="admin" | "employee" title destination ended onDone(user) allowRemember idleMinutes /> */
-export default function SignInPanel({ portal, title, sub, destination, ended, onDone, allowRemember, idleMinutes = 30, headIcon }) {
+/** <SignInPanel portal="admin" | "employee" title destination ended onDone(user) idleMinutes /> — sessions are a fixed 24 hours (no "keep me signed in") */
+export default function SignInPanel({ portal, title, sub, destination, ended, onDone, idleMinutes = 30, headIcon, autoFocus = true }) {   // autoFocus=false: phones (no keyboard on load)
   const [view, setView] = useState('password');
   const [err, setErr] = useState(null), [notice, setNotice] = useState(ended ? 'ended' : null);
   const [epf, setEpf] = useState(''), [pw, setPw] = useState(''), [show, setShow] = useState(false), [contact, setContact] = useState('');
-  const [keep, setKeep] = useState(false), [busy, setBusy] = useState(false), [ch, setCh] = useState(null), [code, setCode] = useState(''), [bad, setBad] = useState(false);
-  const [now, setNow] = useState(Date.now()), [devMode, setDevMode] = useState(false);
-  useEffect(() => { api.get('/api/auth/config').then(c => setDevMode(c.mode === 'Development'), () => {}); }, []);
+  const [busy, setBusy] = useState(false), [ch, setCh] = useState(null), [code, setCode] = useState(''), [bad, setBad] = useState(false);
+  const [now, setNow] = useState(Date.now()), [devMode, setDevMode] = useState(false), [otp, setOtp] = useState(false);   // OTP: Authentication:EnableOtp (off for now)
+  useEffect(() => { api.get('/api/auth/config').then(c => { setDevMode(c.mode === 'Development'); setOtp(c.otp === true); }, () => {}); }, []);
+  useEffect(() => { if (!otp && view !== 'password') setView('password'); }, [otp, view]);
   const root = useRef(null), codeInput = useRef(null);
   useEffect(() => { root.current?.classList.remove('au-in'); void root.current?.offsetWidth; root.current?.classList.add('au-in'); }, [view]);
   useEffect(() => { if (view !== 'verify') return; const t = setInterval(() => setNow(Date.now()), 1000); setTimeout(() => codeInput.current?.focus(), 60); return () => clearInterval(t); }, [view]);
 
   const finish = user => { setView('done'); setTimeout(() => onDone(user), matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 900); };
-  const run = async (stage, fn) => { setBusy(true); setErr(null); setNotice(null);
-    try { await fn(); } catch (e) { setErr(errKey(e, stage)); if (stage === 'verify') { setBad(false); requestAnimationFrame(() => setBad(true)); setCode(''); } } finally { setBusy(false); } };
-  const signIn = e => { e.preventDefault(); if (busy) return; run('password', async () => finish(await api.post('/api/auth/password', { portal, epf, password: pw, remember: keep }))); };
+  const inFlight = useRef(false);   // blocks a double tap before the busy state has re-rendered
+  const run = async (stage, fn) => { if (inFlight.current) return; inFlight.current = true; setBusy(true); setErr(null); setNotice(null);
+    try { await fn(); } catch (e) { setErr(errKey(e, stage)); if (stage === 'verify') { setBad(false); requestAnimationFrame(() => setBad(true)); setCode(''); } } finally { inFlight.current = false; setBusy(false); } };
+  const signIn = e => { e.preventDefault(); if (busy) return; run('password', async () => finish(await api.post('/api/auth/password', { portal, epf, password: pw }))); };
   const request = e => { e?.preventDefault(); if (busy) return; run('otp', async () => {
     const r = await api.post('/api/auth/otp/request', { portal, epf, contact });
     setCh({ id: r.challenge_id, channel: r.channel, masked: r.masked, n: r.length || 6, exp: Date.now() + r.expires_in * 1000, resendAt: Date.now() + 60000, dev: r.dev_code });
     setCode(''); setView('verify'); }); };
-  const verify = () => { if (busy) return; run('verify', async () => finish(await api.post('/api/auth/otp/verify', { portal, challenge_id: ch.id, code, remember: keep }))); };
+  const verify = () => { if (busy) return; run('verify', async () => finish(await api.post('/api/auth/otp/verify', { portal, challenge_id: ch.id, code }))); };
 
   const head = (t, s) => <div className="au-head">{headIcon}<h2>{t}</h2>{s && <p>{s}</p>}</div>;
-  const keepRow = allowRemember
-    ? <label className="au-keep"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} /><span><b>Keep me signed in</b><small>For 30 days on this device. Use only on a personal or trusted device.</small></span></label>
-    : <p className="au-policy">{I.clock(16)}<span>Admin sessions last 24 hours.</span></p>;
-  const epfField = <Field label="EPF number" icon={I.id(19)}><input name="epf" inputMode="numeric" autoComplete="username" autoCapitalize="characters" spellCheck="false" placeholder="e.g. 004521" value={epf} required autoFocus onChange={e => setEpf(e.target.value)} /></Field>;
+  const keepRow = portal === 'admin' ? <p className="au-policy">{I.clock(16)}<span>Admin sessions last 24 hours.</span></p> : null;
+  const epfField = <Field label="EPF number" icon={I.id(19)}><input name="epf" inputMode="numeric" autoComplete="username" autoCapitalize="characters" spellCheck="false" placeholder="Enter your EPF number" value={epf} required autoFocus={autoFocus} onChange={e => setEpf(e.target.value)} /></Field>;
   const btn = (label, icon, disabled, extra = {}) => <button className={'au-btn' + (busy ? ' busy' : '')} disabled={busy || disabled} aria-busy={busy} {...extra}><span>{label}</span>{icon}<i className="au-spin" aria-hidden="true" /></button>;
 
   let body;
   if (view === 'password') body = <form className="au-form" noValidate onSubmit={signIn}>
     {head(title, sub)}{notice && <Alert k={notice} />}<div>{err && <Alert k={err} />}</div>
     {epfField}
-    <Field label="Password" icon={I.lock(19)}><input name="pw" type={show ? 'text' : 'password'} autoComplete="current-password" spellCheck="false" required value={pw} onChange={e => setPw(e.target.value)} />
+    <Field label="Password" icon={I.lock(19)}><input name="pw" type={show ? 'text' : 'password'} autoComplete="current-password" spellCheck="false" placeholder="Computer login password (AD)" required value={pw} onChange={e => setPw(e.target.value)} />
       <button type="button" className="au-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>{show ? I.eyeOff(19) : I.eye(19)}</button></Field>
     {keepRow}
     {btn(busy ? 'Signing in...' : 'Sign in', I.arrow(18), !epf.trim() || !pw, { type: 'submit' })}
     {devMode && <p className="au-help" aria-label="Development mode">{I.info(15)}<span><b>Development Mode</b></span></p>}
-    <p className="au-alt">Don't have a password? <button type="button" className="au-link" onClick={() => { setErr(null); setView('otp'); }}>Sign in with OTP</button></p>
+    {otp && <p className="au-alt">Don't have a password? <button type="button" className="au-link" onClick={() => { setErr(null); setView('otp'); }}>Sign in with OTP</button></p>}
   </form>;
   else if (view === 'otp') { const ph = /^[+\d][\d\s-]*$/.test(contact.trim()) && contact.trim().length > 0;
     body = <form className="au-form" noValidate onSubmit={request}>

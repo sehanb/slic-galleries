@@ -21,28 +21,47 @@ Browser (React, Vite build)          ASP.NET Core Web API (.NET 8)              
 | `JsonGalleryData` (`Data/Json`) | The JSON provider (below) | Run on more than one server |
 | `ImageStorage` (`Services/ImageStorage.cs`) | Every file operation: folders, saving, moving between status folders, deleting, path safety, folder listings | — |
 
-## Data provider
+## Data
 
-`appsettings.json` → `DataStorage:Provider`:
+All business data is in Oracle — the `GALLERY_` tables in `SLIC_MARKETING` (`database/README.md`). There is no other store and
+no fallback: if Oracle is unavailable the API answers 503. The services use one contract, `IGalleryData` (Data/Contracts),
+implemented by `Data/Oracle/OracleGalleryData.cs`. The former JSON files are archived outside the repository (migration source
+and rollback copy); the automated service tests use a file-based test double over an anonymised dataset (`tests/fixtures/data`).
 
-- `Json` (implemented): the files in `DataStorage:JsonDirectory`.
-- `Oracle`: **not implemented yet** — the API refuses to start with this value. No Oracle connection is attempted anywhere.
+### Oracle provider (Data/Oracle)
 
-### JSON provider
+- **Which database:** Production mode uses `OracleConnectionProd`, Development mode `OracleConnectionDev`; Production mode also
+  switches sign-in to AD. Nothing else differs. On the first connection the API logs the database it reached. A least-privilege runtime account sets `CURRENT_SCHEMA` to `DataStorage:OracleSchema`.
 
-- Each table is read once and cached until its file changes; submissions are indexed by parent, id and EPF number.
-- Writes run one unit of work at a time (a process-wide lock). Changed tables are written to a temporary file and then
-  replace the original. If a later table fails, the earlier ones are restored; file moves made in the unit are undone
-  (`OnFailure`). Anything that cannot be restored is written to `recovery.log` next to the data.
-- Suitable for one API instance (one IIS application pool worker). Not for a web farm.
+- `OracleConnectionFactory` picks `OracleConnectionDev` (Development mode) or `OracleConnectionProd` (Production mode) and adds
+  bounded pool settings (`DataStorage:OracleMinPoolSize / OracleMaxPoolSize / OracleConnectionTimeoutSeconds /
+  OracleStatementCacheSize`). Connections are opened per operation and disposed straight away.
+- `OracleMap` maps each model to its table (column = JSON property name); the migration utility uses the same map.
+- All SQL is parameterised (`BindByName`), with explicit column lists; no table or column name comes from a request.
+- Reads: the small reference tables are cached whole (shared read-only snapshots, cleared after this application's commits and
+  after at most 60 s); submissions are read per event / competition (indexed) and cached per parent — a write clears only the
+  parents it touched; single submissions, an employee's submissions and review history are single indexed queries; the audit
+  trail is filtered, counted and paged in SQL (`AuditQueryAsync`). Identical concurrent cache loads share one query.
+- Writes: `WriteAsync` = one connection + one transaction. Reading an event / competition or a submission inside a unit of
+  work locks the row (`SELECT … FOR UPDATE`), so allowance checks and saves of simultaneous uploads, edits and removals are
+  serialised by the database. New identifiers come from `SEQ_GALLERY_*`. Stale admin edits are refused through the existing
+  `expect_updated_at` check. Undo steps (file moves) run if the transaction fails; caches are cleared after the commit.
+- `publication_version` (events, competitions, website content) goes up in the same transaction when public content can
+  change; `row_seq` keeps the creation order of events and competitions.
 
-### Future Oracle integration
+### Public caching
 
-Add `Data/Oracle/OracleGalleryData.cs` implementing `IGalleryData` with Oracle.ManagedDataAccess.Core and plain parameterised
-SQL (no Entity Framework, no automatic schema changes), register it for `Provider = Oracle`, and read the connection string
-named by `Oracle:ConnectionStringName` from secure configuration (environment variable or IIS configuration — never source).
-`WriteAsync` becomes one `OracleTransaction`. Tables, columns and indexes: `docs/database-schema.md`. Services, controllers and
-React do not change.
+- **Server:** `PublicService` keeps one index of visible photographs (published records, approved and on disk). It is rebuilt
+  only after a commit that touched a public table (records, submissions, website content, categories, branches, departments,
+  settings) — not after sign-ins, audit rows or review history. One rebuild at a time; a burst of visitors waits for it;
+  an index built from data that changed meanwhile is never kept.
+- **HTTP (public JSON):** `[PublicCache]` → `Cache-Control: public, no-cache` and an ETag of (public content generation, URL);
+  an unchanged revisit gets 304 without touching the database. Unpublishing moves the generation, so the next request is fresh.
+- **HTTP (photographs):** published photographs `public, no-cache, must-revalidate` with an ETag / Last-Modified of the file;
+  visibility is checked before any 304, so a withdrawn photograph returns 404. Pending / rejected / private photographs:
+  `private, no-store`. Never "immutable" (photographs can be withdrawn); built JS / CSS keep their long-lived caching.
+- **React:** `public/data.js` shares one in-memory, bounded cache of public responses; entries are revalidated after 3 minutes
+  (cheap 304s). Nothing public or private is written to localStorage. Employee / admin responses are never in this cache.
 
 ## Images and the approval workflow
 
@@ -60,7 +79,7 @@ React do not change.
 Separate HttpOnly cookies for the admin portal, the employee portal and verified open-competition participants (CAPTCHA + one-time
 code; a 2-hour participant session; limits count per verified contact **and** participant name). The SLIC
 employee authentication, e-mail and SMS services are **not connected yet**: those calls return 503, except in the Development
-environment with `Auth:DevelopmentSignIn`, which uses the made-up identities in `data/GALLERY_AUTH_DEV.json` and returns the
+environment with `Auth:DevelopmentSignIn`, which uses the made-up identities in `dev/GALLERY_AUTH_DEV.json` and returns the
 one-time code in the response instead of sending it.
 
 ## Frontend sections
@@ -79,6 +98,27 @@ and bulk toolbar, `uploads.js` for file checks, previews and per-file upload wit
 (the participant upload workspace, header, closed / upcoming / archived screens, success screen, viewer) — used by Admin
 Upload Media, the employee portal and the open-competition page alike. `routes/legacy.js` turns old static links
 (`index.html#/…`, `portal.html#/…`, `submit.html#/…`, `admin.html#/…`, printed QR codes) into the React routes.
+
+## Image policy (one pipeline for every upload)
+
+`frontend/src/components/photo-editor/policy.js` holds the limits for every photograph uploaded from the application (employee,
+internal and open competition uploads, Admin Upload Media, replacing / editing submitted photographs, covers, website images):
+each accepted photograph is decoded (browser applies the camera orientation), adjusted / cropped in the shared editor when
+allowed, resized once from the original to at most **2048 px**, and **always re-encoded as a new JPEG** — quality 0.85 lowered
+step by step to reach **≤ 500 KB**, dimensions reduced (not below 1280 px) only if still above **800 KB**, otherwise a clear
+message. The original file — and its EXIF / GPS — is never uploaded. Photographs are processed one at a time and uploaded as
+multipart binary (never Base64). The API enforces the same policy independently (`ImageStorage.CheckPhoto`: JPEG only,
+≤ 800 KB, ≤ 2048 px, ≤ 4.2 MP, ≤ 10 per request) and rewrites every stored JPEG without metadata segments
+(`Helpers/JpegSanitizer.cs`: EXIF / GPS / XMP / comments / trailing data removed, marker structure checked). That filter does
+not decode the picture data — see `database/reports/security-verification.md`. Existing photographs are not changed; the
+`files` report (database/README.md) lists legacy files above the limits or with metadata.
+
+## Admin item lists
+
+`GET /api/records/{kind}/{id}/items/page` returns one page (≤ 100, default 50) of a record's photographs, filtered (status,
+category, region, branch, department, text, date) and sorted on the server, with counts per status and `has_more`. The full
+list endpoint (`…/items`) is still used by the current admin screens; moving those screens to the paged endpoint is open
+(database/reports/production-readiness.md).
 
 ## Photo enhancement (browser only)
 

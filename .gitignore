@@ -14,7 +14,34 @@ appsettings.*.local.json
 *.pfx
 .env
 .env.*
-# JSON provider runtime files
-data/*.tmp
-data/recovery.log
-server/recovery.log
+# Local manager import reports, employee lookup results and database backups
+database/manager-import-runs/
+# Runtime gallery storage: uploaded photographs are deployed separately from the source code.
+# Only the folder skeleton (.gitkeep) and the static branding assets are tracked.
+images/events/**
+images/internal-competitions/**
+images/open-competitions/**
+images/covers/**
+images/banners/**
+images/website-sliders/**
+images/temp/
+images/tmp/
+images/uploads/
+images/art_competition_2026/
+!images/*/.gitkeep
+!images/website-sliders/*/
+!images/website-sliders/*/.gitkeep
+**/thumbs/
+*.tmp
+# Runtime business data, database backups and exports
+/data/
+tests/fixtures/images/
+*.bak
+*.dmp
+*.dump
+*-backup-*/
+database/backups/
+database/exports/
+# Logs
+logs/
+*.log

@@ -8,13 +8,16 @@
    2. ENHANCEMENT (colour only): exposure, brightness, contrast, highlights, shadows, vibrance, saturation and warmth, calculated
       per photograph from a 128 px analysis copy (used for the numbers only, never displayed or exported) and applied to the
       untouched working pixels every time — never to an already adjusted or compressed image.
-   Export: one high-quality resize of the original to the working size, the accepted adjustments, then a single JPEG encode (92 %).
-   PNG / WebP with real transparency stays PNG. An unchanged photograph that needs no resizing is uploaded as the original file.
-   When the record forbids editing (art / photography rules) the original file is uploaded untouched.
+   Export (policy.js): one high-quality resize of the original (at most IMAGE.maxEdge), the accepted adjustments — none when the
+   record forbids editing — then a JPEG encode with adaptive quality (0.85 → 0.64) to reach the target size; only if still too
+   large are the dimensions reduced. ALWAYS a new JPEG: the original file (and its EXIF / GPS) is never uploaded. Transparent
+   areas become white.
    A photograph item is a plain object { id, file, name, thumb, card, big, pe, peErr, peSel, state } kept by the upload screen;
    the functions below mutate it (as the static version did) and the screen re-renders afterwards.
    Edit settings are temporary page state (f.pe); nothing is kept in browser storage, JSON or the database. */
-export const MAX_EDGE = 2560, QUALITY = 0.92, CARD = 1024, ANALYSE = 128;
+import { purposeOf } from './policy.js';
+import { IMAGE, kb } from './policy.js';
+export const MAX_EDGE = IMAGE.maxEdge, CARD = 1024, ANALYSE = 128;
 export const KEYS = ['brightness', 'contrast', 'vibrance', 'saturation', 'highlights', 'shadows', 'warmth'];
 export const LABEL = { auto: 'Auto', brightness: 'Brightness', contrast: 'Contrast', vibrance: 'Vibrance', saturation: 'Saturation', highlights: 'Highlights', shadows: 'Shadows', warmth: 'Warmth' };
 export const PRESETS = [['original', 'Original'], ['auto', 'Auto'], ['natural', 'Natural'], ['vibrant', 'Vibrant'], ['bright', 'Bright']];
@@ -165,17 +168,26 @@ export async function enhanceAll(list, o = {}) { let i = 0;
     await tick(); }
   o.onProgress && o.onProgress(0, 0); }
 
-/* final file: one resize to the working size and one encode — or the original when nothing needs to change */
-export async function exportFile(f, cfg = { enabled: true }) {
-  const file = f.file; if (!cfg.enabled || !f.pe) return file;
-  const t = total(f.pe), resize = f.pe.W !== f.pe.w0 || f.pe.H !== f.pe.h0 || !plainGeo(f.pe.geo);
-  if (neutral(t) && !resize) return file;                                  // nothing to change: no re-encoding
-  let c = null;
-  try { return await withImage(f, async im => { c = render(im, f.pe, MAX_EDGE);   // crop + rotation + colour from the original, one encode
-      const png = f.pe.transparent && /png|webp/.test(file.type), type = png ? 'image/png' : 'image/jpeg', b = await blobOf(c, type, QUALITY);
-      return new File([b], file.name.replace(/\.[a-z0-9]+$/i, '') + (png ? '.png' : '.jpg'), { type, lastModified: Date.now() }); }); }
-  catch (e) { f.peErr = 'This photograph could not be processed on this device. The original file was used.'; return file; }
-  finally { free(c); } }
+/* final file: one resize from the original, the accepted adjustments, one adaptive JPEG encode — always a new file */
+const onWhite = c => { const o = canvas(c.width, c.height), x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0); return o; };
+const basicPe = im => { const w0 = im.naturalWidth, h0 = im.naturalHeight, [W, H] = fitSize(w0, h0, Math.max(w0, h0)); return { w0, h0, W, H, ...fresh(false), geo: geoIdentity() }; };
+export async function exportFile(f, cfg = { enabled: true }, purpose = 'photo') {
+  const P = purposeOf(purpose), edit = !!(cfg.enabled && f.pe), name = (f.file.name || 'photo').replace(/.[a-z0-9]+$/i, '') + '.jpg';
+  return withImage(f, async im => {
+    // the largest long edge that keeps the (edited) image within the purpose's width / height limits — never upscaled
+    const w = edit ? f.pe.w0 : im.naturalWidth, h = edit ? f.pe.h0 : im.naturalHeight;
+    const start = Math.round(Math.max(w, h) * Math.min(1, P.maxW / w, P.maxH / h));
+    for (let edge = start; ; edge = Math.round(edge * IMAGE.edgeStep)) {
+      const c = render(im, edit ? f.pe : basicPe(im), edge, edit), flat = onWhite(c); free(c);
+      let q = IMAGE.quality, b = await blobOf(flat, 'image/jpeg', q);
+      while (b.size > P.target && q - IMAGE.qualityStep >= IMAGE.minQuality - 1e-9) { q -= IMAGE.qualityStep; b = await blobOf(flat, 'image/jpeg', q); }
+      free(flat);
+      if (b.size <= IMAGE.maxBytes) return new File([b], name, { type: 'image/jpeg', lastModified: Date.now() });
+      if (Math.round(edge * IMAGE.edgeStep) < Math.min(P.floor, start))
+        throw new Error(`This photograph cannot be reduced to ${kb(IMAGE.maxBytes)} without visible quality loss. Please choose another photograph.`);
+    }
+  });
+}
 
 export const confirmRestore = list => !list.some(f => f.pe && KEYS.some(k => f.pe.manual[k])) || confirm('Some photographs have your own adjustments. Restore all photographs to their original appearance?');
 export const dimNote = f => f.pe && f.pe.W !== f.pe.w0 ? `web ${f.pe.W}×${f.pe.H}` : '';

@@ -10,9 +10,12 @@
 .cp-landing .cp-band{padding-top:34px!important}
 .stage{margin-top:-36px!important;padding:0 var(--m-pad)!important}
 .stage .arrow{display:none}
+/* slider header banner: full width of the collage card (same side padding as .stage), 8 px above it, no overlap */
+.home-band.hb-img{padding:6px 0 8px!important}.home-band.hb-img .hb-pic{padding:0 var(--m-pad)!important}.home-band.hb-img .hb-pic img{border-radius:12px}
+.home-band.hb-img+.stage{margin-top:0!important}
 .stage-frame{padding:6px!important;border-radius:16px!important}
 /* the collage keeps one stable height; the template is chosen by how many approved images the slide has */
-.home-screen .collage{height:clamp(300px,118vw,60dvh);grid-template-columns:1fr 1fr!important;grid-auto-rows:auto!important;gap:7px!important}
+.home-screen .collage{height:clamp(300px,118vw,60dvh);grid-template-columns:1fr 1fr!important;grid-auto-rows:auto!important;gap:5px!important}
 .home-screen .collage .ph{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;height:auto!important;border-radius:10px!important;min-height:0}
 .home-screen .collage .ph:nth-child(n+6){display:none!important}
 /* D · single image */
@@ -151,3 +154,61 @@ body.is-g2 .g2.wrap.wide{padding-top:2px!important}
 .m-esheet .gfs{flex:none!important;width:100%;border-right:0!important;border-bottom:1px solid var(--border-soft)}
 .m-esheet .gfs:last-child{border-bottom:0}
 .m-esheet .gfs-end{padding:8px 12px}
+/* winner details stay compact in crowded phone collages (full details in the lightbox) */
+.home-band.hb-img .hb-pic img{max-height:96px}
+/* Gallery Search & Filter: Event & Year / Branch / Sort open as a view inside the sheet (not a second floating sheet) */
+.m-subview{display:flex;flex-direction:column;min-height:0;margin:0 -16px}
+.m-subview .fp-panel{position:static!important;inset:auto!important;width:auto!important;max-height:none!important;margin:0;border:0;border-radius:0;box-shadow:none;animation:none;overflow:visible;background:#fff}
+.m-subview .fp-head{position:sticky;top:0;z-index:2;padding:10px 16px;gap:10px;flex-wrap:wrap}
+.m-subview .fp-title{flex:1 1 0;min-width:0}.m-subview .fp-title h3{font-size:20px}.m-subview .fp-title small{font-size:12px;line-height:1.4}
+.m-subview .fp-search{order:3;flex:1 1 100%;width:100%;height:42px}
+.m-subview .fp-nav{position:sticky;top:var(--m-subhead,0);display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 16px;max-height:none}
+.m-subview .fp-nav button{flex:none}
+.m-subview .fp-list{overflow:visible;max-height:none;padding:8px 16px 14px}
+.m-subview .fp-grid{grid-template-columns:1fr!important}
+.m-subview .fp-item{height:auto;min-height:44px;align-items:center}
+.m-subview .fp-name{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;padding:4px 0}
+.m-subview .fp-menu{position:static!important;width:auto!important;box-shadow:none;border:0;padding:4px 16px}
+.m-subhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:6px 16px;background:#fff}
+.m-subhead h3{margin:0;font:600 20px var(--serif);color:var(--navy)}
+/* room for the floating contact button between the slider's action button and the footer wave (no overlap) */
+/* (no extra row for the contact button: the Explore button leaves room on its right instead) */
+
+/* ---- homepage only (body.is-homepage — NOT the competition landing pages, which scroll naturally): one screen tall
+   (100dvh minus the bottom navigation); the collage takes the height that is left. Never shorter than 560px, so very small
+   screens / large text scroll naturally instead of squeezing the photographs. ---- */
+body.is-homepage .public-app{height:max(560px,calc(100dvh - var(--m-nav-h) - var(--m-credit-h,0px) - var(--m-safe)));min-height:0!important;display:flex;flex-direction:column}
+body.is-homepage .home-screen{flex:1 1 auto;min-height:0!important;display:flex;flex-direction:column}
+body.is-homepage .home-band.hb-img{padding:4px 0 6px!important}
+body.is-homepage .home-screen .stage{flex:1 1 auto;min-height:0;display:flex}
+body.is-homepage .home-screen .stage-frame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.is-homepage .home-screen .collage{flex:1 1 auto;height:auto!important;min-height:190px}
+body.is-homepage .home-bar{gap:6px!important;padding:8px var(--m-pad) 6px!important}
+body.is-homepage .home-bar .bar-left{gap:4px}
+body.is-homepage .site-footer{flex:none}
+/* the floating contact button floats just above the footer wave, below the Explore button (never beside it): the homepage keeps
+   a compact strip for it — the button's height less the footer's open sky above the wave */
+body.is-homepage .home-bar{padding-bottom:calc(44px + 16px - var(--footer-h) * .36)!important}
+
+/* the Explore event / competition button (homepage and competition landing pages): full width, the label and arrow centred as one
+   group, responsive text, two lines only for very long names — never clipped */
+.home-bar .btn,.cp-actions .btn{width:100%!important;height:auto!important;min-height:46px;padding:8px 18px!important;gap:8px;justify-content:center;text-align:center;
+  white-space:normal;line-height:1.2;font-size:clamp(13.5px,3.9vw,16px)!important;overflow-wrap:anywhere}
+.home-bar .btn svg,.home-bar .btn .ic,.cp-actions .btn svg,.cp-actions .btn .ic{flex:none}
+
+/* winner details on phone collages (homepage and competition sliders; shown only when the slide's "Show winner details" is on —
+   the label is only rendered then, for confirmed public winners): a small gold WINNER badge top-left, and the name + age group
+   bottom-left over a soft gradient — no solid box over the artwork; slightly larger on the main photograph */
+.home-screen .collage .hs-win{inset:0;left:0;right:0;bottom:0;max-width:none;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;
+  padding:6px 7px 6px;border:0;border-radius:inherit;background:linear-gradient(to top,rgba(4,24,30,.72) 0%,rgba(4,24,30,.32) 26%,rgba(4,24,30,0) 46%)!important;box-shadow:none!important;pointer-events:none;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}   /* the label covers the tile here: never blur the artwork */
+.home-screen .collage .hs-win b{position:absolute;left:5px;top:5px;display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:5px;background:rgba(6,70,63,.92);color:#F3CF6B;
+  font:700 8px/1.3 var(--sans);letter-spacing:.07em}
+.home-screen .collage .hs-win b svg{width:9px;height:9px}
+.home-screen .collage .hs-win span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;color:#fff;
+  font:700 clamp(9.5px,2.8vw,11px)/1.2 var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.home-screen .collage .hs-win small{display:block;color:rgba(255,255,255,.92);font:500 9px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.home-screen .collage .ph:first-child .hs-win{padding:8px 10px}
+.home-screen .collage .ph:first-child .hs-win span{font-size:clamp(11px,3.3vw,13px)}
+.home-screen .collage .ph:first-child .hs-win small{font-size:10px}
+.home-screen .collage .ph:first-child .hs-win b{left:7px;top:7px;font-size:9px;padding:3px 7px}

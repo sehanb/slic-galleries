@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
    Kept in memory only — never stored as business data. */
 const state = {
   events: { q: '', status: '', year: '', month: '', cat: '', branch: '', dept: '' },
-  gallery: { event: '', year: '', mode: 'branch', branch: '', dept: '', sort: 'featured' },
+  gallery: { event: '', year: '', mode: 'branch', branch: '', dept: '', sort: 'featured', source: '' },
   competitions: { type: 'open', q: '', year: '', month: '', cat: '' }
 };
 const subs = new Set();

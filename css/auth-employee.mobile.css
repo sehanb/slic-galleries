@@ -1,27 +1,50 @@
-/* SLIC General — Employee Uploads sign-in · phones (≤760px): photo header, white sheet with rounded top corners */
+/* SLIC General — Employee Portal sign-in · phones (≤760px): an app-style screen.
+   Branded welcome (centred logo, heading, short message) grows to fill the space above a white sheet that holds the form,
+   so the screen is balanced within 100dvh without empty white space; it scrolls naturally when the keyboard opens. */
 @media (max-width:760px){
-  body.el-body{background:#fff}
+  body.el-body{background:#0A3451}
   .el{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  /* Compact editorial header keeps the form near the top of the screen. */
-  .el-vis{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;height:clamp(150px,22dvh,188px);margin:0;padding:calc(14px + env(safe-area-inset-top)) 16px 35px;border-radius:0}
-  .el-chip{position:relative;z-index:1;padding:6px 10px;border-radius:10px}.el-chip img{height:24px}
-  .el-gallery{position:absolute;z-index:-1;right:8px;top:12px;bottom:27px;width:44%;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;gap:0}
-  .el-photo:first-child{grid-row:1;margin:0 5px 11px 0;border-radius:12px}
-  .el-photo:nth-child(2){position:absolute;width:53%;height:46%;right:0;bottom:0;margin:0;border-radius:9px}
-  .el-photo:nth-child(3){display:none}
-  .el-copy{position:relative;z-index:1;width:56%}
-  .el-copy h1{margin:0;font-size:clamp(17px,4.65vw,26px);line-height:1.16}
-  .el-copy p{display:none}
-  .el-side{flex:1;align-items:flex-start;margin-top:-26px;padding:0;background:none;overflow:visible}
+
+  /* welcome */
+  .el-vis{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6dvh,22px);min-height:clamp(210px,34dvh,300px);margin:0;
+    padding:calc(clamp(18px,4dvh,34px) + env(safe-area-inset-top)) 22px clamp(46px,7dvh,62px);border-radius:0;text-align:center}
+  .el-vis::before{width:130%;right:auto;left:-15%;top:auto;bottom:-78%;border-color:rgba(149,228,238,.16);box-shadow:0 0 0 30px rgba(149,228,238,.04),0 0 0 64px rgba(149,228,238,.025)}
+  .el-vis::after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-90px;top:-90px;border-radius:50%;border:1px solid rgba(149,228,238,.14);box-shadow:0 0 0 26px rgba(149,228,238,.035);pointer-events:none}
+  .el-chip{justify-self:center;align-self:center;padding:8px 14px;border-radius:14px;animation:elCopyIn .5s ease-out both}.el-chip img{height:34px}
+  .el-art,.el-feat,.el-copy>p:not(.el-msub){display:none}
+  .el-copy{position:relative;z-index:1}
+  .el-copy h1{margin:0;font-size:clamp(25px,7.2vw,32px);line-height:1.12;color:#fff}
+  .el-copy h1 em{color:#9BE7F0}
+  .el-msub{display:block;margin:14px 0 0;font-size:14.5px;line-height:1.45;color:rgba(227,244,248,.82)}
+
+  /* form sheet */
+  .el-side{flex:none;display:block;margin-top:-28px;padding:0;background:none;overflow:visible}
   .el-side::before{display:none}
-  .el-card{max-width:none;min-height:100%;gap:14px;padding:22px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff;box-shadow:0 -12px 30px -20px rgba(8,45,69,.4)}
+  .el-card{max-width:none;gap:16px;padding:26px 20px calc(14px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;box-shadow:0 -14px 34px -18px rgba(4,30,48,.55)}
   .el-logo,.el-pre img{display:none}
+  .el input{scroll-margin:96px 0 150px}   /* the focused field and the Sign in button stay clear of the keyboard */
   .el-pre{padding:10px 12px;border-radius:14px}
-  .el .au-head h2{font-size:24px}.el .au-head h2::after{display:none}
-  .el .au-head p{font-size:14px}
-  .el .au-form,.el .au-otp{gap:14px}
-  .el .au-in-w{height:50px}
+  .el .au-head h2{font-size:26px}.el .au-head h2::after{display:none}
+  .el .au-head p{margin-top:4px;font-size:14.5px}
+  .el .au-form{gap:14px}
+  .el .au-f>span:first-child{font-size:13.5px;font-weight:600;color:#23465C}
+  .el .au-in-w{height:50px;border-radius:14px;border-color:#D3E3EC;background:#F8FCFE;color:#6E8A9C}
+  .el .au-in-w:focus-within{background:#fff}
   .el .au-f small{display:none}
+  .el .au-btn{min-height:52px;margin-top:4px;border-radius:14px;background:linear-gradient(135deg,#00A3B4 0%,#007F98 55%,#0B6A8C 100%);color:#fff;font-weight:700;
+    box-shadow:0 12px 24px -12px rgba(0,127,152,.75);transition:transform .15s,box-shadow .2s,filter .2s,opacity .2s}
+  .el .au-btn:active:not(:disabled){transform:scale(.98);box-shadow:0 6px 14px -8px rgba(0,127,152,.7)}
+  .el .au-btn:disabled:not(.busy){opacity:.5}
+  .el .au-alert{font-size:13px;padding:10px 12px}
+  .el-help{margin-top:-2px}
+  .el-foot{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:12px;border-top:1px solid #EDF3F6;text-align:center}
+  .el-foot span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#3E8C9C}
+  .el-foot small{font-size:11px;color:#8AA0AE}
 }
-@media (max-width:360px){.el-card{padding:18px 14px}.el .au-slot{border-radius:11px}}
+@media (max-width:760px) and (max-height:640px){
+  .el-vis{min-height:0;gap:10px;padding-bottom:44px}.el-chip img{height:28px}.el-copy h1{font-size:23px}.el-msub{display:none}
+  .el-card{gap:12px;padding-top:20px}.el .au-form{gap:11px}.el .au-in-w{height:48px}.el .au-btn{min-height:50px}
+}
+@media (max-width:360px){.el-card{padding-inline:16px}.el .au-slot{border-radius:11px}}
 @media (max-width:760px){.el-pre small,.el-pre b{display:none}.el-pre span{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;width:100%}}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.el-chip{animation:none}}

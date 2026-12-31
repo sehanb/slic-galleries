@@ -1,14 +1,14 @@
 /* SLIC General — mobile app shell (≤767px). Loaded with media="(max-width:767px)" in index.html, so none of this
    reaches desktop. Header, bottom navigation, bottom sheets, safe areas, footer and viewer. Page layouts: mobile-pages.css. */
-:root{--m-nav-h:66px;--m-safe:env(safe-area-inset-bottom,0px);--m-pad:12px;--m-teal:#0A8FA3;--m-navy:var(--brand-dark,#084C61);--m-grad:var(--btn-primary);--m-red:var(--brand-red,#EF4056)}
+:root{--m-nav-h:54px;--m-safe:env(safe-area-inset-bottom,0px);--m-pad:12px;--m-teal:#0A8FA3;--m-navy:var(--brand-dark,#084C61);--m-grad:var(--btn-primary);--m-red:var(--brand-red,#EF4056)}
 
 /* ---- header: centred dual logo, scrolls away (not sticky), no menu / search ---- */
-.site-header{position:relative!important;top:auto;height:64px;justify-content:center;padding:0 var(--m-pad);border-bottom:1px solid #E3EFF2}
+.site-header{position:relative!important;top:auto;height:56px;justify-content:center;padding:0 var(--m-pad);border-bottom:1px solid #E3EFF2}
 .site-header .nav,.site-header .search,.site-header .burger,.mobile-nav,.mobile-nav.open{display:none!important}
-.brand{gap:12px;margin:0 auto}
-.brand .logo{height:40px;width:auto}.brand .anniv{height:34px;width:auto}
+.brand{gap:9px;margin:0 auto}
+.brand .logo{height:40px;width:auto}.brand .anniv{height:34px;width:auto}.brand .anb{font-size:40px}
 .brand .sep{height:30px}
-@media (max-width:359px){.brand{gap:9px}.brand .logo{height:34px}.brand .anniv{height:29px}}
+@media (max-width:359px){.brand{gap:7px}.brand .logo{height:34px}.brand .anniv{height:29px}.brand .anb{font-size:34px}}
 
 /* ---- room for the fixed bottom navigation (incl. the raised search button and home indicator) ---- */
 body.m-app{padding-bottom:calc(var(--m-nav-h) + var(--m-safe))}
@@ -16,8 +16,8 @@ body.m-app .public-app{min-height:calc(100dvh - var(--m-nav-h) - var(--m-safe))}
 html,body{overflow-x:hidden}
 
 /* ---- fixed bottom navigation: Home · Events · Search · Gallery · Competitions ---- */
-.m-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:calc(var(--m-nav-h) + var(--m-safe));padding:0 6px var(--m-safe);
-  background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px -10px rgba(8,50,70,.28),0 -1px 0 rgba(8,50,70,.05)}
+.m-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;height:calc(var(--m-nav-h) + var(--m-safe));padding:0 0 var(--m-safe);
+  background:#fff;border-radius:0;box-shadow:0 -2px 10px -2px rgba(8,50,70,.14),0 -1px 0 rgba(8,50,70,.06)}   /* full width, square corners, subtle top shadow */
 .m-nav-i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;height:var(--m-nav-h);padding:0;border:0;background:none;color:#20485A;font:500 10.5px/1.1 var(--sans);letter-spacing:.01em;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .15s}
 .m-nav-i svg{width:23px;height:23px;transition:transform .12s}
 .m-nav-i.on{color:var(--m-teal);font-weight:700}
@@ -113,7 +113,7 @@ body.m-sheet-open{overflow:hidden}
 .m-filter svg{width:16px;height:16px}
 
 /* ---- footer: keep the skyline proportional and above the navigation ---- */
-.site-footer{--footer-h:58px}
+.site-footer{--footer-h:46px}   /* compact illustrated footer on phones */
 .footer-skyline{width:min(100%,640px)}
 
 /* ---- viewer: native-app feel ---- */
@@ -122,7 +122,7 @@ body.m-sheet-open{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){.m-sheet,.m-backdrop,.m-nav-i svg,.m-primary,.m-fab{transition:none!important}}
 /* both official logos stay visible on phones (the desktop stylesheet hides the anniversary logo below 1100px) */
-.site-header .brand .anniv,.site-header .brand .sep{display:block!important}
+.site-header .brand .anniv,.site-header .brand .sep{display:block!important}.site-header .brand .anb{display:inline-flex!important}
 
 /* ---- seamless top: the header shares the title section's colour layer (set by mobile-nav.js as --m-top-bg) ----
    Dark themes get a light wash behind the logos that fades out by the header's lower edge, so the colour still
@@ -144,9 +144,51 @@ body.m-sheet-open{overflow:hidden}
 .m-nav-s .m-fab,.m-primary{box-shadow:0 8px 18px -8px rgba(8,92,130,.6)}
 
 /* bottom navigation: Search label aligned with the other labels; a slim development-credit row under the labels */
-:root{--m-credit-h:15px}
+:root{--m-credit-h:0px}   /* the development credit is in the footer now, not in the bottom navigation */
 body.m-app{padding-bottom:calc(var(--m-nav-h) + var(--m-credit-h) + var(--m-safe))}
 body.m-app .public-app{min-height:calc(100dvh - var(--m-nav-h) - var(--m-credit-h) - var(--m-safe))}
 .m-nav{height:calc(var(--m-nav-h) + var(--m-credit-h) + var(--m-safe));grid-template-rows:var(--m-nav-h) var(--m-credit-h);align-items:start}
 .m-nav-s{padding-bottom:15px}
 .m-credit{grid-column:1 / -1;grid-row:2;margin:0;align-self:start;text-align:center;font:400 9.5px/1 var(--sans);letter-spacing:.01em;color:#929CA1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+/* five equal columns down to 320 px: labels never widen their column */
+.m-nav-i{min-width:0;max-width:100%}
+@media (max-width:340px){.m-nav-i{font-size:9.5px;letter-spacing:0}}
+/* all five labels on one line: same font, size, weight and colour, bottom-aligned the same way (the raised Search circle
+   floats above its label); the same active colour and indicator everywhere */
+.m-nav-i,.m-nav-s{justify-content:flex-end;padding-bottom:6px!important;gap:2px;min-height:48px}
+.m-nav-s{font:500 10.5px/1.1 var(--sans);color:#20485A}
+.m-nav-s > span:not(.m-fab){line-height:1.1}
+.m-nav-s.on{color:var(--m-teal);font-weight:700}
+.m-nav-i.on::after{content:"";position:absolute;bottom:3px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--m-red)}
+@media (max-width:340px){.m-nav-s{font-size:9.5px}}
+.m-nav-i svg{width:22px;height:22px}.m-nav-s .m-fab{top:-22px;width:50px;height:50px;margin-left:-25px}
+.m-nav-s{opacity:1}.m-nav-i.on::after{bottom:1px}
+/* compact bottom bar (46px + safe area): 4px above the icons, icon and label close together; every item still a 44px touch target */
+.m-nav-i,.m-nav-s{min-height:44px;padding-top:4px;padding-bottom:7px!important;gap:1px}
+.m-nav-i.on::after{bottom:2px;height:2px}
+.m-nav-s .m-fab{top:-24px}
+
+/* ---- bottom navigation: compact native-app bar (54px + safe area) ----
+   five equal items; every icon in the same 28px box (the active one gets a light-teal pill behind it), labels on one line,
+   a small red indicator under the active label; Search = a compact teal pill INSIDE the bar (nothing rises over the footer art) */
+.m-nav{border-top:1px solid #E3ECEF;box-shadow:0 -4px 14px -8px rgba(8,50,70,.18)!important}
+.m-nav-i,.m-nav-s{justify-content:flex-start!important;padding:5px 0 0!important;gap:2px!important;min-height:44px;color:#4A6570;font:500 10.5px/1.15 var(--sans)!important;transition:color .2s}
+.m-nav-i > svg{box-sizing:content-box;width:21px!important;height:21px!important;padding:3.5px 13px;border-radius:14px;transition:background-color .2s,color .2s}
+.m-nav-i.on{color:var(--m-teal);font-weight:700!important}
+.m-nav-i.on > svg{background:#E2F3F5}
+.m-nav-i.on::after{bottom:3px!important;height:2px!important;width:14px;margin-left:-7px}
+.m-nav-s .m-fab{position:static!important;margin:0!important;width:auto!important;height:auto!important;padding:3.5px 13px;border:0!important;border-radius:14px;
+  background:var(--m-grad);box-shadow:0 2px 6px -2px rgba(0,110,120,.45)!important;transform:none}
+.m-nav-s .m-fab svg{width:21px!important;height:21px!important;display:block;color:#fff}
+.m-nav-s{color:#4A6570}
+.m-nav-s:active .m-fab{transform:scale(.94)}
+@media (max-width:340px){.m-nav-i > svg,.m-nav-s .m-fab{padding:3.5px 9px}.m-nav-i,.m-nav-s{font-size:9.5px!important}}
+@media (prefers-reduced-motion:reduce){.m-nav-i,.m-nav-i > svg{transition:none}}
+/* Search: the raised circular button again (teal gradient, white icon, white rim, soft shadow), slightly smaller (46px) and
+   only partly above the bar, so the top of the footer's SLIC building and its lettering stay visible; its label keeps the line */
+.m-nav-s{padding-top:35px!important}
+.m-nav-s .m-fab{position:absolute!important;left:50%;top:var(--m-fab-top,-16px);width:46px!important;height:46px!important;margin:0 0 0 -23px!important;padding:0;
+  display:grid;place-items:center;border:3px solid #fff!important;border-radius:50%;background:var(--m-grad);box-shadow:0 6px 14px -6px rgba(0,110,120,.55)!important}
+.m-nav-s .m-fab svg{width:20px!important;height:20px!important}
+.m-nav-s:active .m-fab{transform:scale(.93)}
+@media (max-width:340px){.m-nav-s .m-fab{padding:0}}

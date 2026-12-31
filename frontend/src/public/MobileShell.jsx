@@ -9,6 +9,7 @@ import { usePhotoMasterData } from './photoFilters.jsx';
 import { getSearch, setSearch } from './searchState.js';
 import Sheet from './Sheet.jsx';
 import { COMP_TYPES } from './theme.js';
+import { MobileSearch } from './SmartSearch.jsx';
 
 /* Mobile app shell (≤767px only): fixed bottom navigation, the Competitions chooser, the universal Search & Explore sheet,
    and a header that takes the colour of the page's title band. The desktop site is untouched. */
@@ -18,23 +19,23 @@ export default function MobileShell({ search, setSearchOpen }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const types = useCompTypes() || [];
-  const [comp, setComp] = useState(false);
+  const [comp, setComp] = useState(false), [smart, setSmart] = useState(false);
   useEffect(() => { document.body.classList.add('m-app'); return () => document.body.classList.remove('m-app'); }, []);
   useHeaderColour(pathname);
   const on = section(pathname);
   const item = (s, to, icon, label) => <Link className={'m-nav-i' + (on === s ? ' on' : '')} aria-current={on === s ? 'page' : undefined} to={to}><Icon name={icon} className="" /><span>{label}</span></Link>;
   return <>
-    <nav className="m-nav" aria-label="Main" style={{ gridTemplateColumns: `repeat(${types.length ? 5 : 4},1fr)` }}>
-      {item('home', '/', 'home', 'Home')}{item('events', '/events', 'events', 'Events')}
-      <button className="m-nav-i m-nav-s" type="button" aria-label="Search and filter" aria-haspopup="dialog" onClick={() => setSearchOpen('')}><span className="m-fab"><Icon name="search" className="" /></span><span>Search</span></button>
+    <nav className="m-nav" aria-label="Main" style={{ gridTemplateColumns: `repeat(${types.length ? 5 : 4},minmax(0,1fr))` }}>
+      {item('home', '/', 'home', 'Home')}{item('events', '/events', 'events', 'Events')}   {/* always five items: the bar keeps its balance (desktop hides Events when none are published) */}
+      <button className="m-nav-i m-nav-s" type="button" aria-label="Search and filter" aria-haspopup="dialog" onClick={() => setSmart(true)}><span className="m-fab"><Icon name="search" className="" /></span><span>Search</span></button>
       {item('gallery', '/gallery', 'gallery', 'Gallery')}
       {types.length > 0 && <button className={'m-nav-i' + (on === 'competitions' ? ' on' : '')} type="button" aria-haspopup="dialog" onClick={() => setComp(true)}><Icon name="trophy" className="" /><span>Competitions</span></button>}
-      <p className="m-credit">Developed by SLIC General IT Team</p>
     </nav>
     {comp && <Sheet title="Competitions" onClose={() => setComp(false)}>{close => types.map(k => [k, COMP_TYPES[k]]).map(([k, t]) =>
       <a key={k} className={'m-choice ' + k} href={t.route} onClick={e => { e.preventDefault(); close(() => navigate(t.route)); }}>
         <span className="m-ic"><Icon d={t.icon} className="" /></span><span><b>{t.label}</b><small>{t.desc}</small></span><Icon name="chev" className="" /></a>)}</Sheet>}
     {search != null && <SearchSheet start={search} onClose={() => setSearchOpen(null)} />}
+    {smart && <MobileSearch onClose={() => setSmart(false)} />}
   </>;
 }
 

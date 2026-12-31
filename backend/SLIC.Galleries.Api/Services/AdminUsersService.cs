@@ -8,7 +8,7 @@ namespace SLIC.Galleries.Api.Services;
    (the key never reaches the browser) and mapped with the sign-in cost-centre rules. Saving verifies again, inserts / updates
    GALLERY_EMPLOYEES and creates the GALLERY_ADMIN_USERS row through RecordService.SaveRolesAsync (role rules, Super
    Administrator rules, last-administrator rules). Being an employee never makes anyone an administrator by itself. */
-public sealed class AdminUsersService(EmployeeSyncService sync, IEmployeeStore store, RecordService records, IGalleryData db, ILogger<AdminUsersService> log)
+public sealed class AdminUsersService(EmployeeSyncService sync, RecordService records, IGalleryData db, ILogger<AdminUsersService> log)
 {
     private static void RequireAdmin(ClaimsPrincipal user)
     {

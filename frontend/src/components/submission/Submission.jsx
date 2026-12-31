@@ -158,7 +158,7 @@ export function Workspace({ r, w, allowance, uploadPath, fields, consents = [], 
       if (stop) { Object.assign(f, { state: 'bad', err: stop, retry: false }); bump(); continue; }
       f.state = 'sending'; bump();
       const requested = batch.slice(i).filter(x => (x.cat || '') === (f.cat || '')).length;   // this photograph + the rest of the batch for the same allowance
-      try { const res = await sendItem(uploadPath, f, PC, { caption: f.title, category_id: f.cat || null, form: { ...(fields?.(f) || {}), requested, request_id: f.id } }, () => {}); firstId ??= res?.submission_id; f.state = 'done'; n++; }
+      try { const res = await sendItem(uploadPath, f, PC, { caption: f.title, category_id: f.cat || null, purpose: isOpenComp(r) ? 'artwork' : 'photo', form: { ...(fields?.(f) || {}), requested, request_id: f.id } }, () => {}); firstId ??= res?.submission_id; f.state = 'done'; n++; }
       catch (e) { Object.assign(f, { state: 'bad', err: e.message, retry: e.status !== 409 && e.status !== 400 }); if (e.code === 'UPLOAD_LIMIT_EXCEEDED' || e.code === 'UPLOAD_UNIT_UNAVAILABLE') stop = e.message; }
       bump(); }
     const sent = batch.filter(f => f.state === 'done').map(f => ({ thumb: f.card || f.thumb, cat: f.cat, title: f.title })), failed = batch.filter(f => f.state === 'bad').length;

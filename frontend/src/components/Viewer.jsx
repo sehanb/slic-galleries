@@ -1,3 +1,4 @@
+import Trophy from './Trophy.jsx';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -83,7 +84,10 @@ export default function Viewer({ list, start = 0, title, more, eventLink, onClos
       <img className={'v-img' + (shown?.url === cur.url ? '' : ' swap')} src={shown?.url || undefined} alt={shown?.alt || ''} draggable="false" hidden={!shown} />
       <button className="nav-btn next" onClick={() => go(1)} aria-label="Next photograph"><Icon name="next" className="" width={1.8} /></button>
     </div>
-    <div className="viewer-info"><b className="v-cap">{cur.caption || ''}</b><span className="v-meta" hidden={!info.event}>{info.event || ''}</span></div>
+    {info.name || info.award
+      ? <div className="viewer-info v-person">{info.award && <span className="v-award"><Trophy />{info.award}</span>}<b className="v-cap">{info.name || cur.caption || ''}</b>
+          {info.sub && <span className="v-meta">{info.sub}</span>}{info.name && cur.caption && <span className="v-meta">“{cur.caption}”</span>}</div>
+      : <div className="viewer-info"><b className="v-cap">{cur.caption || ''}</b><span className="v-meta" hidden={!info.event}>{info.event || ''}</span></div>}
     <div className="viewer-strip">
       <button className="strip-nav" disabled={arrows.l} onClick={() => strip.current.scrollBy({ left: -strip.current.clientWidth * .8, behavior: 'smooth' })} aria-label="Earlier thumbnails"><Icon name="prev" className="" width={1.8} /></button>
       <div className="strip" role="listbox" aria-label="Photographs" ref={strip} onScroll={syncArrows}>

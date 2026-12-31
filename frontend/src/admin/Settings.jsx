@@ -21,7 +21,7 @@ const H = ({ icon, title, tone, children }) => <div className={'st-h st-' + tone
 
 export default function Settings() {
   const { tab: t } = useParams();
-  if (['profile', 'regions', 'departments'].includes(t)) return <Navigate replace to="/admin/settings" />;   // removed pages
+  if (['profile', 'regions'].includes(t)) return <Navigate replace to="/admin/settings" />;   // removed pages
   const { can } = useAuth(); const tabs = TABS.filter(x => !x[3] || can(x[3]));   // Audit Trail: Super Administrators only
   const tab = tabs.some(x => x[0] === t) ? t : 'users';
   return <>
@@ -239,6 +239,11 @@ function General() {
       {tg('showDepartmentFilter', 'Show Department Filter', 'Department filter on public gallery and search pages')}
       {tg('showCategoryFilter', 'Show Category Filter', 'Main category filter on public event and competition pages')}</div>
       <div className="st-save"><button className="a-btn" onClick={() => save(['showDepartmentFilter', 'showCategoryFilter'])}><Ic n="check" s={16} />Save Settings</button></div></section>
+    <section className="a-card"><H icon="photos" title="Public Gallery Settings" tone="teal" /><div className="st-tgs">
+      {tg('showBranchExplorer', 'Show Branch Explorer', 'Branch, department and map browsing on the Gallery page. Off: the photographs use the full width. Branch and employee data are not changed.')}
+      {tg('includeInternalCompetitionsInGallery', 'Include internal competitions', 'Approved photographs of published internal competitions also appear in the main Gallery. Their own pages are not affected.')}
+      {tg('includeOpenCompetitionsInGallery', 'Include open competitions', 'Approved photographs and artworks of published open competitions also appear in the main Gallery. Their own pages are not affected.')}</div>
+      <div className="st-save"><button className="a-btn" onClick={() => save(['showBranchExplorer', 'includeInternalCompetitionsInGallery', 'includeOpenCompetitionsInGallery'])}><Ic n="check" s={16} />Save Settings</button></div></section>
     {isSuper && <section className="a-card"><H icon="lock" title="API Settings" tone="teal" />
       <div className="st-tgs"><label className="a-field">Employee details API key <small>Super Administrators only · never shown on the public website</small>
         <span style={{ display: 'flex', gap: 8 }}><input className="a-in" type={show ? 'text' : 'password'} autoComplete="off" spellCheck="false" value={s.employeDetailsApiKey || ''} onChange={e => setS({ ...s, employeDetailsApiKey: e.target.value })} style={{ flex: 1 }} />

@@ -196,3 +196,20 @@ body.a-locked{overflow:hidden}
 .a-ctseg{align-self:flex-start;max-width:100%;overflow-x:auto}.a-ctseg button{height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .a-ctseg .a-badge{margin:0;height:18px;min-width:18px;padding:0 5px;font-size:10.5px;line-height:18px}
 #apTool{display:flex;flex-direction:column;gap:10px}
+
+/* ---- paged entry grids (Judging & Winners): skeleton cards, page loader, retry ---- */
+@keyframes aShim{from{background-position:-400px 0}to{background-position:400px 0}}
+.a-shim{background:linear-gradient(90deg,#E8F0F4 0,#F4F8FA 40%,#E8F0F4 80%) 0 0/800px 100%;animation:aShim 1.3s linear infinite}
+.a-tile.a-sk{pointer-events:none}.a-tile.a-sk .a-tile-img{cursor:default}
+.a-tile.a-sk figcaption{display:flex;flex-direction:column;gap:6px;padding:9px 10px 11px}
+.a-tile.a-sk figcaption i{display:block;height:10px;width:72%;border-radius:5px}.a-tile.a-sk figcaption i.s{width:44%;height:8px}
+.a-pg-end{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;color:var(--a-mut);font-size:12.5px}
+.a-pg-end.bad{color:#8E1F1F}
+.a-sentinel{height:1px}
+.a-ld-note{display:inline-flex;align-items:center;gap:7px;color:var(--a-mut);font-size:12.5px}
+.a-spin{width:14px;height:14px;border-radius:50%;border:2px solid #CFE0E7;border-top-color:var(--a-pri,#0A8FA3);animation:aSpin .8s linear infinite;flex:none}
+@keyframes aSpin{to{transform:rotate(360deg)}}
+.a-flow-sk{display:inline-block;width:150px;height:30px;border-radius:999px;margin-right:10px}
+.a-fadein{animation:aFade .25s ease}@keyframes aFade{from{opacity:.4}}
+.a-thumb.a-shim{display:inline-block}
+@media (prefers-reduced-motion:reduce){.a-shim,.a-spin,.a-fadein{animation:none}}

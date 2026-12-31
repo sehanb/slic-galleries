@@ -1,15 +1,21 @@
 # Verification
 
-Run everything from the repository root. Destructive tests never touch `data/` or `images/`: the backend tests use a
-temporary copy, and the regression runner makes a new scratch copy for every run in the system temp folder.
+Run everything from the repository root. Tests never use business data:
+
+- **Service tests** (`dotnet test`) run on temporary copies of the anonymised dataset `tests/fixtures/data` (no real employees,
+  EPF numbers, contact details or secrets) through a file-based test double — no database.
+- **API + browser regression** (`tests/run-regression.mjs`) runs the real API on **Oracle**: it empties the schema of
+  `OracleConnectionDev` and loads `tests/fixtures/data` with the migration utility, so it needs `--oracle-test-schema` to confirm
+  that schema may be overwritten (a production database is refused by the API's identity check). `--restore <archive>`
+  re-imports that data afterwards. Photographs: a new scratch copy of `images/` per run.
 
 | What | Command |
 |---|---|
 | Build (needed before the regression) | `dotnet build SLIC.Galleries.sln` and `cd frontend; npm run build` |
-| Backend automated tests (15) | `dotnet test SLIC.Galleries.sln` |
+| Backend automated tests (19) | `dotnet test SLIC.Galleries.sln` |
 | Frontend tests | `cd frontend; npm test` |
-| Data validation (read-only) | `node tools/validate.mjs` |
-| API + browser regression (all suites) | `node tests/run-regression.mjs` |
+| Oracle data vs. archive (read-only) | `dotnet run --project database/migration -- validate --data <archive>` |
+| API + browser regression (all suites) | `node tests/run-regression.mjs --oracle-test-schema [--restore <archive>]` |
 | … plus every page at 7 screen sizes | `node tests/run-regression.mjs --sweep` |
 | One or more suites | `node tests/run-regression.mjs e2e` · `node tests/run-regression.mjs judge upl` |
 | Keep the scratch copy and screenshots | add `--keep` (the folder is printed) |
@@ -33,6 +39,5 @@ API that uses the port first. It needs Node 20+, the .NET 8 runtime and Chrome; 
 | | `look` | Appearance saved in the admin → shown on the public event page |
 | | `sweep` | 29 pages × 7 sizes: horizontal scroll, broken images, console errors |
 
-`lib/cdp.mjs` is the small Chrome DevTools helper the browser suites share. Development identities come from the scratch
-copy of `data/GALLERY_AUTH_DEV.json` (test-only, never deployed). After the Oracle provider exists, the same suites can run
-against it once the runner's scratch copy is replaced by a test schema.
+`lib/cdp.mjs` is the small Chrome DevTools helper the browser suites share; its `read(table)` returns the current rows of a
+table through the migration utility's read-only `export`. Development identities: `tests/fixtures/data/GALLERY_AUTH_DEV.json`.

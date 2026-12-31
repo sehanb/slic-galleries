@@ -5,7 +5,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SLIC.Galleries.Api.Configuration;
-using SLIC.Galleries.Api.Data.Json;
+using SLIC.Galleries.Api.Data;
 using SLIC.Galleries.Api.Helpers;
 using SLIC.Galleries.Api.Models;
 using SLIC.Galleries.Api.Services;
@@ -27,7 +27,7 @@ public class UploadRulesTests : IDisposable
         _db = new JsonGalleryData(_t.DataDir, NullLogger<JsonGalleryData>.Instance);
         _images = new ImageStorage(Options.Create(new ImageStorageOptions { RootDirectory = _t.ImagesDir }), new Env(_t.Root), NullLogger<ImageStorage>.Instance);
         _subs = new SubmissionService(_db, _images, new OrganisationService(_db));
-        var dir = Path.Combine(TestData.RepoRoot, "images", "events", "family-day-2026", "approved");
+        var dir = Path.Combine(TestData.RepoRoot, "tests", "fixtures", "images", "events", "family-day-2026", "approved");
         _jpeg = File.ReadAllBytes(Directory.GetFiles(dir, "*.jpg").First(f => !f.EndsWith("-t.jpg")));
     }
 

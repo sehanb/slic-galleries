@@ -74,7 +74,7 @@ public sealed class SubmissionsController(SubmissionService submissions, IGaller
     }
 
     /// <summary>Employee upload to an event or internal competition.</summary>
-    [HttpPost("{kind}/{recordId}"), Authorize(AuthenticationSchemes = AuthSchemes.Employee), RequestSizeLimit(400 * 1024 * 1024)]
+    [HttpPost("{kind}/{recordId}"), Authorize(AuthenticationSchemes = AuthSchemes.Employee), RequestSizeLimit(12 * 1024 * 1024)]
     public Task<object> Upload(string kind, string recordId, CancellationToken ct)
     {
         var k = RecordService.KindOf(kind);
@@ -83,10 +83,18 @@ public sealed class SubmissionsController(SubmissionService submissions, IGaller
         return UploadFrom(Request, submissions, k, recordId, new(User.EpfNo(), ParticipantDetails: details), ct);
     }
 
+    /// <summary>Open competition entries need participant verification (a one-time code); while OTP is disabled they are unavailable.</summary>
+    private void OpenEntriesAvailable()
+    {
+        if (!HttpContext.RequestServices.GetRequiredService<AuthService>().OtpEnabled)
+            throw new ApiException(503, "Online entries for this competition are temporarily unavailable.", "OPEN_ENTRIES_UNAVAILABLE");
+    }
+
     /// <summary>Open competition entry by a verified participant (CAPTCHA + one-time code, see /api/auth/participant).</summary>
-    [HttpPost("open/{competitionId}"), RequestSizeLimit(200 * 1024 * 1024)]
+    [HttpPost("open/{competitionId}"), RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<object> Open(string competitionId, CancellationToken ct)
     {
+        OpenEntriesAvailable();
         var auth = await HttpContext.AuthenticateAsync(AuthSchemes.Participant);
         var contact = auth.Succeeded ? auth.Principal!.FindFirst("contact")?.Value : null;
         if (contact == null) throw new ApiException(401, "Please verify your mobile number or e-mail first");
@@ -103,6 +111,7 @@ public sealed class SubmissionsController(SubmissionService submissions, IGaller
     [HttpGet("open/{competitionId}/allowance")]
     public async Task<object> OpenAllowance(string competitionId, [FromQuery] string? participant_name)
     {
+        OpenEntriesAvailable();
         var auth = await HttpContext.AuthenticateAsync(AuthSchemes.Participant);
         var contact = auth.Succeeded ? auth.Principal!.FindFirst("contact")?.Value : null;
         if (contact == null) throw new ApiException(401, "Please verify your mobile number or e-mail first");
@@ -161,7 +170,7 @@ public sealed class SubmissionsController(SubmissionService submissions, IGaller
     /// <summary>Edit (op=edit, the same photograph changed in the editor) or replace (op=replace) one of the employee's own
     /// photographs: multipart "photo" (+ optional "thumb", "caption"). Ownership, the submission period and confirmed results are
     /// checked by SubmissionService.ModifyAsync; the allowance is unchanged.</summary>
-    [HttpPut("{kind}/{recordId}/photo/{submissionId:long}/{fileName}"), Authorize(AuthenticationSchemes = AuthSchemes.Employee), RequestSizeLimit(40 * 1024 * 1024)]
+    [HttpPut("{kind}/{recordId}/photo/{submissionId:long}/{fileName}"), Authorize(AuthenticationSchemes = AuthSchemes.Employee), RequestSizeLimit(3 * 1024 * 1024)]
     public async Task<object> Modify(string kind, string recordId, long submissionId, string fileName, CancellationToken ct)
     {
         var k = RecordService.KindOf(kind);

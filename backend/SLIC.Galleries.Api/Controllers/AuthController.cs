@@ -10,9 +10,9 @@ namespace SLIC.Galleries.Api.Controllers;
 [ApiController, Route("api/auth")]
 public sealed class AuthController(AuthService auth) : ControllerBase
 {
-    public sealed record PasswordRequest(string Portal, string Epf, string Password, bool Remember);
+    public sealed record PasswordRequest(string Portal, string Epf, string Password);   // no "remember": every session is at most 24 hours
     public sealed record OtpRequest(string Portal, string Epf, string Contact);
-    public sealed record VerifyRequest(string Portal, string ChallengeId, string Code, bool Remember);
+    public sealed record VerifyRequest(string Portal, string ChallengeId, string Code);
     public sealed record ParticipantOtpRequest(string CaptchaId, string CaptchaAnswer, string Contact);
 
     private Data.Contracts.IGalleryData Db => HttpContext.RequestServices.GetRequiredService<Data.Contracts.IGalleryData>();
@@ -35,7 +35,7 @@ public sealed class AuthController(AuthService auth) : ControllerBase
             await AuditService.FailedSignInAsync(Db, r.Epf, e.Code ?? (e.Status == 401 ? "INVALID_CREDENTIALS" : "ACCESS_DENIED"));
             throw;
         }
-        return await SignIn(r.Portal, id, r.Remember);
+        return await SignIn(r.Portal, id);
     }
 
     [HttpPost("otp/request")] public Task<object> RequestOtp(OtpRequest r) => auth.RequestEmployeeOtpAsync(r.Portal, r.Epf, r.Contact);
@@ -45,7 +45,7 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     {
         if (r.Portal == "participant") throw new ApiException(400, "Use participant/verify");
         var id = await auth.VerifyAsync(r.Portal, r.ChallengeId, r.Code);
-        return await SignIn(r.Portal, id, r.Remember);
+        return await SignIn(r.Portal, id);
     }
 
     [HttpPost("participant/otp/request")] public object ParticipantOtp(ParticipantOtpRequest r) => auth.RequestParticipantOtp(r.CaptchaId, r.CaptchaAnswer, r.Contact);
@@ -78,18 +78,16 @@ public sealed class AuthController(AuthService auth) : ControllerBase
         return new { signed_out = true };
     }
 
-    [HttpGet("config")] public object Config() => new { development_sign_in = auth.DevelopmentSignIn, mode = auth.Mode };
+    [HttpGet("config")] public object Config() => new { development_sign_in = auth.DevelopmentSignIn, mode = auth.Mode, otp = auth.OtpEnabled };
 
-    private async Task<object> SignIn(string portal, string employeeId, bool remember)
+    private async Task<object> SignIn(string portal, string employeeId)
     {
         var scheme = Scheme(portal);
         var principal = await auth.PrincipalAsync(portal, employeeId, scheme) ?? throw new ApiException(403, "This account cannot use this portal.");
-        var hours = HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<Configuration.AuthOptions>>().Value;
-        var props = new AuthenticationProperties
-        {
-            IsPersistent = remember && portal == "employee",
-            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(portal == "admin" ? hours.AdminSessionHours : remember ? 24 * 30 : hours.EmployeeSessionHours)
-        };
+        var opt = HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<Configuration.AuthOptions>>().Value;
+        var now = DateTimeOffset.UtcNow;
+        // a fixed session from this sign-in (at most 24 hours, no sliding, no persistent "remember me"); Program.cs re-checks the age on every request
+        var props = new AuthenticationProperties { IsPersistent = false, AllowRefresh = false, IssuedUtc = now, ExpiresUtc = now.Add(opt.SessionLength(portal)) };
         await HttpContext.SignInAsync(scheme, principal, props);
         await auth.RecordLoginAsync(employeeId);
         if (portal == "admin") await AuditService.LogAsync(Db, principal, AuditModules.Auth, "ADMIN_LOGIN_SUCCESS", null, "Signed in to the administration portal");

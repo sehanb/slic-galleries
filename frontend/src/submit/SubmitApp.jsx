@@ -77,14 +77,19 @@ const minor = (r, age) => forChildren(r) || (age !== '' && age != null && +age <
 function Competition() {
   const { id } = useParams();
   const [r, setR] = useState(undefined), [step, setStep] = useState(0), [p, setP] = useState({}), [err, setErr] = useState({}), [to, setTo] = useState(''), [verified, setVerified] = useState(''), [done, setDone] = useState(null), [run, setRun] = useState(0);
+  const [otp, setOtp] = useState(undefined);   // Authentication:EnableOtp — participant verification needs a one-time code
   const load = () => api.get('/api/submissions/info/competition/' + encodeURIComponent(id)).then(setR, () => setR(null));
-  useEffect(() => { setR(undefined); setStep(0); setDone(null); load(); api.get('/api/auth/session', { portal: 'participant' }).then(x => setVerified(x.contact || ''), () => setVerified('')); }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { api.get('/api/auth/config').then(c => setOtp(c.otp === true), () => setOtp(false)); }, []);
+  useEffect(() => { if (otp) api.get('/api/auth/session', { portal: 'participant' }).then(x => setVerified(x.contact || ''), () => setVerified('')); }, [otp]);
+  useEffect(() => { setR(undefined); setStep(0); setDone(null); load(); }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (innerWidth <= 860) scrollTo({ top: 0 }); }, [step, done]);
   if (r === undefined) return null;
   if (!r || r.status === 'Unavailable') return <Landing msg={['We could not find this competition', 'The link may be incomplete. Please check it.']} />;
   if (r.kind === 'internal') { location.replace('/employee/entry?competition=' + encodeURIComponent(r.id)); return null; }
   if (r.kind === 'event') { location.replace('/employee/upload?event=' + encodeURIComponent(r.id)); return null; }
   const compHref = r.published ? '/open-competition/' + encodeURIComponent(r.slug) : '/open-competitions/all';
+  if (r.status === 'Open' && otp !== true) return otp === undefined ? null : <Frame r={r}><Screen icon={<Ico n="info" s={30} />} tone="off" title="Online entries are temporarily unavailable"
+    actions={r.published && <a className="sx-btn" href={compHref}><Ico n="photos" s={18} />View the competition</a>}>Online entries for this competition are not available at the moment. Please check back later.</Screen></Frame>;
 
   if (r.status !== 'Open') { const notes = notesFor(r, 'upload');
     const m = r.status === 'Upcoming' ? [<Ico key="i" n="clock" s={30} />, 'up', 'Submissions open soon', <>Entries open on <b>{when(r.submission_start_at)}</b> (Sri Lanka time). Come back then to take part.</>, null]

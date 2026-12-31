@@ -27,7 +27,29 @@ public sealed class AdminUploadsController(SubmissionService submissions, Review
         return await submissions.AllowanceAsync(r, Who(r.Kind, epf_no, participant_name, mobile_no, email, null, branch_id, department_id));
     }
 
-    [HttpPost("{kind}/{id}"), RequestSizeLimit(400 * 1024 * 1024)]
+    /* Submission Progress (admin Photos page): the summary is light (loaded with the page); the breakdown is loaded only when the
+       modal opens, one page at a time. Both use the upload validation's own rules (SubmissionProgress.cs). Reviewers and
+       uploaders see EPF numbers; other admin roles see names only. */
+    private void RequireProgress() { var roles = User.Roles(); if (!Permissions.Can(roles, "review") && !Permissions.Can(roles, "upload")) throw new ApiException(403, "You do not have permission for this action"); }
+
+    [HttpGet("{kind}/{id}/progress")]
+    public async Task<object> Progress(string kind, string id)
+    {
+        RequireProgress();
+        var r = await db.RecordAsync(RecordService.KindOf(kind), id) ?? throw new ApiException(404, "Event or competition not found");
+        return await submissions.ProgressSummaryAsync(r);
+    }
+
+    [HttpGet("{kind}/{id}/progress/breakdown")]
+    public async Task<object> ProgressBreakdown(string kind, string id, [FromQuery] string? group, [FromQuery] string? parent, [FromQuery] string? q, [FromQuery] string? status,
+        [FromQuery] string? sort, [FromQuery] int offset = 0, [FromQuery] int limit = 50)
+    {
+        RequireProgress();
+        var r = await db.RecordAsync(RecordService.KindOf(kind), id) ?? throw new ApiException(404, "Event or competition not found");
+        return await submissions.ProgressBreakdownAsync(r, new(group, parent, q, status, sort, offset, limit), showEpf: true);
+    }
+
+    [HttpPost("{kind}/{id}"), RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<object> Upload(string kind, string id, CancellationToken ct)
     {
         Permissions.Require(User, "upload");

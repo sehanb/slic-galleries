@@ -89,7 +89,7 @@ export function toRow(r) {
   const disp = split(r.name, r.look?.hi);
   const appearance = { ...(row.appearance_settings_json || {}), look: snake(r.look || {}),
     ...(r.look && r.look.mode !== 'default' ? { theme: snake(lookTheme(r.look)) } : { theme: null }),
-    display: { ...((row.appearance_settings_json || {}).display || {}), eyebrow: r.look?.eyebrow || null, pre: disp.pre, hi: disp.hi || r.name, post: disp.post, sub: r.desc } };
+    display: { ...((row.appearance_settings_json || {}).display || {}), eyebrow: r.look?.eyebrow || null, pre: disp.pre, hi: disp.hi, post: disp.post, sub: r.desc } };
   const out = {
     [ev ? 'event_name' : 'competition_name']: r.name, description: r.desc, category_id: r.categoryId ?? null,
     [ev ? 'event_start_date' : 'competition_start_date']: r.date || null, [ev ? 'event_end_date' : 'competition_end_date']: r.endDate || null,
@@ -103,8 +103,10 @@ export function toRow(r) {
 
 /** The record's winners in the winners_json shape (array order = display order). */
 export const winnersJson = r => (r.winners || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0)).map(w => {
-  const i = (r.items || []).find(x => x.id === w.entry); if (!i || i.status !== 'Approved') return null;
-  return Object.fromEntries(Object.entries({ submission_id: i.submissionId, file_name: i.file, category_id: i.cat || null, award_name: w.award, award_rank: w.rank === '' ? null : w.rank,
+  // the stable id 'submission:file' identifies the photograph — the full photograph list need not be loaded (Judging pages its
+  // entries); the API checks that each one is an approved photograph of the competition and takes the category from it if omitted
+  const i = (r.items || []).find(x => x.id === w.entry), k = w.entry.indexOf(':'); if (k < 1 || (i && i.status !== 'Approved')) return null;
+  return Object.fromEntries(Object.entries({ submission_id: +w.entry.slice(0, k), file_name: w.entry.slice(k + 1), category_id: i?.cat || w.cat || null, award_name: w.award, award_rank: w.rank === '' ? null : w.rank,
     award_group: w.group || null, is_featured: w.featured || null }).filter(([, v]) => v != null && v !== '')); }).filter(Boolean);
 
 /* ---- judging configuration: the admin form's shape ⇄ judging_settings_json (rounds by number, judges by EPF) ---- */
@@ -132,13 +134,15 @@ export function judgingToApi(J, awards) {
 }
 
 const kindPath = r => r.kind === 'event' ? 'event' : r.ctype;
-export async function loadRecord(kind, id, catName) {
+/** opts.items = false: the record without its photograph list (the Judging tab pages its entries itself). */
+export async function loadRecord(kind, id, catName, opts = {}) {
   // a competition's type comes from the cached record list (no failed request for internal competitions)
   const k = kind === 'event' ? 'event' : (await loadRecords().catch(() => [])).find(x => x.kind === 'competition' && x.id === id)?.ctype || 'open';
   const row = await api.get(`/api/records/${kind === 'event' ? 'event' : k}/${encodeURIComponent(id)}`).catch(async e => {
     if (kind !== 'event' && e.status === 404) return api.get(`/api/records/${k === 'open' ? 'internal' : 'open'}/${encodeURIComponent(id)}`); throw e; });
   const home = kind === 'event' ? camel((await api.get('/api/public/content/HOME').catch(() => ({}))).appearance?.event_styles || {}) : null;
   const r0 = fromApi(row, [], catName, home);
+  if (opts.items === false) return r0;
   const items = await api.get(`/api/records/${kindPath(r0)}/${encodeURIComponent(id)}/items`);
   return fromApi(row, items, catName, home);
 }

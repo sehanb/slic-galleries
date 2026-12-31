@@ -3,10 +3,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using SLIC.Galleries.Api.Models;
 
-namespace SLIC.Galleries.Api.Data.Json;
+namespace SLIC.Galleries.Api.Data;
 
-/// <summary>The 14 GALLERY_ tables and their files (data/GALLERY_&lt;TABLE&gt;.json — one JSON array of rows per future Oracle table).</summary>
-public static class JsonTables
+/// <summary>The 14 GALLERY_ tables (Oracle schema SLIC_MARKETING) and the row type of each; Options = the JSON settings used for the
+/// JSON columns (CLOBs) and for reading the archived migration source files.</summary>
+public static class GalleryTables
 {
     public const string AdminUsers = "GALLERY_ADMIN_USERS", Categories = "GALLERY_CATEGORIES", Competitions = "GALLERY_COMPETITIONS",
         Departments = "GALLERY_DEPARTMENTS", Employees = "GALLERY_EMPLOYEES", Events = "GALLERY_EVENTS", EventSubmissions = "GALLERY_EVENT_SUBMISSIONS",

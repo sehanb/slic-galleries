@@ -241,18 +241,19 @@ function UploadPage({ d, reload }) {
     <footer className="suw-actbar" hidden /></Shell>;
 }
 
-/* The login collage uses three published event photographs via the public media endpoint.
-   Each card also works as a gradient when a photograph is unavailable. */
-const loginPhotos = [
-  '/media/events/family-day-2026/approved/fa-3',
-  '/media/events/sports-day-2026/approved/sp-relay1',
-  '/media/events/excellence-awards-2026/approved/aw-group'
-];
+/* The welcome panel is permanent and self-contained: an inline illustration (a team celebrating, framed photographs, a trophy),
+   no photographs and no API request, so it always looks complete — even when nothing is published. */
+const WELCOME_ART = "<defs><linearGradient id=\"elFloor\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2EC4D6\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#2EC4D6\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"elCard\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1D6E86\"/><stop offset=\"1\" stop-color=\"#0E4762\"/></linearGradient></defs><circle cx=\"284\" cy=\"230\" r=\"170\" fill=\"none\" stroke=\"rgba(155,231,240,.16)\" stroke-width=\"1.5\"/><circle cx=\"284\" cy=\"230\" r=\"128\" fill=\"rgba(46,196,214,.08)\"/><g class=\"el-fr\" style=\"--d:.05s\"><rect x=\"40\" y=\"96\" width=\"112\" height=\"88\" rx=\"12\" transform=\"rotate(-8 96 140)\" fill=\"url(#elCard)\" stroke=\"rgba(220,245,249,.55)\" stroke-width=\"2\"/><path d=\"M58 168 l26-28 20 20 14-12 26 22z\" transform=\"rotate(-8 96 140)\" fill=\"rgba(155,231,240,.55)\"/><circle cx=\"122\" cy=\"122\" r=\"9\" transform=\"rotate(-8 96 140)\" fill=\"#F6B73C\"/></g><g class=\"el-fr\" style=\"--d:.15s\"><rect x=\"410\" y=\"84\" width=\"104\" height=\"82\" rx=\"12\" transform=\"rotate(7 462 125)\" fill=\"url(#elCard)\" stroke=\"rgba(220,245,249,.55)\" stroke-width=\"2\"/><g transform=\"rotate(7 462 125)\"><rect x=\"438\" y=\"110\" width=\"48\" height=\"32\" rx=\"7\" fill=\"#fff\"/><rect x=\"452\" y=\"104\" width=\"18\" height=\"8\" rx=\"3\" fill=\"#fff\"/><circle cx=\"462\" cy=\"126\" r=\"10\" fill=\"#0E4762\"/><circle cx=\"462\" cy=\"126\" r=\"5\" fill=\"#2EC4D6\"/></g></g><g class=\"el-fr\" style=\"--d:.25s\"><circle cx=\"470\" cy=\"236\" r=\"30\" fill=\"#F6B73C\"/><path d=\"M458 222h24v10a12 12 0 0 1-24 0z M465 244h10v6h6v5h-22v-5h6z\" fill=\"#fff\"/><path d=\"M458 226h-6a6 6 0 0 0 6 10M482 226h6a6 6 0 0 1-6 10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"/></g><ellipse cx=\"284\" cy=\"352\" rx=\"210\" ry=\"22\" fill=\"url(#elFloor)\"/><g class=\"el-p\" style=\"--d:0s\"><g stroke=\"#2EC4D6\" stroke-width=\"12.35\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M127.2 272.2 L121.5 308.3\" /><path d=\"M172.8 272.2 L178.5 308.3\" /></g><path d=\"M121.5 352 V287.4 a28.5 28.5 0 0 1 57 0 V352 Z\" fill=\"#2EC4D6\"/><circle cx=\"150\" cy=\"238\" r=\"17.099999999999998\" fill=\"#B9825A\"/><path d=\"M132.9 236.1 a17.099999999999998 17.099999999999998 0 0 1 34.199999999999996 0 q-17.099999999999998 -7.6 -34.199999999999996 0Z\" fill=\"#1E1A24\"/></g><g class=\"el-p\" style=\"--d:0.08s\"><g stroke=\"#EF4B5C\" stroke-width=\"13.65\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M190.9 253.5 L172 209.4\" /><path d=\"M237.1 253.5 L256 209.4\" /></g><path d=\"M182.5 348 V276.6 a31.5 31.5 0 0 1 63 0 V348 Z\" fill=\"#EF4B5C\"/><circle cx=\"214\" cy=\"222\" r=\"18.900000000000002\" fill=\"#8E5B3A\"/><path d=\"M195.1 219.9 a18.900000000000002 18.900000000000002 0 0 1 37.800000000000004 0 q-18.900000000000002 -8.4 -37.800000000000004 0Z\" fill=\"#1E1A24\"/></g><g class=\"el-p\" style=\"--d:0.16s\"><g stroke=\"#FFFFFF\" stroke-width=\"14.560000000000002\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M259.36 247.6 L239.2 200.56\" /><path d=\"M308.64 247.6 L328.8 200.56\" /></g><path d=\"M250.4 348.4 V272.24 a33.6 33.6 0 0 1 67.2 0 V348.4 Z\" fill=\"#FFFFFF\"/><circle cx=\"284\" cy=\"214\" r=\"20.160000000000004\" fill=\"#A86E48\"/><path d=\"M263.84 211.76 a20.160000000000004 20.160000000000004 0 0 1 40.32000000000001 0 q-20.160000000000004 -8.96 -40.32000000000001 0Z\" fill=\"#1E1A24\"/></g><g class=\"el-p\" style=\"--d:0.24s\"><g stroke=\"#F6B73C\" stroke-width=\"13.65\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M330.9 253.5 L312 209.4\" /><path d=\"M377.1 253.5 L396 209.4\" /></g><path d=\"M322.5 348 V276.6 a31.5 31.5 0 0 1 63 0 V348 Z\" fill=\"#F6B73C\"/><circle cx=\"354\" cy=\"222\" r=\"18.900000000000002\" fill=\"#9A6444\"/><path d=\"M335.1 219.9 a18.900000000000002 18.900000000000002 0 0 1 37.800000000000004 0 q-18.900000000000002 -8.4 -37.800000000000004 0Z\" fill=\"#1E1A24\"/></g><g class=\"el-p\" style=\"--d:0.32s\"><g stroke=\"#7FD8E3\" stroke-width=\"12.35\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M395.2 272.2 L389.5 308.3\" /><path d=\"M440.8 272.2 L446.5 308.3\" /></g><path d=\"M389.5 352 V287.4 a28.5 28.5 0 0 1 57 0 V352 Z\" fill=\"#7FD8E3\"/><circle cx=\"418\" cy=\"238\" r=\"17.099999999999998\" fill=\"#C08B63\"/><path d=\"M400.9 236.1 a17.099999999999998 17.099999999999998 0 0 1 34.199999999999996 0 q-17.099999999999998 -7.6 -34.199999999999996 0Z\" fill=\"#1E1A24\"/></g><rect class=\"el-cf\" style=\"--d:0s\" x=\"96\" y=\"92\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#F6B73C\" transform=\"rotate(0 101 94)\"/><rect class=\"el-cf\" style=\"--d:0.35s\" x=\"146\" y=\"60\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#EF4B5C\" transform=\"rotate(30 151 62)\"/><rect class=\"el-cf\" style=\"--d:0.7s\" x=\"212\" y=\"104\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#2EC4D6\" transform=\"rotate(60 217 106)\"/><rect class=\"el-cf\" style=\"--d:1.0499999999999998s\" x=\"300\" y=\"58\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#FFFFFF\" transform=\"rotate(15 305 60)\"/><rect class=\"el-cf\" style=\"--d:0s\" x=\"368\" y=\"96\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#F6B73C\" transform=\"rotate(75 373 98)\"/><rect class=\"el-cf\" style=\"--d:0.35s\" x=\"440\" y=\"66\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#2EC4D6\" transform=\"rotate(40 445 68)\"/><rect class=\"el-cf\" style=\"--d:0.7s\" x=\"468\" y=\"140\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#EF4B5C\" transform=\"rotate(20 473 142)\"/><rect class=\"el-cf\" style=\"--d:1.0499999999999998s\" x=\"70\" y=\"170\" width=\"10\" height=\"5\" rx=\"2\" fill=\"#7FD8E3\" transform=\"rotate(50 75 172)\"/>";
 
 function Login({ next }) {
+  // phones: once the keyboard has opened, bring the focused field (and the Sign in button below it) into view
+  const keepInView = e => { if (innerWidth <= 760 && e.target.matches('input')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280); };
   const navigate = useNavigate(); const { refresh } = useAuth();
   const [qr, setQr] = useState(null);
-  useEffect(() => { document.body.classList.add('el-body'); document.title = 'Sign in — SLIC General Employee Uploads'; return () => document.body.classList.remove('el-body'); }, []);
+  // phones get their own app-style screen (auth-employee.mobile.css): own heading, no keyboard on load
+  const [mobile, setMobile] = useState(() => matchMedia('(max-width: 760px)').matches);
+  useEffect(() => { const m = matchMedia('(max-width: 760px)'), on = () => setMobile(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  useEffect(() => { document.body.classList.add('el-body'); document.title = 'Sign in — SLIC General Employee Portal'; return () => document.body.classList.remove('el-body'); }, []);
   useEffect(() => {
     let active = true;
     setQr(null);
@@ -264,19 +265,18 @@ function Login({ next }) {
   return <div className={'el' + (qr ? ' el-qr' : '')}>
     <section className="el-vis">
       <span className="el-chip"><img src="/media/branding/slic-logo.png" alt="SLIC General" /></span>
-      <div className="el-gallery" aria-hidden="true">{loginPhotos.map((src, index) => <div className="el-photo" key={src}>
-        <img src={src + '-t.jpg'} srcSet={`${src}-t.jpg 420w, ${src}.jpg 1100w`}
-          sizes={index === 0 ? '(max-width: 760px) 45vw, 30vw' : '(max-width: 760px) 25vw, 19vw'}
-          alt="" decoding="async" onError={e => { e.currentTarget.hidden = true; }} />
-      </div>)}</div>
+      <svg className="el-art" viewBox="0 0 560 390" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: WELCOME_ART }} />
       <div className="el-copy"><h1>Share Your Moments.<br /><em>Celebrate Together.</em></h1>
-        <p>Capture memories, share your experiences and celebrate the moments that bring us together.</p></div>
+        <p className="el-msub">Capture memories. Connect with colleagues.</p>
+        <p>Capture memories, share your experiences and celebrate the moments that bring us together.</p>
+        <ul className="el-feat"><li><span><Ico n="photos" s={17} /></span>Share event photographs</li><li><span><Ico n="award" s={17} /></span>Participate in competitions</li></ul></div>
     </section>
-    <main className="el-side"><div className="el-card">
+    <main className="el-side" onFocus={keepInView}><div className="el-card">
       <img className="el-logo" src="/media/branding/slic-logo.png" alt="SLIC General" />
       {qr && <div className="el-pre">{qr.cover && <Img src={qr.cover} />}<span><small>{qr.kind === 'event' ? 'Event' : 'Internal competition'}</small><b>{qr.name}</b><em>{when}</em><i>Sign in to participate</i></span></div>}
-      <div className="au-panel"><SignInPanel portal="employee" allowRemember title="Employee Uploads" sub={qr ? 'Sign in to participate.' : ''} destination={qr ? qr.name : 'Employee Uploads'}
+      <div className="au-panel"><SignInPanel portal="employee" autoFocus={!mobile} title={mobile ? 'Welcome back' : 'Employee Portal'} sub={qr ? 'Sign in to participate.' : mobile ? 'Sign in to your employee portal.' : ''} destination={qr ? qr.name : 'the Employee Portal'}
         onDone={async () => { await refresh(); navigate(next, { replace: true }); }} /></div>
       <a className="el-help" href={GUIDE} target="_blank" rel="noopener noreferrer"><Ico n="book" s={15} />New here? How to upload photos<Ico n="external" s={13} /></a>
+      <footer className="el-foot"><span><Ico n="shield" s={13} />Secure employee access</span><small>Developed by SLIC General IT Team</small></footer>
     </div></main></div>;
 }

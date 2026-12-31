@@ -5,7 +5,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SLIC.Galleries.Api.Configuration;
-using SLIC.Galleries.Api.Data.Json;
+using SLIC.Galleries.Api.Data;
 using SLIC.Galleries.Api.Helpers;
 using SLIC.Galleries.Api.Models;
 using SLIC.Galleries.Api.Services;

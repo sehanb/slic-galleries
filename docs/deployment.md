@@ -1,79 +1,76 @@
 # Deployment (Windows Server, IIS)
 
-The React build is served by the .NET 8 API from its `wwwroot`, so one IIS site hosts both: `/api/*` and `/media/*` are the
-API, every other path is the React app (with `index.html` as the fallback for client-side routes).
+One IIS site runs the .NET 8 API, which also serves the React build from its `wwwroot`: `/api/*` and `/media/*` are the API,
+every other path is the React app (`index.html` is the fallback for client-side routes). All business data is in Oracle
+(`database/README.md`); photographs are files in an `images` folder outside the application. No other server software is
+needed (no Redis, image service or cache plug-in).
 
-## Build
+## Build the package
 
 ```powershell
-cd frontend;  npm ci;  npm run build          # → backend/SLIC.Galleries.Api/wwwroot
-cd ..;  dotnet publish backend/SLIC.Galleries.Api -c Release -o publish
+powershell -ExecutionPolicy Bypass -File tools\publish.ps1      # → publish\app
 ```
 
-## Server folders — keep data and photographs outside the application folder
+The script runs `npm ci` + the React build, `dotnet publish -c Release` without debug symbols, and **refuses** a package that
+contains local / secret settings, `GALLERY_*.json` files (business data or development identities), `launchSettings.json`,
+`.pdb` files, `node_modules`, `images`, `data`, `dev` or `tests` folders, or a password in `appsettings.json`. Verified on
+2026-12-29: 109 files, 19.1 MB.
+
+## Server folders
 
 ```
-D:\Sites\slic-galleries\app\      ← the contents of publish\ (replaced on every deployment)
-D:\Sites\slic-galleries\data\     ← GALLERY_*.json (never replaced by a deployment)
-D:\Sites\slic-galleries\images\   ← photographs and site images (never replaced by a deployment)
+D:\Sites\slic-galleries\app\      ← publish\app (replaced on every deployment)
+D:\Sites\slic-galleries\images\   ← photographs and site images (never replaced by a deployment; backed up with Oracle)
 ```
 
-Set the locations in `app\appsettings.Production.json` (or environment variables `DataStorage__JsonDirectory`,
-`ImageStorage__RootDirectory`):
+## Configuration on the server (never in the package)
 
-```json
-{
-  "DataStorage": { "Provider": "Json", "JsonDirectory": "D:\\Sites\\slic-galleries\\data" },
-  "ImageStorage": { "RootDirectory": "D:\\Sites\\slic-galleries\\images" },
-  "Auth": { "DevelopmentSignIn": false }
-}
-```
+Set as **environment variables of the application pool** (IIS Configuration Editor → `system.applicationHost/applicationPools`
+→ environmentVariables) or protected configuration — never in files inside `app\`:
 
-Do **not** copy `GALLERY_AUTH_DEV.json` to the server. Development sign-in is ignored outside the Development environment anyway.
+| Variable | Value |
+|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Production` (UAT: `Uat`) |
+| `ApplicationSettings__Mode` | `Production` (UAT: `Development`) — must match the environment (checked at start-up) |
+| `ConnectionStrings__OracleConnectionProd` | the runtime account's connection string (production) |
+| `DataStorage__OracleSchema` | `SLIC_MARKETING` (a separate runtime account switches its session to it) |
+| `ImageStorage__RootDirectory` | `D:\Sites\slic-galleries\images` |
+| `EmployeeAuthentication__*` | AD / Employee Details API settings and key (docs/AUTHENTICATION.md) |
+| `Auth__DevelopmentSignIn` | `false` (refused outside Development / UAT anyway) |
 
-## IIS
+Optional: `DataStorage__OracleMaxPoolSize` (default 20 — agree with the DBA), `Logging__LogLevel__Default` (`Warning` in production).
 
-1. Install the **ASP.NET Core 8 Hosting Bundle**.
-2. Create the site with its physical path at `app\`; application pool: *No Managed Code*, one worker process (the JSON
-   provider is single-instance).
-3. Give the application pool identity **Modify** on `data\` and `images\`, **Read** on `app\`.
-4. HTTPS binding (the session cookies are marked Secure when the request is HTTPS).
-5. Request size: uploads are limited by the API (`RequestSizeLimit`); if IIS rejects large uploads first, raise
-   `requestFiltering/requestLimits/maxAllowedContentLength` in `app\web.config` (e.g. 419430400 for 400 MB).
+## IIS checklist
 
-`dotnet publish` writes the `web.config` that runs the API through the ASP.NET Core Module. No URL-rewrite rules are needed:
-the API itself returns `index.html` for React routes and keeps `/api` and `/media` out of that fallback. The `data` and `images`
-folders are not static folders — photographs are only delivered through `/media`, which checks visibility.
+1. Install the **ASP.NET Core 8 Hosting Bundle** and keep it patched. .NET 8 support ends on 2026-11-10 (before this
+   phase): plan the move to a supported .NET version — see `database/reports/production-readiness.md`.
+2. Site physical path `app\`; application pool *No Managed Code*, **one worker process** (no web garden: caches, locks and
+   one-time codes are per process).
+3. Application pool identity (a dedicated virtual account): **Read & execute** on `app\`, **Modify** on `images\` only; no access
+   to other folders. Network access to the Oracle listener.
+4. **HTTPS** binding with the corporate certificate; HTTP redirected to HTTPS. The API sends HSTS outside Development.
+5. Request limits: the published `web.config` sets `maxAllowedContentLength` = 12 MB (≤ 10 photographs of ≤ 800 KB per request),
+   removes the `Server` / `X-Powered-By` headers and disables directory browsing. The API's own per-endpoint limits are lower.
+6. Logging: `stdoutLogEnabled="false"` (no unbounded log files). The API logs to the **Windows Event Log** (size-limited by
+   Windows); set `Logging__LogLevel__Default=Warning`. Every response carries `X-Request-Id`; a 500 answer shows the same id so a
+   reported error can be found in the log. The admin audit trail stays in Oracle.
+7. Health check: `GET /api/health` → `200 {"status":"ok","database":"ok"}`, `503` when Oracle is unreachable (no details).
+8. Disk: `images\` grows by ≤ 0.8 MB per photograph (+ a small thumbnail); monitor free space. Staged uploads are removed
+   automatically; `files` (below) reports anything left over.
 
-Old static links keep working after deployment: `portal.html`, `admin.html` and `submit.html` are answered with the React
-app, which redirects their `#/…` routes (event / competition QR codes already printed included); `index.html#/…` links are
-handled the same way. There is no separate static site and no IIS `web.config` of the old prototype to copy.
+Old static links keep working: `portal.html`, `admin.html`, `submit.html` and `index.html#/…` are answered by the React app,
+which redirects their `#/…` routes (printed QR codes included).
 
-## Not connected in this phase
+## Backup and recovery
 
-The SLIC employee authentication service, e-mail and SMS delivery and Oracle are **not connected**. With
-`Auth:DevelopmentSignIn = false` (Production), password and one-time-code sign-in return 503 until those services are
-integrated; nothing is simulated in production. The development one-time code panel ("Development code — no real SMS is
-sent") appears only when the API runs in the Development environment.
+Oracle backups (RMAN / Data Pump of `SLIC_MARKETING`, by the DBA) do **not** contain photographs. Back up `images\` at the same
+time and label both with the same recovery point; restore both to that point. Keep the application-pool configuration in the
+secrets store. A restore must be rehearsed on a non-production server before go-live (not yet done — readiness report).
+Backups contain personal data: restricted access, approved retention.
 
 ## After deploying — checks
 
-1. `GET /api/health` → `{"status":"ok","provider":"Json"}`.
-2. `node tools/validate.mjs` (run against the server's `data\` and `images\` copy, read-only) → "Validation passed".
+1. `GET /api/health` → `{"status":"ok","database":"ok"}`.
+2. The Event Log shows "Oracle (OracleConnectionProd): database …, service <identity>" and no "Database connection refused".
 3. Open `/`, `/admin`, `/employee`, `/submit` and one old QR link (e.g. `/portal.html#/upload?event=<id>`).
-
-## Configuration summary
-
-| Setting | Purpose |
-|---|---|
-| `DataStorage:Provider` | `Json` (Oracle later) |
-| `DataStorage:JsonDirectory` | folder with the `GALLERY_*.json` tables |
-| `ImageStorage:RootDirectory` | the `images` folder |
-| `ImageStorage:MaxUploadBytes`, `MaxImageSide` | upload limits |
-| `Auth:*` | session lengths, one-time code length / lifetime / attempts |
-| `ConnectionStrings:OracleDb` | future Oracle connection — set on the server (environment variable or protected configuration), never in source |
-
-## Future Oracle connection
-
-When the Oracle provider exists (see `docs/architecture.md`): create the tables from `docs/database-schema.md` with the DBA, load
-the JSON rows, set `ConnectionStrings__OracleDb` on the server, and switch `DataStorage:Provider` to `Oracle`.
+4. From an admin workstation: `dotnet run --project database/migration -- files --images <server images folder>` (report only).

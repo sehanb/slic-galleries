@@ -1,9 +1,9 @@
+import { SlideHeading } from '../components/Heading.jsx';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Collage, useSlider } from '../components/Collage.jsx';
+import { bandClass, Collage, groupAt, groupsOf, HeaderImage, useSlider } from '../components/Collage.jsx';
 import Icon from '../components/Icon.jsx';
-import MasonryGallery from '../components/MasonryGallery.jsx';
-import Viewer from '../components/Viewer.jsx';
+import MasonryGallery, { GallerySkeleton } from '../components/MasonryGallery.jsx';
 import { useMedia } from '../hooks/useMedia.js';
 import { api } from '../services/api.js';
 import { hiStyle, MONTHS, newSeed } from '../utils/format.js';
@@ -11,7 +11,7 @@ import { FilterBar, SimplePanel } from './Filters.jsx';
 import { Empty, Footer, Header, MobileSummary, PageHero, useBodyClass } from './Layout.jsx';
 import { useIsMobile } from '../hooks/useMedia.js';
 import { useShell } from './PublicApp.jsx';
-import { loadCompetitions, loadContent, loadEvents, resolveSlide, useLoad } from './data.js';
+import { compHeading, loadCompetitions, loadContent, loadEvents, resolveSlide, useLoad } from './data.js';
 import { useSearchState } from './searchState.js';
 import { COMP_TYPES, compHref } from './theme.js';
 
@@ -25,7 +25,10 @@ const allHref = type => COMP_TYPES[type].route + '/all';
 const Cover = ({ c, type, full, hiEm }) => c.cover
   ? <img src={full ? c.cover : c.coverThumb} alt={c.title} loading="lazy" decoding="async" onLoad={e => e.currentTarget.classList.add('in')} />
   : <span className="cp-nocover" style={{ background: (c.theme || COMP_TYPES[type].theme).bg }}>
-      <em style={hiEm ? hiStyle((c.theme || COMP_TYPES[type].theme).hiC) : undefined}>{hiEm ? (c.display || {}).hi || c.short || c.title : c.short || c.title}</em></span>;
+      <em style={hiEm ? hiStyle((c.theme || COMP_TYPES[type].theme).hiC) : undefined}>{hiEm ? compHeading(c).hi || c.short || c.title : c.short || c.title}</em></span>;
+
+/* the slide's own colours (resolveSlide), only where it has them */
+const pickTheme = s => s ? Object.fromEntries(['bg', 'eye', 'title', 'hiC', 'sub', 'btnBg', 'btnFg'].filter(k => s[k]).map(k => [k, s[k]])) : {};
 
 /* ---------------- landing ---------------- */
 export function CompLanding({ type }) {
@@ -37,33 +40,32 @@ export function CompLanding({ type }) {
   const slides = useMemo(() => FEAT.map(c => c.slide), [FEAT]);
   const S = useSlider(slides, { interval: T.interval });
   const navigate = useNavigate();
-  const c = S.shown != null ? FEAT[S.shown] : null, t = c ? { ...T.theme, ...(c.theme || {}) } : T.theme, d = c?.display || {};
+  const c = S.shown != null ? FEAT[S.shown] : null, t = c ? { ...T.theme, ...(c.theme || {}), ...pickTheme(c.slide) } : T.theme, s = c?.slide;
+  const G = useMemo(() => groupsOf(slides), [slides]), g = S.shown != null ? groupAt(G, S.shown) : null;
   const latest = data ? data[2].filter(x => x.type === type) : [];
 
   return <>
     <Header active="Competitions" />
     <div className={`home-screen cp-landing cp-${type}`}>
-      <section className="band home-band cp-band" id="cpBand" style={{ background: t.bg }}>
+      <section className={'band home-band cp-band' + bandClass(s)} id="cpBand" style={{ background: t.bg }}>
         <Link className="cp-kicker" to={allHref(type)} style={{ color: t.title }}>{T.label}</Link>
         <Link className="cp-explore" to={allHref(type)} style={{ color: t.title }}>Explore all competitions <span aria-hidden="true">→</span></Link>
-        {c ? <><div className="eyebrow" style={{ color: t.eye }}>{d.eyebrow || ''}</div>
-            <h1 style={{ color: t.title }}>{d.pre || ''}<em style={{ fontStyle: 'italic', ...hiStyle(t.hiC) }}>{d.hi || c.title}</em>{d.post || ''}</h1>
-            <p style={{ color: t.sub }}>{d.sub || c.description || ''}</p></>
+        {c ? s.header === 'image' ? <HeaderImage s={s} /> : s.header === 'none' ? null : <SlideHeading s={s} t={t} />
           : data && !FEAT.length ? <><div className="eyebrow" style={{ color: t.eye }}>{T.desc}</div>
             <h1 style={{ color: t.title }}><em style={{ fontStyle: 'italic', ...hiStyle(t.hiC) }}>{T.hi}</em> Competitions</h1><p /></>
           : <><div className="eyebrow" /><h1 /><p /></>}
       </section>
       {!data || FEAT.length ? <>
         <section className="stage cp-stage" aria-roledescription="carousel" aria-label={'Featured ' + T.label}><div className="stage-frame">
-          <Collage slide={c?.slide} fade={S.fade} className={`${c?.presentation === 'artwork' ? 'cp-art' : ''} n${c?.slide.photos.length || 0}`}
+          <Collage slide={c?.slide} fade={S.fade} awards={c?.slide.awards} className={`${c?.slide.art ? 'cp-art' : ''} n${c?.slide.photos.length || 0}`}
             onPhoto={() => c && navigate(compHref(c))} onTouch={dx => S.show(S.i + dx)} />
           <div className={'loader' + (S.loading ? '' : ' hidden')}><span>Loading photographs</span></div></div>
           <button className="arrow prev" aria-label="Previous competition" onClick={() => S.show(S.i - 1)}>‹</button>
           <button className="arrow next" aria-label="Next competition" onClick={() => S.show(S.i + 1)}>›</button></section>
         <div className="home-bar cp-bar"><div className="bar-left">
-          <div className="ev-nav">{FEAT.map((x, k) => <Fragment key={x.id}>{k > 0 && <span className="dia" />}
-            <button className={k === S.shown ? 'on' : ''} aria-current={k === S.shown} onClick={() => S.show(k)}>{x.short || x.title}</button></Fragment>)}</div>
-          <span className="cp-sep" /><div className="dots">{FEAT.map((_, k) => <span key={k} className={k === S.shown ? 'on' : ''} />)}</div>
+          <div className="ev-nav">{G.map((x, k) => <Fragment key={x.sid + k}>{k > 0 && <span className="dia" />}
+            <button className={x === g ? 'on' : ''} aria-current={x === g} onClick={() => S.show(x.start)}>{x.name}{x === g && x.count > 1 && <small className="ev-part">{S.shown - x.start + 1}/{x.count}</small>}</button></Fragment>)}</div>
+          <span className="cp-sep" /><div className="dots">{slides.map((_, k) => <span key={k} className={k === S.shown ? 'on' : ''} />)}</div>
           <button className="play" aria-label={S.playing ? 'Pause slideshow' : 'Play slideshow'} onClick={() => S.setPlaying(!S.playing)}>{S.playing ? '❚❚' : '▶'}</button></div>
           <div className="cp-actions"><Link className="cp-all" to={allHref(type)}>Explore All Competitions</Link>
             <Link className="btn" to={c ? compHref(c) : '#'} style={{ background: t.btnBg, color: t.btnFg }}>View Competition Gallery <span>→</span></Link></div></div>
@@ -144,9 +146,6 @@ export function CompetitionRedirect() {
   return <Navigate replace to={c ? compHref(c) : '/open-competitions'} />;
 }
 
-const hash = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
-const tier = r => /overall/i.test(r.award_name) ? 'overall' : r.award_rank === 1 ? 'gold' : r.award_rank === 2 ? 'silver' : r.award_rank === 3 ? 'bronze' : 'merit';
-const who = e => [e.name, e.region || e.branch || '', e.members || ''].filter(Boolean).join(' · ');
 
 export function CompetitionPage({ type }) {
   const { slug } = useParams();
@@ -162,7 +161,7 @@ function Competition({ c }) {
   const [seed] = useState(newSeed);
   const { data: W } = useLoad(() => api.get(`/api/public/competitions/${encodeURIComponent(c.slug)}/winners`), [c.slug]);
   const { data: E } = useLoad(() => api.get(`/api/public/competitions/${encodeURIComponent(c.slug)}/entries`, { limit: 1 }), [c.slug]);
-  const [mode, setMode] = useState(''), [cat, setCat] = useState(''), [cq, setCq] = useState(''), [viewer, setViewer] = useState(null);
+  const [mode, setMode] = useState(''), [cat, setCat] = useState(''), [cq, setCq] = useState('');
   const narrow = useMedia('(max-width:900px)');
   const cats = c.categories.slice().sort((a, b) => (a.order || 0) - (b.order || 0)), catOf = k => cats.find(x => x.id === k), catName = k => catOf(k)?.name || '';
   const catIdx = k => k ? cats.findIndex(x => x.id === k) : -1;
@@ -171,47 +170,44 @@ function Competition({ c }) {
   const inCat = (k, sel) => !sel || k === sel || catOf(k)?.parent === sel;
   const count = (m, k) => m === 'winners' ? recs.filter(r => inCat(r.entry.category_id, k)).length
     : Object.entries(counts).filter(([id]) => inCat(id, k)).reduce((n, [, v]) => n + v, 0) || (!k ? entryTotal : 0);
-  const modes = [recs.length && ['winners', 'Winners', 'star'], c.showEntries && entryTotal && ['entries', L.entries || 'All Entries', 'album']].filter(Boolean);
+  const modes = [recs.length && ['winners', 'Competition Winners', 'trophy'], c.showEntries && entryTotal && ['entries', L.entries || 'All Entries', 'album']].filter(Boolean);
   const cur = modes.some(m => m[0] === mode) ? mode : modes[0]?.[0] || '';
-  const award = id => recs.find(r => r.entry.id === id)?.award_name || '';
+  // confirmed winners only (the public winners list), looked up by the stable photograph id — no extra request per artwork
+  const awardOf = useMemo(() => new Map(recs.map(r => [r.entry.id, r.award_name || 'Winner'])), [recs]);
+  /* one card model for All Entries and Competition Winners: name and category on two rows, the award (gold) for winners */
+  const card = (e, aw) => { const nm = c.showEntryInfo ? e.name || '' : '', sub = c.showEntryInfo ? catName(e.category_id) : '';
+    return { id: e.id, url: e.url, thumb: e.thumb, width: e.width, height: e.height, caption: c.showEntryInfo ? e.title || '' : '', category: catName(e.category_id),
+      info: { name: nm, sub, award: aw || '', event: [aw, nm, sub].filter(Boolean).join(' · ') } }; };
   const load = useMemo(() => ({ offset, limit, signal }) => api.get(`/api/public/competitions/${encodeURIComponent(c.slug)}/entries`, { category: cat, seed, offset, limit }, { signal })
-    .then(r => ({ total: r.total, items: r.entries.map(e => ({ id: e.id, url: e.url, thumb: e.thumb, width: e.width, height: e.height, caption: c.showEntryInfo ? e.title || '' : '', category: catName(e.category_id),
-      info: { event: c.showEntryInfo ? [e.name, award(e.id), cat ? '' : catName(e.category_id)].filter(Boolean).join(' · ') : '' } })) })), [cat, recs]);   // eslint-disable-line react-hooks/exhaustive-deps
+    .then(r => ({ total: r.total, items: r.entries.map(e => card(e, awardOf.get(e.id))) })), [cat, awardOf]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const wall = recs.filter(r => inCat(r.entry.category_id, cat)).slice()
-    .sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0) || (a.is_featured && b.is_featured ? a.order - b.order : 0) || hash(seed + a.entry.id) - hash(seed + b.entry.id));
+  const wall = recs.filter(r => inCat(r.entry.category_id, cat)).slice().sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0));   // configured order kept
+  const loadWins = useMemo(() => ({ offset, limit }) => Promise.resolve({ total: wall.length, items: wall.slice(offset, offset + limit).map(r => card(r.entry, r.award_name || 'Winner')) }), [cat, recs]);   // eslint-disable-line react-hooks/exhaustive-deps
   const groups = [...new Set(cats.map(x => x.group || ''))], qq = cq.trim().toLowerCase();
-  const catBtn = x => <button key={x.id} className={'cpd-cat' + (cat === x.id ? ' on' : '') + (x.parent ? ' sub' : '')} aria-pressed={cat === x.id} disabled={!count(cur, x.id)} onClick={() => setCat(x.id)}>
-    <span>{x.name}</span><b>{count(cur, x.id)}</b></button>;
+  const catBtn = x => <button key={x.id} className={'cpd-cat' + (cat === x.id ? ' on' : '') + (x.parent ? ' sub' : '')} aria-pressed={cat === x.id} disabled={!!E && !!W && !count(cur, x.id)} onClick={() => setCat(x.id)}>
+    <span>{x.name}</span><b className={E && W ? undefined : "cpd-n-sk"}>{E && W ? count(cur, x.id) : ' '}</b></button>;
 
   return <>
     <Header active="Competitions" />
-    <PageHero cls="hero-tight cpd-hero" back={[allHref(c.type), `All ${T.label.toLowerCase()}`]} eyebrow={d.eyebrow || T.label} pre={d.pre || ''} hi={d.hi || c.title} post={d.post || ''} sub={d.sub || ''}
+    <PageHero cls="hero-tight cpd-hero" back={[allHref(c.type), `All ${T.label.toLowerCase()}`]} {...(h => ({ docTitle: true, banner: h.banner, hideText: h.hideText, eyebrow: h.eyebrow || T.label, pre: h.pre, hi: h.hi, post: h.post, sub: d.sub || '' }))(compHeading(c))}
       meta={[c.dateLabel || c.year, ...(c.stats || []).map(([n, l]) => `${n} ${l}`)].filter(Boolean)}
       bg={`linear-gradient(180deg,rgba(255,255,255,0) 62%,#fff 100%),${t.bg}`} eye={t.eye} title={t.title} hiC={t.hiC} subC={t.sub} />
     <main className={`wrap wide overlap cpd cp-${c.type}${c.presentation === 'artwork' ? ' is-art' : ''}`} style={{ '--cp-accent': T.theme.title }}>
       <aside className="cpd-panel" aria-label="Explore competition"><h3 className="cpd-ph">Explore Competition</h3>
-        <div className="cpd-modes" role="tablist">{modes.map(([k, l, ic]) => <button key={k} role="tab" aria-selected={cur === k} className={'cpd-mode' + (cur === k ? ' on' : '')}
-          onClick={() => k !== cur && (setMode(k), setCat(''))}><Icon name={ic} /><span>{l}</span><b>{count(k, '')}</b></button>)}</div>
+        <div className="cpd-modes" role="tablist">{modes.map(([k, l, ic]) => <button key={k} role="tab" aria-selected={cur === k} className={'cpd-mode' + (k === 'winners' ? ' win' : '') + (cur === k ? ' on' : '')}
+          onClick={() => k !== cur && (setMode(k), setCat(''))}><Icon name={ic} /><span>{k === 'winners' ? <><i className="cpd-long">Competition </i>Winners</> : l}</span><b>{count(k, '')}</b></button>)}</div>
         {cats.length >= 2 && <details className="cpd-catbox" open={!narrow}><summary><span>{c.categoryLabel || 'Categories'}</span><em>{cat ? catName(cat) : 'All categories'}</em></summary>
           {cats.length > 8 && <label className="cpd-search"><Icon name="search" /><input placeholder="Search categories" value={cq} aria-label="Search categories" onChange={e => setCq(e.target.value)} /></label>}
-          <div className="cpd-catlist"><button className={'cpd-cat' + (!cat ? ' on' : '')} aria-pressed={!cat} onClick={() => setCat('')}><span>All Categories</span><b>{count(cur, '')}</b></button>
+          <div className="cpd-catlist"><button className={'cpd-cat' + (!cat ? ' on' : '')} aria-pressed={!cat} onClick={() => setCat('')}><span>All Categories</span><b className={E && W ? undefined : "cpd-n-sk"}>{E && W ? count(cur, '') : ' '}</b></button>
             {groups.map(g => { const xs = cats.filter(x => (x.group || '') === g && (!qq || x.name.toLowerCase().includes(qq))); return xs.length ? <Fragment key={g}>{g && <h4>{g}</h4>}{xs.map(catBtn)}</Fragment> : null; })}</div>
           {cat && <button className="cpd-clear" onClick={() => setCat('')}><Icon name="x" />Clear selection</button>}</details>}
       </aside>
       <section className="cpd-main" aria-live="polite">
-        {!W || !E ? null : cur === 'winners' ? (wall.length ? <>
-          <div className="evp-head cpw-head"><h2><Icon name="trophy" className="ic cpw-hic" />Our Winners{cat && <> · <em>{catName(cat)}</em></>}</h2><span className="evp-n">{wall.length} {wall.length === 1 ? 'winning entry' : 'winning entries'}</span></div>
-          <p className="cpw-lede">Celebrating outstanding creativity, talent and achievement.</p>
-          <div className={'cpw-wall' + (wall.length < 3 ? ' few' : '')} role="list">{wall.map((r, k) => { const e = r.entry;
-            return <figure key={e.id + r.award_name} className={'cpw-card t-' + tier(r)} role="listitem">
-              <button className="cpw-pic" style={{ aspectRatio: e.width && e.height ? `${e.width} / ${e.height}` : '4 / 3' }} aria-label={`${r.award_name}: ${e.title || e.name}. Open photograph`} onClick={() => setViewer(k)}>
-                <img src={e.thumb} srcSet={`${e.thumb} 420w, ${e.url} 1100w`} sizes="(max-width:760px) 50vw, 33vw" alt={[e.title, e.name].filter(Boolean).join(' — ')} loading={k < 6 ? 'eager' : 'lazy'} decoding="async" onLoad={ev => ev.currentTarget.classList.add('in')} />
-                <span className="cpw-tag">{r.award_rank && !['merit', 'overall'].includes(tier(r)) && <i>{r.award_rank}</i>}{r.award_name}</span></button>
-              <figcaption>{e.title && <b className="cpw-t">“{e.title}”</b>}{who(e) && <span className="cpw-w">{who(e)}</span>}{e.category_id && !cat && <span className="cpw-c">{catName(e.category_id)}</span>}</figcaption></figure>; })}</div>
-          {viewer != null && <Viewer title={c.title} start={viewer} onClose={() => setViewer(null)}
-            list={wall.map(r => ({ id: r.entry.id, url: r.entry.url, thumb: r.entry.thumb, caption: r.entry.title || r.entry.name, info: { event: [r.award_name, r.entry.name, catName(r.entry.category_id)].filter(Boolean).join(' · ') } }))} />}
-        </> : <div className="gf-empty"><Icon name="star" /><h3>No winners in this category</h3></div>)
+        {!W || !E ? <GallerySkeleton /> : cur === 'winners' ? (wall.length ? <>
+          <div className="evp-head cpw-head"><h2><Icon name="trophy" className="ic cpw-hic" />Competition Winners{cat && <> · <em>{catName(cat)}</em></>}</h2><span className="evp-n cpw-n">{wall.length} {wall.length === 1 ? 'winner' : 'winners'}</span></div>
+          <div className="cpw-gal"><MasonryGallery load={loadWins} reloadKey={loadWins} title={c.title} showEvent={!!c.showEntryInfo}
+            empty={<div className="gf-empty"><Icon name="trophy" /><h3>No winners in this category</h3></div>} /></div>
+        </> : <div className="gf-empty"><Icon name="trophy" /><h3>No winners in this category</h3></div>)
           : cur === 'entries' ? <>
             <div className="evp-head cpd-head"><h2>{L.entries || 'All Entries'}{cat && <> · <em>{catName(cat)}</em></>}</h2><span className="evp-n">{count('entries', cat)} {L.entryNoun || 'entries'}</span></div>
             <div id="cpg"><MasonryGallery load={load} reloadKey={load} title={c.title} showEvent={!!c.showEntryInfo}

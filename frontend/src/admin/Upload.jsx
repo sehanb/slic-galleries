@@ -93,7 +93,7 @@ export default function Upload() {
     const batch = ready.slice(); let n = 0; batch.forEach(f => { f.run = true; });
     for (const f of batch) { if (stop.current.cancel) { f.state = 'cancelled'; continue; }
       f.state = 'sending'; f.pct = 0; bump();
-      try { await sendItem(`/api/admin-uploads/${kindPath}/${encodeURIComponent(rec.id)}`, f, PC, { caption: f.meta.title || S.desc, category_id: f.meta.cat || S.cat || null,
+      try { await sendItem(`/api/admin-uploads/${kindPath}/${encodeURIComponent(rec.id)}`, f, PC, { purpose: open ? 'artwork' : 'photo', caption: f.meta.title || S.desc, category_id: f.meta.cat || S.cat || null,
           form: open ? { participant_name: f.meta.by || S.by, mobile_no: S.mobile, email: S.email, approve: approve ? 'true' : '', override_reason: override ? S.why : '' }
             : { branch_id: S.branch, department_id: S.dept, approve: approve ? 'true' : '', override_reason: override ? S.why : '' } }, p => { f.pct = p; bump(); });
         f.state = 'done'; f.err = ''; n++; }

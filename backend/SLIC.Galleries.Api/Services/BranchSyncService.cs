@@ -35,6 +35,7 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
     {
         v = v?.Trim();
         if (string.IsNullOrEmpty(v) || v == "99999" || v == "0") return null;
+        if (v.All(char.IsAsciiDigit)) return v.Length <= 20 ? v : null;
         if (decimal.TryParse(v, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) && d == Math.Floor(d)) v = ((long)d).ToString();
         return v.Length <= 20 ? v : null;
     }
@@ -66,15 +67,23 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
 
             // one entry per code; identical duplicates collapse, different ones are conflicts (left unchanged)
             var invalid = rows.Where(r => string.IsNullOrWhiteSpace(r.BranchCode) || string.IsNullOrWhiteSpace(r.BranchName)).ToList();
-            var groups = rows.Except(invalid).Select(r => r with { BranchManager = Epf(r.BranchManager), RegionalManager = Epf(r.RegionalManager), Region = r.Region?.Trim() })
-                .Distinct().GroupBy(r => r.BranchCode.Trim(), StringComparer.OrdinalIgnoreCase).ToList();
-            var conflicts = groups.Where(g => g.Count() > 1).Select(g => g.Key).ToList();
-            var clean = groups.Where(g => g.Count() == 1).Select(g => g.First()).ToList();
+            var sourceRows = rows.Except(invalid).Select(r => r with { BranchCode = r.BranchCode.Trim(), BranchManager = Epf(r.BranchManager), RegionalManager = Epf(r.RegionalManager), Region = r.Region?.Trim() }).Distinct().ToList();
 
             var now = Clock.Now();
             var result = await db.WriteAsync(async w =>
             {
                 var current = (await w.BranchesAsync()).ToList();
+                var approved = ManagerAssignments.Read(await w.SettingsAsync());
+                var managerConflicts = sourceRows.Select(r => (Source: r, Effective: approved.Apply(r)))
+                    .Where(x => x.Source.BranchManager != x.Effective.BranchManager || x.Source.RegionalManager != x.Effective.RegionalManager)
+                    .Select(x => new { branch_code = x.Source.BranchCode, source_branch_manager = x.Source.BranchManager,
+                        approved_branch_manager = x.Effective.BranchManager, source_regional_manager = x.Source.RegionalManager,
+                        approved_regional_manager = x.Effective.RegionalManager }).ToList();
+                // Resolve imported manager values before detecting duplicates, so conflicting manager-only source rows
+                // cannot block updates to the branch's ordinary details.
+                var groups = sourceRows.Select(approved.Apply).Distinct().GroupBy(r => r.BranchCode, StringComparer.OrdinalIgnoreCase).ToList();
+                var conflicts = groups.Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+                var clean = groups.Where(g => g.Count() == 1).Select(g => g.First()).ToList();
                 var byCode = current.Where(b => !string.IsNullOrEmpty(b.BranchCode)).GroupBy(b => b.BranchCode!.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                 var nextId = current.Select(b => int.TryParse(b.BranchId.Replace("BR", ""), out var n) ? n : 0).DefaultIfEmpty(0).Max();
                 int added = 0, updated = 0, unchanged = 0, bmChanged = 0, rmChanged = 0;
@@ -107,12 +116,13 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
                 {
                     synced_at = AuditService.UtcNow(), mode = auto ? "automatic" : "manual", branches_retrieved = clean.Count + conflicts.Count, new_branches = added, updated_branches = updated, locations_estimated = located.Count, unchanged_branches = unchanged,
                     branch_manager_changes = bmChanged, regional_manager_changes = rmChanged, missing_branch_managers = noManager, missing_regional_managers = clean.Count(r => r.RegionalManager == null),
-                    conflicts, invalid_rows = invalid.Count, missing_from_source = missing
+                    conflicts, invalid_rows = invalid.Count, missing_from_source = missing, manager_assignment_conflicts = managerConflicts
                 };
                 await w.SaveSettingAsync(new GallerySetting { SettingKey = StatusKey, SettingValue = JsonSerializer.Serialize(summary), UpdatedBy = user.EpfNo(), UpdatedAt = now });
                 await w.AddAuditAsync(AuditService.Entry(user, "BRANCH_DIRECTORY", auto ? "AUTO_SYNC_BRANCHES" : "SYNC_BRANCHES", null, "Branch directory synchronisation completed",
                     new JsonObject { ["branches_retrieved"] = summary.branches_retrieved, ["new_branches"] = added, ["updated_branches"] = updated, ["branch_manager_changes"] = bmChanged,
-                        ["regional_manager_changes"] = rmChanged, ["missing_manager_assignments"] = noManager, ["conflicts"] = conflicts.Count, ["missing_from_source"] = missing.Count }));
+                        ["regional_manager_changes"] = rmChanged, ["missing_manager_assignments"] = noManager, ["conflicts"] = conflicts.Count, ["missing_from_source"] = missing.Count,
+                        ["manager_assignment_conflicts"] = managerConflicts.Count }));
                 return (object)summary;
             }, ct);
             log.LogInformation("Branch directory synchronised ({Mode})", auto ? "automatic" : "manual");
@@ -125,11 +135,13 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
     public async Task<object> DirectoryAsync()
     {
         var emp = (await db.EmployeesAsync()).ToDictionary(e => e.EpfNo, StringComparer.OrdinalIgnoreCase);
-        var status = (await db.SettingsAsync()).FirstOrDefault(s => s.SettingKey == StatusKey)?.SettingValue;
+        var settings = await db.SettingsAsync();
+        var status = settings.FirstOrDefault(s => s.SettingKey == StatusKey)?.SettingValue;
+        var approved = ManagerAssignments.Read(settings);
         object? M(string? epf) => epf == null ? null : new { epf_no = epf, name = emp.GetValueOrDefault(epf)?.EmployeeName, registered = emp.ContainsKey(epf) };
         var rows = (await db.BranchesAsync()).Where(b => b.IsActive).OrderBy(b => b.RegionName == null ? 0 : 1).ThenBy(b => b.RegionName).ThenBy(b => b.BranchName)
             .Select(b => new { b.BranchId, b.BranchCode, b.BranchName, b.RegionName, branch_aliases = b.BranchAliases ?? new(), head_office = string.IsNullOrEmpty(b.RegionName), branch_manager = M(b.BranchManager), regional_manager = M(b.RegionalManager) }).ToList();
-        return new { last_sync = status == null ? null : JsonNode.Parse(status), branches = rows };
+        return new { last_sync = status == null ? null : JsonNode.Parse(status), branches = rows, manager_source = string.IsNullOrEmpty(approved.SourceName) ? null : approved.SourceName };
     }
 
     /* ---------------- managers (incremental) ----------------
@@ -166,17 +178,19 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
     {
         var map = await ManagerMapAsync(kind, ct);
         var emp = (await db.EmployeesAsync(ct)).ToDictionary(e => e.EpfNo, StringComparer.OrdinalIgnoreCase);
+        var imported = ManagerAssignments.Read(await db.SettingsAsync(ct)).EmployeeFailures;
         var bName = (await db.BranchesAsync(ct)).ToDictionary(b => b.BranchId); var dName = (await db.DepartmentsAsync(ct)).ToDictionary(d => d.DepartmentId);
         var list = map.Select(kv =>
         {
             var e = emp.GetValueOrDefault(kv.Key); var o = _outcomes.GetValueOrDefault(kv.Key);
-            var status = _inProgress.ContainsKey(kv.Key) ? "retrieving" : e?.EmployeeStatus == "ACTIVE" ? "ready" : o?.Status ?? "pending";
+            var failure = imported.GetValueOrDefault(kv.Key);
+            var status = _inProgress.ContainsKey(kv.Key) ? "retrieving" : e?.EmployeeStatus == "ACTIVE" ? "ready" : o?.Status == "ready" ? "pending" : o?.Status ?? failure?.Status ?? "pending";
             return new
             {
                 epf_no = kv.Key, name = e?.EmployeeName ?? o?.Name, type = kv.Value.bm && kv.Value.rm ? "both" : kv.Value.bm ? "branch" : "regional",
-                branches = kv.Value.brs.ToList(), regions = kv.Value.regs.ToList(), status, reason = status == "ready" ? null : o?.Reason, cost_centre = o?.CostCenter,
+                branches = kv.Value.brs.ToList(), regions = kv.Value.regs.ToList(), status, reason = status == "ready" ? null : o?.Reason ?? failure?.Reason, cost_centre = o?.CostCenter,
                 registered = e != null, employee_branch = e?.BranchId != null ? bName.GetValueOrDefault(e.BranchId)?.BranchName : null,
-                employee_department = e?.DepartmentId != null ? dName.GetValueOrDefault(e.DepartmentId)?.DepartmentName : null, retryable = Retryable.Contains(status) || (Mapping.Contains(status) && o?.Details != null)
+                employee_department = e?.DepartmentId != null ? dName.GetValueOrDefault(e.DepartmentId)?.DepartmentName : null, retryable = Retryable.Contains(status) || (Mapping.Contains(status) && (o?.Details != null || failure != null))
             };
         }).OrderBy(m => m.name ?? "~" + m.epf_no).ToList();
         return new
@@ -197,10 +211,13 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
             _outcomes.TryRemove(old, out _);
         var map = await ManagerMapAsync(kind, ct);
         var emp = (await db.EmployeesAsync(ct)).ToDictionary(e => e.EpfNo, StringComparer.OrdinalIgnoreCase);
+        var imported = ManagerAssignments.Read(await db.SettingsAsync(ct)).EmployeeFailures;
         bool Needs(string epf)
         {
             if (emp.TryGetValue(epf, out var e) && e.EmployeeStatus == "ACTIVE") return false;
             var o = _outcomes.GetValueOrDefault(epf);
+            if (imported.TryGetValue(epf, out var failure))
+                return retry && (Retryable.Contains(o?.Status ?? failure.Status) || Mapping.Contains(o?.Status ?? failure.Status));
             if (o == null) return true;
             if (retry) return Retryable.Contains(o.Status) || (Mapping.Contains(o.Status) && o.Details != null);
             // without an explicit retry: a temporary failure is tried again only after the cool-down; final answers never
@@ -234,10 +251,10 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
         var key = kind + "|" + (user.EpfNo() ?? "");
         _runs.AddOrUpdate(key, (ok.Count, todo.Count), (_, v) => (v.Registered + ok.Count, v.Lookups + todo.Count));
         emp = (await db.EmployeesAsync(ct)).ToDictionary(e => e.EpfNo, StringComparer.OrdinalIgnoreCase);
-        var remaining = map.Keys.Count(e => !(emp.TryGetValue(e, out var x) && x.EmployeeStatus == "ACTIVE") && (_outcomes.GetValueOrDefault(e) == null || _inProgress.ContainsKey(e)));
+        var remaining = map.Keys.Count(e => !(emp.TryGetValue(e, out var x) && x.EmployeeStatus == "ACTIVE") && ((_outcomes.GetValueOrDefault(e) == null && !imported.ContainsKey(e)) || _inProgress.ContainsKey(e)));
         if (remaining == 0 && _runs.TryRemove(key, out var run) && run.Lookups > 0)
         {
-            var st = map.Keys.Select(e => emp.TryGetValue(e, out var x) && x.EmployeeStatus == "ACTIVE" ? "ready" : _outcomes.GetValueOrDefault(e)?.Status ?? "pending").ToList();
+            var st = map.Keys.Select(e => emp.TryGetValue(e, out var x) && x.EmployeeStatus == "ACTIVE" ? "ready" : _outcomes.GetValueOrDefault(e)?.Status ?? imported.GetValueOrDefault(e)?.Status ?? "pending").ToList();
             await AuditService.LogAsync(db, user, "BRANCH_DIRECTORY", "SYNC_MANAGERS", kind, $"Manager registration completed ({map.Count} managers)", new JsonObject
             {
                 ["participation"] = kind, ["total_managers"] = map.Count, ["already_registered"] = map.Count - run.Lookups, ["newly_registered"] = run.Registered,
@@ -252,15 +269,28 @@ public sealed class BranchSyncService(IGalleryData db, OracleBranchDirectory sou
     public EmployeeDetailsService.Details? KnownDetails(string epf) => _outcomes.TryGetValue(epf, out var o) ? o.Details : null;
 
     /// <summary>Resolve mapping for one manager: the kept verified details + a chosen branch / department; only this row changes.</summary>
-    public async Task<object> MapManagerAsync(string epf, string branchId, string? deptId, ClaimsPrincipal user, CancellationToken ct = default)
+    public async Task<object> MapManagerAsync(string epf, string branchId, string? deptId, ClaimsPrincipal user, CancellationToken ct = default, bool remember = false)
     {
         Permissions.Require(user, "settings");
+        // only verified, active employees (inactive / not found lookups keep no details): a manual location never bypasses HR
         var d = EmployeeSyncService.Known(epf) ?? KnownDetails(epf) ?? throw new ApiException(409, "Retry the lookup first — no verified employee details are available.", "LOOKUP_REQUIRED");
         EmployeeSyncService.Remember(d);
+        // optional: remember the HR location as another name of the chosen branch (for future employees) — checked for conflicts and
+        // audited by SaveAliasesAsync, before the employee is registered; departments have no alternative names
+        if (remember)
+        {
+            if (deptId != null) throw new ApiException(400, "A location mapping can be remembered for branches only.");
+            if (string.IsNullOrWhiteSpace(d.CostCenter)) throw new ApiException(400, "HR returned no location to remember.");
+            var cur = (await db.BranchesAsync(ct)).FirstOrDefault(b => b.BranchId == branchId) ?? throw new ApiException(404, "Branch not found");
+            if (!(cur.BranchAliases ?? new()).Any(a => EmployeeSyncService.Norm(a) == EmployeeSyncService.Norm(d.CostCenter)))
+                await SaveAliasesAsync(branchId, [.. cur.BranchAliases ?? new(), d.CostCenter!], user, ct);
+        }
         var e = await employees.ChooseAsync(epf, branchId, deptId, user, ct);
         await employees.SaveChosenAsync(e, user, db, ct);
         if (_outcomes.TryGetValue(epf, out var o)) _outcomes[epf] = o with { Status = "ready", Reason = null, At = DateTime.UtcNow };
-        return new { epf_no = e.EpfNo, status = "ready", branch_id = e.BranchId, department_id = e.DepartmentId };
+        var bn = e.BranchId != null ? (await db.BranchesAsync(ct)).FirstOrDefault(b => b.BranchId == e.BranchId)?.BranchName : null;
+        var dn = e.DepartmentId != null ? (await db.DepartmentsAsync(ct)).FirstOrDefault(x => x.DepartmentId == e.DepartmentId)?.DepartmentName : null;
+        return new { epf_no = e.EpfNo, name = e.EmployeeName, status = "ready", branch_id = e.BranchId, department_id = e.DepartmentId, employee_branch = bn, employee_department = dn, remembered = remember };
     }
 
     /// <summary>Confirmed alternative names of a branch (System / Super Administrators). Each must be unambiguous.</summary>

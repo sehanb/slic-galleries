@@ -1,23 +1,25 @@
 # SLIC General Galleries — database schema
 
 Each file in `data/` is one future Oracle table, named `GALLERY_<NAME>` so Gallery tables stand apart from other applications in the
-shared database: `data/GALLERY_EVENTS.json` becomes table `GALLERY_EVENTS`. Property names and column names are identical and in
+shared database: the former file `GALLERY_EVENTS.json` became table `GALLERY_EVENTS`. Property names and column names are identical and in
 `snake_case`. The file names are defined once in the API (`backend/SLIC.Galleries.Api/Data/Json/JsonTables.cs`; `tools/data-files.js` for the validator). Every file holds a JSON array of rows; there are 14 tables. Dates are `YYYY-MM-DD`, timestamps are ISO 8601 with the
 Sri Lanka offset (`2026-12-22T10:30:00+05:30`), a missing optional value is `null`, an empty photograph collection is `[]`, and
 storage paths are relative (`images/events/christmas-2026/approved`).
 
-`tools/validate.mjs` checks that every row in every file has exactly the columns listed here, so the two cannot drift apart.
+The Oracle tables (`database/scripts`) have exactly these columns plus the two documented in `database/README.md`.
 
-**JSON columns** (`*_json`) map to Oracle's native `JSON` type on Oracle 21c or later. On 19c, use `CLOB` with an
-`IS JSON` check constraint. They hold variable-length configuration and photograph collections only. Anything that is filtered,
-joined or sorted on is a normal column.
+**Oracle.** The tables exist as `database/scripts/*.sql` for the installed Oracle 11.2.0.4: JSON columns are `CLOB` (11g has no
+`IS JSON`; the application validates JSON), booleans `NUMBER(1)`, dates ISO-8601 text, identifiers from `SEQ_GALLERY_*`
+sequences. Field mapping rules and the two Oracle-only columns (`publication_version`, `row_seq`): `database/README.md`.
+JSON columns hold variable-length configuration and photograph collections only. Anything that is filtered, joined or sorted on
+is a normal column.
 
 **Photographs are not rows.** A submission row holds its photographs in three JSON arrays (`pending_images_json`,
 `approved_images_json`, `rejected_images_json`), and the physical file sits in the matching folder of the parent event or
 competition. Only the file name is stored; the full path is `<parent>.<status>_folder_path + '/' + file_name`. A thumbnail
 `<name>-t.jpg` sits next to each photograph.
 
-Not tables: `data/GALLERY_AUTH_DEV.json` (development-only sign-in test identities: no production credentials, never deployed, never a database table) and
+Not tables: `dev/GALLERY_AUTH_DEV.json` (development-only sign-in test identities: no production credentials, never deployed, never a database table) and
 `assets/maps/sri-lanka-provinces.geojson` (map geometry).
 
 ---

@@ -55,46 +55,95 @@ public sealed class ReviewService(IGalleryData db, ImageStorage images)
         return new { total = items.Count, offset, limit, levels = RecordRules.ApprovalLevels(r), items = result };
     }
 
-    /// <summary>Every photograph of one record for the admin screens (all statuses), with who / where it came from, the latest
-    /// rejection reason, the approvals already given at its current level and its judging rows.</summary>
-    public async Task<List<object>> ItemsAsync(SubmissionKind? kind, string recordId)
+    /* ---------------- admin item lists ----------------
+       Items are first collected as light typed rows (no response objects), so a page / filter / count over an event with
+       100,000 photographs builds response objects only for the rows it returns. */
+    private sealed record ItemRow(Submission S, PhotoStatus St, SubmissionImage I, string? By, RegionBranch? B, string? Dept);
+    private sealed record ItemCtx(GalleryRecord R, List<ItemRow> Rows, ILookup<long, ReviewHistory> History);
+
+    private async Task<ItemCtx> ItemRowsAsync(SubmissionKind? kind, string recordId)
     {
         var r = await db.RecordAsync(kind, recordId) ?? throw new ApiException(404, "Event or competition not found");
         var employees = (await db.EmployeesAsync()).ToDictionary(e => e.EpfNo);
         var branches = (await db.BranchesAsync()).ToDictionary(b => b.BranchId);
         var depts = (await db.DepartmentsAsync()).ToDictionary(d => d.DepartmentId);
-        var list = new List<object>();
+        var history = (await db.ReviewsOfParentAsync(r.Kind, r.Id)).ToLookup(h => h.SubmissionId);   // one read, not one per submission
+        var rows = new List<ItemRow>();
         foreach (var s in (await db.SubmissionsOfAsync(r.Kind, r.Id)).OrderBy(s => s.SubmissionId))
         {
             var es = s as EmployeeSubmission;
-            var history = await db.ReviewsOfAsync(r.Kind, s.SubmissionId);
             var b = es?.BranchId != null ? branches.GetValueOrDefault(es.BranchId) : null;
             var details = (s as InternalSubmission)?.ParticipantDetailsJson ?? (s as OpenSubmission)?.ParticipantDetailsJson;
             var by = s is OpenSubmission o ? o.ParticipantName : details?["entrant_name"]?.ToString() ?? (es?.EpfNo != null ? employees.GetValueOrDefault(es.EpfNo)?.EmployeeName : null);
+            var dept = es?.DepartmentId is string d ? depts.GetValueOrDefault(d)?.DepartmentName : null;
             foreach (var st in Enum.GetValues<PhotoStatus>())
-                foreach (var i in s.Images(st))
-                {
-                    var mine = history.Where(h => h.FileName == i.FileName).ToList();
-                    var since = mine.FindLastIndex(h => h.ReviewType == "APPROVAL" && h.Decision is "REOPENED" or "REJECTED");
-                    var level = i.ApprovalLevel ?? 1;
-                    list.Add(new
-                    {
-                        id = s.SubmissionId + ":" + i.FileName, file = i.FileName, submission_id = s.SubmissionId, status = st.Folder(),
-                        url = PublicService.MediaUrl(r.FolderOf(st) + "/" + i.FileName), thumb = PublicService.ThumbUrl(r.FolderOf(st) + "/" + i.FileName),
-                        by = by ?? ((i.UploadedBy ?? s.UploadedBy) != null ? (b?.BranchName ?? "Administrative upload") : "Not recorded"), emp_id = es?.EpfNo, branch = b?.BranchName, branch_id = es?.BranchId, region = b?.RegionName,
-                        dept = es?.DepartmentId is string d ? depts.GetValueOrDefault(d)?.DepartmentName : null, dept_id = es?.DepartmentId,
-                        date = s.SubmittedAt?[..Math.Min(10, s.SubmittedAt.Length)], source = (i.UploadedBy ?? s.UploadedBy) != null ? "Administrative upload" : s.SubmittedAt != null ? "Online submission" : "Imported", uploaded_by = i.UploadedBy ?? s.UploadedBy,
-                        caption = i.Caption, category_id = i.CategoryId?.ToString(), width = i.Width, height = i.Height, level = st == PhotoStatus.Pending ? level : (int?)null,
-                        reason = st == PhotoStatus.Rejected ? mine.LastOrDefault(h => h.ReviewType == "APPROVAL" && h.Decision == "REJECTED")?.Remarks : null,
-                        approvals = st == PhotoStatus.Pending ? mine.Skip(since + 1).Where(h => h.ReviewType == "APPROVAL" && h.Decision == "APPROVED" && h.ReviewLevel == level)
-                            .Select(h => new { reviewer = h.ReviewerId, at = h.ReviewedAt }) : null,
-                        judging = r is Competition ? mine.Where(h => h.ReviewType == "JUDGING").Select(h => new { h.ReviewId, round = h.ReviewLevel, judge = h.ReviewerId, h.Decision, h.Score, h.Remarks, at = h.ReviewedAt }) : null,
-                        participant = s is OpenSubmission p ? new { mobile = p.MobileNo, email = p.Email, details = p.ParticipantDetailsJson } : null,
-                        members = details?["members"]?.ToString(), entrant_type = details?["entrant_type"]?.ToString()
-                    });
-                }
+                foreach (var i in s.Images(st)) rows.Add(new ItemRow(s, st, i, by, b, dept));
         }
-        return list;
+        return new ItemCtx(r, rows, history);
+    }
+
+    private static object ItemDto(ItemCtx c, ItemRow x)
+    {
+        var (r, s, st, i, b) = (c.R, x.S, x.St, x.I, x.B);
+        var es = s as EmployeeSubmission;
+        var details = (s as InternalSubmission)?.ParticipantDetailsJson ?? (s as OpenSubmission)?.ParticipantDetailsJson;
+        var mine = c.History[s.SubmissionId].Where(h => h.FileName == i.FileName).ToList();
+        var since = mine.FindLastIndex(h => h.ReviewType == "APPROVAL" && h.Decision is "REOPENED" or "REJECTED");
+        var level = i.ApprovalLevel ?? 1;
+        return new
+        {
+            id = s.SubmissionId + ":" + i.FileName, file = i.FileName, submission_id = s.SubmissionId, status = st.Folder(),
+            url = PublicService.MediaUrl(r.FolderOf(st) + "/" + i.FileName), thumb = PublicService.ThumbUrl(r.FolderOf(st) + "/" + i.FileName),
+            by = x.By ?? ((i.UploadedBy ?? s.UploadedBy) != null ? (b?.BranchName ?? "Administrative upload") : "Not recorded"), emp_id = es?.EpfNo, branch = b?.BranchName, branch_id = es?.BranchId, region = b?.RegionName,
+            dept = x.Dept, dept_id = es?.DepartmentId,
+            date = s.SubmittedAt?[..Math.Min(10, s.SubmittedAt.Length)], source = (i.UploadedBy ?? s.UploadedBy) != null ? "Administrative upload" : s.SubmittedAt != null ? "Online submission" : "Imported", uploaded_by = i.UploadedBy ?? s.UploadedBy,
+            caption = i.Caption, category_id = i.CategoryId?.ToString(), width = i.Width, height = i.Height, level = st == PhotoStatus.Pending ? level : (int?)null,
+            reason = st == PhotoStatus.Rejected ? mine.LastOrDefault(h => h.ReviewType == "APPROVAL" && h.Decision == "REJECTED")?.Remarks : null,
+            approvals = st == PhotoStatus.Pending ? mine.Skip(since + 1).Where(h => h.ReviewType == "APPROVAL" && h.Decision == "APPROVED" && h.ReviewLevel == level)
+                .Select(h => new { reviewer = h.ReviewerId, at = h.ReviewedAt }) : null,
+            judging = r is Competition ? mine.Where(h => h.ReviewType == "JUDGING").Select(h => new { h.ReviewId, round = h.ReviewLevel, judge = h.ReviewerId, h.Decision, h.Score, h.Remarks, at = h.ReviewedAt }) : null,
+            participant = s is OpenSubmission p ? new { mobile = p.MobileNo, email = p.Email, details = p.ParticipantDetailsJson } : null,
+            members = details?["members"]?.ToString(), entrant_type = details?["entrant_type"]?.ToString()
+        };
+    }
+
+    /// <summary>Every photograph of one record (all statuses) — the full list the current admin screens use. For large events use
+    /// <see cref="ItemsPageAsync"/>.</summary>
+    public async Task<List<object>> ItemsAsync(SubmissionKind? kind, string recordId)
+    {
+        var c = await ItemRowsAsync(kind, recordId);
+        return c.Rows.Select(x => ItemDto(c, x)).ToList();
+    }
+
+    public sealed record ItemQuery(string? Status, string? Category, string? Region, string? BranchId, string? DeptId, string? Text, string? From, string? Sort, int Offset = 0, int Limit = 50);
+
+    /// <summary>One page of a record's photographs, filtered and sorted on the server, with the counts per status for the same
+    /// filters (status tabs) and whether more rows follow. Page size 1–100 (default 50).</summary>
+    public async Task<object> ItemsPageAsync(SubmissionKind? kind, string recordId, ItemQuery q)
+    {
+        var c = await ItemRowsAsync(kind, recordId);
+        var text = q.Text?.Trim();
+        bool Match(ItemRow x) => (q.Category is not { Length: > 0 } || x.I.CategoryId?.ToString() == q.Category)
+            && (q.Region is not { Length: > 0 } || x.B?.RegionName == q.Region) && (q.BranchId is not { Length: > 0 } || (x.S as EmployeeSubmission)?.BranchId == q.BranchId)
+            && (q.DeptId is not { Length: > 0 } || (x.S as EmployeeSubmission)?.DepartmentId == q.DeptId) && (q.From is not { Length: > 0 } || string.CompareOrdinal(x.S.SubmittedAt ?? "", q.From) >= 0)
+            && (text is not { Length: > 0 } || (x.By ?? "").Contains(text, StringComparison.OrdinalIgnoreCase) || (x.I.Caption ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)
+                || (x.B?.BranchName ?? "").Contains(text, StringComparison.OrdinalIgnoreCase) || x.I.FileName.Contains(text, StringComparison.OrdinalIgnoreCase));
+        var ctx = c.Rows.Where(Match).ToList();
+        var counts = new { all = ctx.Count, pending = ctx.Count(x => x.St == PhotoStatus.Pending), approved = ctx.Count(x => x.St == PhotoStatus.Approved), rejected = ctx.Count(x => x.St == PhotoStatus.Rejected),
+            published = c.R.IsPublished ? ctx.Count(x => x.St == PhotoStatus.Approved) : 0 };
+        var st = q.Status?.ToLowerInvariant();
+        var L = st is null or "" or "all" ? ctx : st == "published" ? (c.R.IsPublished ? ctx.Where(x => x.St == PhotoStatus.Approved).ToList() : new())
+            : ctx.Where(x => x.St.Folder() == st).ToList();
+        IEnumerable<ItemRow> sorted = q.Sort switch
+        {
+            "old" => L.OrderBy(x => x.S.SubmittedAt ?? "").ThenBy(x => x.S.SubmissionId),
+            "by" => L.OrderBy(x => x.By ?? "", StringComparer.OrdinalIgnoreCase).ThenBy(x => x.S.SubmissionId),
+            "branch" => L.OrderBy(x => x.B?.BranchName ?? "", StringComparer.OrdinalIgnoreCase).ThenBy(x => x.S.SubmissionId),
+            _ => L.OrderByDescending(x => x.S.SubmittedAt ?? "").ThenByDescending(x => x.S.SubmissionId)
+        };
+        var limit = Math.Clamp(q.Limit, 1, 100); var offset = Math.Max(0, q.Offset);
+        var items = sorted.Skip(offset).Take(limit).Select(x => ItemDto(c, x)).ToList();
+        return new { items, offset, limit, total = L.Count, has_more = offset + items.Count < L.Count, counts };
     }
 
     public async Task<object> DecideAsync(Target t, string decision, string? reason, Expectation? expect, ClaimsPrincipal user, bool audit = true)

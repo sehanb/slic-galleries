@@ -9,6 +9,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SLIC.Galleries.Api", "backe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SLIC.Galleries.Tests", "backend\SLIC.Galleries.Tests\SLIC.Galleries.Tests.csproj", "{0ABE3958-D192-46D7-95A0-5EA7900BF7F5}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{E0096E63-5207-411F-2649-837654E3C58A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "migration", "migration", "{22371362-BF1D-8915-8251-A2C934E1C1E5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SLIC.Galleries.Migration", "database\migration\SLIC.Galleries.Migration.csproj", "{F49953A9-5F29-4F4F-BFD1-2CF99F085570}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +49,18 @@ Global
 		{0ABE3958-D192-46D7-95A0-5EA7900BF7F5}.Release|x64.Build.0 = Release|Any CPU
 		{0ABE3958-D192-46D7-95A0-5EA7900BF7F5}.Release|x86.ActiveCfg = Release|Any CPU
 		{0ABE3958-D192-46D7-95A0-5EA7900BF7F5}.Release|x86.Build.0 = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|x64.Build.0 = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Debug|x86.Build.0 = Debug|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|x64.ActiveCfg = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|x64.Build.0 = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|x86.ActiveCfg = Release|Any CPU
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +68,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{9476B39F-3752-40F7-8A76-2E05DADB44A3} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{0ABE3958-D192-46D7-95A0-5EA7900BF7F5} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{22371362-BF1D-8915-8251-A2C934E1C1E5} = {E0096E63-5207-411F-2649-837654E3C58A}
+		{F49953A9-5F29-4F4F-BFD1-2CF99F085570} = {22371362-BF1D-8915-8251-A2C934E1C1E5}
 	EndGlobalSection
 EndGlobal

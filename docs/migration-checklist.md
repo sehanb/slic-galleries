@@ -177,3 +177,37 @@ delivery (503 outside Development). See `docs/AUTHENTICATION.md` and `docs/deplo
 - `GALLERY_DEPARTMENTS` replaced by the 52 SLIC departments, ids `DP001`–`DP052` (text, like `BR001`); `department_id` is now text everywhere (API, schema). Existing references remapped: IT→ICT, Marketing, Human Resources→HR, Finance, Motor Claims, Underwriting, Customer Service→Customer Care Centre, Regional Operations→Distribution - General.
 - `GALLERY_REGION_BRANCH` rows have `updated_at`.
 - Verified: 15 / 15 .NET tests, validate, builds, 266 / 266 regression checks.
+
+## Oracle migration (development) — 2026-12-29
+
+- [x] Checkpoint: commit `56bf2b5`, clean tree; `data/` + `images/` + manifest (row counts, ids, checksums) backed up outside the repository
+- [x] Target verified: SLIC_MARKETING on BEEGEN, Oracle 11.2.0.4, AL32UTF8; privileges CREATE SESSION / TABLE / SEQUENCE
+- [x] DDL (`database/scripts`): 14 tables, keys, checks, validated foreign keys (no cascades), indexes, sequences
+- [x] Migration utility (`database/migration`): dry run, explicit environment, production confirmation, insert-only, batches, report
+- [x] Real data imported and validated (524 rows, every row equal; 182 image references) — `database/reports/validation-*.md`
+- [x] Oracle provider (`Data/Oracle/OracleGalleryData.cs`): every contract operation; transactions, row locks, sequences, caches
+- [x] Audit trail paged and filtered in the store (`AuditQueryAsync`); manager employee sync as one array-bound MERGE
+- [x] Uploads stage files before the transaction; publication_version; row_seq (creation order)
+- [x] Public caching: rebuild only on public changes, ETag / 304, photograph revalidation, bounded React cache
+- [x] Security headers, HSTS (non-Development), sign-in rate limit, static bundle caching
+- [x] JSON ↔ Oracle response comparison (88 / 90 identical; 2 expected differences), functional (25), cache (14), unit tests
+- [x] 100,000-photograph volume test — `database/reports/performance-verification.md`
+- [ ] Separate production connection string and least-privilege runtime account (DBA)
+- [ ] Decision on photograph EXIF (see `database/reports/security-verification.md`)
+- [ ] UAT on Oracle (`DataStorage:Provider = Oracle` in the UAT configuration) with the full UAT checklist
+- [ ] Production cut-over — explicit approval required (`database/README.md`)
+
+## Production hardening — 2026-12-29 (development-ready; see database/reports/production-readiness.md)
+
+- [x] Environment-driven Oracle connection + database identity check (development ↔ production refused), least-privilege schema switch, health check
+- [x] JSON storage removed from the application; data archived (checksums) after Oracle validation; tests on an anonymised dataset
+- [x] One image pipeline (always a new JPEG ≤ 2048 px, ≤ 800 KB, no EXIF / GPS) + server enforcement and metadata stripping
+- [x] Uploads staged before the transaction; `files` report (orphans, missing, temporary, duplicates, EXIF / GPS)
+- [x] Paged admin item API; allowance fingerprint reuse; cold-start single-statement load; per-table cache invalidation
+- [x] Security headers, HSTS, sign-in rate limit, request ids, request limits, vulnerable packages fixed
+- [x] `tools/publish.ps1` clean package; IIS checklist
+- [x] Regression on Oracle: 203 passed / 44 failed vs baseline 198 / 49 — no new failures
+- [ ] Admin screens on the paged API (required for large events)
+- [ ] Update 44 stale regression checks
+- [ ] .NET runtime upgrade; Oracle driver decision for 11.2
+- [ ] UAT on a UAT schema; recovery rehearsal; production cut-over approval

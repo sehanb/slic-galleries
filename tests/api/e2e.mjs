@@ -1,5 +1,6 @@
 // End-to-end check of the .NET API on a scratch copy of data/ and images/ (never the project files).
 import fs from 'node:fs';
+import { read } from '../lib/cdp.mjs';
 const B = process.env.SLIC_API || 'http://localhost:5091', DIR = (process.env.SLIC_TEST_ROOT || '').split(String.fromCharCode(92)).join('/');
 if (!DIR) throw new Error('Set SLIC_TEST_ROOT to the scratch copy (run the tests through tests/run-regression.mjs)');
 const jar = {};
@@ -40,7 +41,7 @@ r = await call('admin', 'PUT', '/api/records/event/xmas', { row: { submission_st
 ok('admin edits event (window, limit 3, 2 approval levels)', r.s === 200, r.s + ' ' + (r.j.error || ''));
 const stale = await call('admin', 'PUT', '/api/records/event/xmas', { row: { description: 'x' }, expect_updated_at: before });
 ok('stale edit refused (409)', stale.s === 409);
-const jpeg = fs.readFileSync(DIR + '/images/events/' + fs.readdirSync(DIR + '/images/events')[0] + '/approved/' + fs.readdirSync(DIR + '/images/events/' + fs.readdirSync(DIR + '/images/events')[0] + '/approved').find(f => f.endsWith('.jpg') && !f.endsWith('-t.jpg')));
+const jpeg = fs.readFileSync(new URL('../fixtures/images/test-photo.jpg', import.meta.url));   // a policy-compliant JPEG (≤ 2048 px, ≤ 800 KB)
 const upload = (n, who = 'emp', path = '/api/submissions/event/xmas') => { const f = new FormData();
   for (let i = 0; i < n; i++) f.append('photo', new Blob([jpeg], { type: 'image/jpeg' }), 'x.jpg');
   f.append('photos', JSON.stringify(Array.from({ length: n }, (_, i) => ({ caption: 'Test ' + i })))); return call(who, 'POST', path, null, f); };
@@ -53,9 +54,9 @@ r = await upload(2);
 ok('employee uploads 2 photos to pending', r.s === 200 && r.j.files.length === 2, JSON.stringify(r.j));
 const sub = r.j.submission_id, file = r.j.files[0];
 const pend = DIR + '/images/events/christmas-2026/pending/';
-const evRow = JSON.parse(fs.readFileSync(DIR + '/data/GALLERY_EVENTS.json', 'utf8')).find(e => e.event_id === 'xmas');
+const evRow = read('GALLERY_EVENTS').find(e => e.event_id === 'xmas');
 ok('files saved in the pending folder', fs.existsSync(DIR + '/' + evRow.pending_folder_path + '/' + file), evRow.pending_folder_path);
-const subRow = JSON.parse(fs.readFileSync(DIR + '/data/GALLERY_EVENT_SUBMISSIONS.json', 'utf8')).find(s => s.submission_id === sub);
+const subRow = read('GALLERY_EVENT_SUBMISSIONS').find(s => s.submission_id === sub);
 ok('submission row keeps branch & department at submission time', subRow.branch_id === 'BR057' || !!subRow.branch_id, subRow.branch_id + ' / ' + subRow.department_id);
 r = await upload(2);
 ok('allowance counts pending photos (2 + 2 > 3)', r.s === 409);
@@ -103,7 +104,7 @@ ok('duplicate award refused', r.s === 409, r.j.error);
 r = await call('admin', 'PUT', '/api/records/competitions/island-lens-2025/winners', { winners: w0.slice(1), expect_updated_at: comp.updated_at });
 ok('confirmed (legacy) winners locked until reopened', r.s === 409, r.s);
 await call('admin', 'POST', '/api/judging/island-lens-2025/results/reopen', { reason: 'e2e' });
-const cu = JSON.parse(fs.readFileSync(DIR + '/data/GALLERY_COMPETITIONS.json', 'utf8')).find(c => c.competition_id === 'island-lens-2025').updated_at;
+const cu = read('GALLERY_COMPETITIONS').find(c => c.competition_id === 'island-lens-2025').updated_at;
 r = await call('admin', 'PUT', '/api/records/competitions/island-lens-2025/winners', { winners: w0.slice(1), expect_updated_at: cu });
 ok('remove one winner', r.s === 200 && r.j.winners === w0.length - 1);
 await call('admin', 'POST', '/api/judging/island-lens-2025/results/confirm', {}); await call('admin', 'POST', '/api/judging/island-lens-2025/results/publish', {});

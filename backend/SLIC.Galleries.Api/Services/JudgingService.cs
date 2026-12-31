@@ -126,8 +126,7 @@ public sealed class JudgingService(IGalleryData db)
         var c = await db.RecordAsync(null, id) as Competition ?? throw new ApiException(404, "Competition not found");
         var cfg = ConfigOf(c);
         var subs = await db.SubmissionsOfAsync(c.Kind, c.Id);
-        var history = new Dictionary<long, IReadOnlyList<ReviewHistory>>();
-        foreach (var s in subs) history[s.SubmissionId] = await db.ReviewsOfAsync(c.Kind, s.SubmissionId);
+        var history = await HistoryAsync(c, subs);   // one query for the whole competition (was one per submission)
         var rounds = new List<object>();
         foreach (var r in cfg.Rounds)
         {
@@ -168,6 +167,101 @@ public sealed class JudgingService(IGalleryData db)
         }
         return new { method = cfg.Method, rounds, results_status = S(c.JudgingSettingsJson["results_status"]) ?? (c.WinnersJson.Count > 0 ? "confirmed" : "none"), results_public = c.ResultsPublic, results_at = S(c.JudgingSettingsJson["results_at"]), results_by = S(c.JudgingSettingsJson["results_by"]), results_reason = S(c.JudgingSettingsJson["results_reason"]) };
     }
+
+    private async Task<Dictionary<long, IReadOnlyList<ReviewHistory>>> HistoryAsync(Competition c, IReadOnlyList<Submission> subs)
+    {
+        var by = (await db.ReviewsOfParentAsync(c.Kind, c.Id)).GroupBy(h => h.SubmissionId).ToDictionary(g => g.Key, g => (IReadOnlyList<ReviewHistory>)g.ToList());
+        foreach (var x in subs) by.TryAdd(x.SubmissionId, Array.Empty<ReviewHistory>());
+        return by;
+    }
+
+    /* ---------------- Final Winners / round grids: entry cards, one page at a time ----------------
+       Only what a card needs (no review histories, contact details or submission JSON in the response). The competition's rows
+       come from the provider's per-competition cache (Oracle is read again only when they changed) and its review history in one
+       query; filtering, sorting and paging happen here, so the browser never receives every entry. ids= returns exactly those
+       entries (the selected winners, whatever page they are on). Photographs are stored inside the submission CLOBs, so Oracle
+       11g cannot page them in SQL; the per-competition cache avoids re-reading them for every page. */
+    public sealed record EntryQuery(string? Stage, string? Cat, string? Award, string? Js, string? Sort, bool Who, string? Ids, int Offset = 0, int Limit = 30);
+
+    public async Task<object> EntriesAsync(string id, EntryQuery q, ClaimsPrincipal user)
+    {
+        Permissions.Require(user, "judge");
+        var c = await db.RecordAsync(null, id) as Competition ?? throw new ApiException(404, "Competition not found");
+        var cfg = ConfigOf(c);
+        var subs = await db.SubmissionsOfAsync(c.Kind, c.Id);
+        var employees = (await db.EmployeesAsync()).ToDictionary(e => e.EpfNo);
+        var branches = (await db.BranchesAsync()).ToDictionary(b => b.BranchId);
+        // eligible entries: a round's own (Eligible); Final Winners: approved, narrowed by the last selection round once it is closed
+        var stageRound = q.Stage is { Length: > 1 } st && st[0] == 'r' && int.TryParse(st[1..], out var rn) ? cfg.Rounds.FirstOrDefault(r => r.No == rn) : null;
+        var lastSel = cfg.Rounds.LastOrDefault(r => r.Kind == "selection");
+        var all = subs.SelectMany(s => s.ApprovedImagesJson.Select(i => (s, i))).ToList();
+        var pool = stageRound != null ? Eligible(c, cfg, subs, stageRound.No)
+            : lastSel != null && Closed(c, lastSel.No) ? all.Where(x => Advanced(c, lastSel.No).Contains(EntryId(x.s.SubmissionId, x.i.FileName))).ToList() : all;
+        // scores of the scoring round (average, complete, rank per category) — the same rules as SummaryAsync
+        var scoring = cfg.Rounds.FirstOrDefault(r => r.Kind == "scoring");
+        var score = new Dictionary<string, (double? avg, bool complete, int judged, int of)>();
+        var rank = new Dictionary<string, int>();
+        if (scoring != null)
+        {
+            var history = await HistoryAsync(c, subs);   // review history only when a scoring round needs it
+            var judges = JudgesOf(c, scoring);
+            var el = Eligible(c, cfg, subs, scoring.No);
+            foreach (var (s, i) in el)
+            {
+                var fin = Latest(history[s.SubmissionId], i.FileName, scoring.No).Values.Where(h => h.Decision == "SCORED" && h.Score != null).ToList();
+                score[EntryId(s.SubmissionId, i.FileName)] = (fin.Count > 0 ? Math.Round(fin.Average(h => h.Score!.Value), 2) : null, fin.Count >= judges.Count && judges.Count > 0, fin.Count, judges.Count);
+            }
+            foreach (var g in el.Select(e => (id: EntryId(e.s.SubmissionId, e.i.FileName), cat: e.i.CategoryId?.ToString() ?? "")).Where(e => score[e.id].avg != null).GroupBy(e => e.cat))
+            {
+                var L = g.OrderByDescending(e => score[e.id].avg).ToList();
+                for (var k = 0; k < L.Count; k++) rank[L[k].id] = k > 0 && score[L[k - 1].id].avg == score[L[k].id].avg ? rank[L[k - 1].id] : k + 1;
+            }
+        }
+        var win = c.WinnersJson.GroupBy(w => EntryId(w.SubmissionId, w.FileName)).ToDictionary(g => g.Key, g => g.First().AwardName);
+        string? By(Submission s) => s switch
+        {
+            OpenSubmission o => o.ParticipantName,
+            InternalSubmission n => n.ParticipantDetailsJson["entrant_name"]?.ToString() ?? (n.EpfNo != null ? employees.GetValueOrDefault(n.EpfNo)?.EmployeeName : null),
+            _ => null
+        };
+        string? Branch(Submission s) => (s as EmployeeSubmission)?.BranchId is string b ? branches.GetValueOrDefault(b)?.BranchName : null;
+        string Key((Submission s, SubmissionImage i) e) => EntryId(e.s.SubmissionId, e.i.FileName);
+        object Card((Submission s, SubmissionImage i) e)
+        {
+            var key = Key(e); var sc = score.TryGetValue(key, out var v) ? v : default;
+            var path = c.ApprovedFolderPath + "/" + e.i.FileName;
+            return new { id = key, submission_id = e.s.SubmissionId, file = e.i.FileName, thumb = PublicService.ThumbUrl(path), url = PublicService.MediaUrl(path),
+                by = By(e.s) ?? "Not recorded", branch = Branch(e.s), cat = e.i.CategoryId?.ToString(), title = e.i.Caption,
+                average = sc.avg, complete = sc.complete, judged = sc.judged, of = sc.of, rank = rank.TryGetValue(key, out var rk) ? rk : (int?)null, award = win.GetValueOrDefault(key) };
+        }
+        if (q.Ids is { Length: > 0 })   // the selected winners (or any listed entries), regardless of paging and filters
+        {
+            var want = q.Ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(500).ToHashSet();
+            return new { items = all.Where(e => want.Contains(Key(e))).Select(Card).ToList() };
+        }
+        var L0 = pool.Where(e => q.Cat is not { Length: > 0 } || e.i.CategoryId?.ToString() == q.Cat)
+            .Where(e => q.Award is not { Length: > 0 } || (q.Award == "-" ? !win.ContainsKey(Key(e)) : win.GetValueOrDefault(Key(e)) == q.Award))
+            .Where(e => q.Js is not { Length: > 0 } || (q.Js == "complete") == (score.TryGetValue(Key(e), out var v) && v.complete)).ToList();
+        var catOrder = RecordRules.ActiveCategories(c).Select((x, k) => (x.Id, k)).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().k);
+        var named = q.Who || !Anonymous(c);
+        // stable orders: ties are always broken by submission and file
+        IEnumerable<(Submission s, SubmissionImage i)> sorted = q.Sort switch
+        {
+            "high" => L0.OrderByDescending(e => score.TryGetValue(Key(e), out var v) ? v.avg ?? -1 : -1),
+            "low" => L0.OrderBy(e => score.TryGetValue(Key(e), out var v) ? v.avg ?? 1e9 : 1e9),
+            "cat" => L0.OrderBy(e => catOrder.GetValueOrDefault(e.i.CategoryId?.ToString() ?? "", 999)),
+            "name" when named => L0.OrderBy(e => By(e.s) ?? "", StringComparer.OrdinalIgnoreCase),
+            "branch" when named => L0.OrderBy(e => Branch(e.s) ?? "", StringComparer.OrdinalIgnoreCase),
+            _ => L0.OrderBy(e => 0)
+        };
+        sorted = ((IOrderedEnumerable<(Submission s, SubmissionImage i)>)sorted).ThenBy(e => e.s.SubmissionId).ThenBy(e => e.i.FileName, StringComparer.Ordinal);
+        var limit = Math.Clamp(q.Limit, 1, 100); var offset = Math.Max(0, q.Offset);
+        var items = sorted.Skip(offset).Take(limit).Select(Card).ToList();
+        return new { items, offset, limit, total = L0.Count, eligible = pool.Count, has_more = offset + items.Count < L0.Count,
+            category_counts = pool.GroupBy(e => e.i.CategoryId?.ToString() ?? "").ToDictionary(g => g.Key, g => g.Count()),
+            incomplete = scoring != null ? pool.Count(e => !(score.TryGetValue(Key(e), out var v) && v.complete)) : 0 };
+    }
+    private static bool Anonymous(Competition c) => c.JudgingSettingsJson["anonymous"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     /* ---------------- rounds and results (managers / administrators) ---------------- */
     private async Task<object> UpdateAsync(string id, ClaimsPrincipal user, Action<Competition, Config> change, string module, string action, Func<Competition, string> describe, Func<Competition, JsonObject?>? details = null)
@@ -225,6 +319,7 @@ public sealed class JudgingService(IGalleryData db)
             var allowed = roles.Contains(Permissions.Admin) || (cfg.ConfirmBy == "manager" && roles.Contains(Permissions.Manager));
             if (!allowed) throw new ApiException(403, "Only " + (cfg.ConfirmBy == "manager" ? "a manager or administrator" : "a System Administrator") + " can confirm the results");
             if (confirm && c.WinnersJson.Count == 0) throw new ApiException(409, "Select the winners first");
+            if (confirm && WinnerRules.Problems(c.WinnersJson, WinnerRules.From(c.JudgingSettingsJson), RecordService.CategoryLabel(c)) is { Count: > 0 } bad) throw new ApiException(409, string.Join(" ", bad));
             c.JudgingSettingsJson["results_status"] = confirm ? "confirmed" : (c.WinnersJson.Count > 0 ? "draft" : "none");
             if (!confirm) c.JudgingSettingsJson["results_public"] = false;   // reopened results leave the public website until confirmed and published again
             // who / when / why (overrides, incomplete judging, reopening) — the audit trail of the results themselves

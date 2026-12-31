@@ -9,8 +9,7 @@ images/
   internal-competitions/<slug>/pending|approved|rejected   internal competition entries (winners stay in approved)
   website-sliders/home|open-competitions|internal-competitions   promotional slider images uploaded in Website Content
   covers/  banners/  branding/                             site assets, never submissions
-data/GALLERY_<NAME>.json                                   13 tables (future Oracle tables GALLERY_<NAME>)
-                                                           + GALLERY_AUTH_DEV.json, development-only sign-in, never deployed
+(business data: Oracle GALLERY_ tables — database/README.md; development sign-in identities: dev/GALLERY_AUTH_DEV.json, never deployed)
 ```
 
 - **Folder names:** `<slug>` is permanent. Renaming an event or competition never moves its folder.
@@ -45,6 +44,12 @@ published records to anyone; pending, rejected, unpublished and archived photogr
 employee's own submissions to that employee. Neither `images/` nor `data/` is a static folder, and the API returns only the
 fields each page needs — no EPF numbers, contacts, review history, judges' scores or remarks in public responses.
 
+Caching: published photographs are sent `public, no-cache, must-revalidate` with an ETag / Last-Modified of the file — the
+browser keeps the bytes and revalidates; visibility is checked first, so a withdrawn photograph returns 404 (never 304), and an
+edited or replaced photograph (same name, new content) gets a new ETag. Private photographs: `private, no-store`. Photographs
+already downloaded, screenshots or copies kept by visitors cannot be withdrawn remotely. With the Oracle provider the business
+data is in Oracle and the photographs stay here; back up both together (`database/README.md`).
+
 ## Who changes files and data
 
 Only the .NET API changes files, submission rows, review history, winners or website content: `ImageStorage` for files and
@@ -65,5 +70,5 @@ the device and uploads the result.
 | `POST /api/records/{kind}/{id}/archive`, `…/restore` | archive (nothing moved or deleted) and restore (to UNPUBLISHED) |
 
 ```
-node tools/validate.mjs        # folders ↔ JSON ↔ schema consistency check (read-only)
+dotnet run --project database/migration -- files   # REPORT ONLY: orphaned / missing / temporary / duplicate files, legacy size, EXIF / GPS
 ```

@@ -70,3 +70,6 @@
 .au-help{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:12.5px;line-height:1.45;color:var(--au-mut)}.au-help svg{flex:none;margin-top:1px;color:var(--au-acc)}
 .au-alert.info{border-color:#BFE0EA;border-left-color:var(--au-acc);background:#EEF8FB;color:#0B4A5E}.au-alert.info svg{color:var(--au-acc)}
 .au-form .au-back{margin-bottom:-8px}
+.au-in-w input::placeholder{text-overflow:ellipsis}
+@media (max-width:420px){.au-in-w input::placeholder{font-size:14px}}
+@media (max-width:340px){.au-in-w input::placeholder{font-size:12.5px}}

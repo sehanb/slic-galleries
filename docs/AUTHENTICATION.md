@@ -33,7 +33,7 @@ The SLIC employee authentication service, e-mail and SMS delivery are **not conn
 return 503 — nothing is simulated in production.
 
 In the **Development** environment with `Auth:DevelopmentSignIn = true`, the API uses the made-up identities in
-`data/GALLERY_AUTH_DEV.json` (password `Test@2026`) and returns the one-time code in the response. The screens show it in a
+`dev/GALLERY_AUTH_DEV.json` (password `Test@2026`) and returns the one-time code in the response. The screens show it in a
 panel marked **"Development code — no real SMS is sent"** (participants) or the development mailbox (employees /
 administrators); it is never presented as a real e-mail or SMS.
 
@@ -89,15 +89,21 @@ One workflow serves the Admin and Employee portals (`AuthService` → `EmployeeS
 `EmployeeDetailsApiUrl` is the address up to `people/`: the entered EPF number is added after it (`GET …/people/{epf}?includePhoto=false`, header `X-Api-Key`). `AdLoginApiUrl` is called with `POST` and the JSON body `{ "UserName": "<epf>", "Password": "<password>" }`: HTTP 2xx = accepted (unless the body has `"success": false`), 400 / 401 / 403 = wrong credentials, anything else = temporarily unavailable.
 
 Put real values in user secrets or server environment variables, e.g. `ConnectionStrings__OracleConnectionProd`,
-`EmployeeAuthentication__DevelopmentCommonPassword`. Start-up refuses: an unknown mode; `Development` mode outside the
-Development / Uat environments; anything but `Production` mode in the Production environment. In Production mode
+`EmployeeAuthentication__DevelopmentCommonPassword`. Start-up refuses only an unknown mode. Production mode = `OracleConnectionProd` + AD login; everything else works as in Development. In Production mode
 `DevelopmentCommonPassword` is ignored even when it is set: only AD checks passwords. `OracleConnectionFactory` is the only code that picks the connection (no fallback from production to development).
 
 ### Pending integration
 
 - **AD Login API response** — success is read from the HTTP status (see above); confirm how the API reports a wrong password.
 - **Employee Details API** — confirm that `includePhoto=false` is accepted.
-- **Oracle** — `OracleEmployeeStore` (parameterized SQL, `MERGE` on `epf_no`) covers sign-in synchronization; the gallery tables
-  have no Oracle provider yet, so `DataStorage:Provider` stays `Json`.
+- **Oracle** — `OracleEmployeeStore` (parameterized SQL, `MERGE` on `epf_no`) covers sign-in synchronization; all gallery data is in Oracle.
 - **Department cost-centre codes** — departments match on `department_name` (exact, case-insensitive), so each name must equal
   the HRIS cost centre (e.g. `ICT`).
+
+## Oracle
+
+Nothing about sign-in changes with the Oracle provider: AD and Employee Details API checks are the same, employee rows are
+synchronised into `GALLERY_EMPLOYEES` (one array-bound MERGE for manager lists), and no password, one-time code or session
+token is stored in Oracle. The development test identities are in `dev/GALLERY_AUTH_DEV.json` (`Auth:DevFile`; used only when
+`Auth:DevelopmentSignIn` is on in Development / UAT; never deployed — the publish script refuses it) and are never imported
+into Oracle. Production mode refuses the development common password and development sign-in at start-up. Sign-in endpoints are additionally limited to 60 requests per minute per client address.

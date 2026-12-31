@@ -1,11 +1,15 @@
+using Microsoft.Extensions.Logging;
+using SLIC.Galleries.Api.Data;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Text.Json;
 using SLIC.Galleries.Api.Data.Contracts;
 using SLIC.Galleries.Api.Models;
 
-namespace SLIC.Galleries.Api.Data.Json;
+namespace SLIC.Galleries.Tests;
 
+/* TEST DOUBLE ONLY (not part of the application): the former JSON file store, kept so the service tests run on isolated
+   file copies without a database. The application stores business data in Oracle only (Data/Oracle). */
 /* JSON data provider: the GALLERY_*.json files are the database during development and testing.
    - Reads: each table is deserialised once and kept as a snapshot until its file changes (checked by write time / size at most
      every 2 s, so edits made outside the API are picked up too). Submissions are indexed by parent and by id per snapshot.
@@ -61,14 +65,14 @@ public sealed class JsonGalleryData : IGalleryData
         var file = FileOf(table);
         if (!File.Exists(file)) throw new FileNotFoundException($"Table file missing: {table}.json");
         using var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        return (IList)(JsonSerializer.Deserialize(fs, listType, JsonTables.Options) ?? Activator.CreateInstance(listType)!);
+        return (IList)(JsonSerializer.Deserialize(fs, listType, GalleryTables.Options) ?? Activator.CreateInstance(listType)!);
     }
 
-    private IReadOnlyList<T> Rows<T>() where T : Row => (IReadOnlyList<T>)Snap(JsonTables.ByType[typeof(T)], typeof(T)).Rows;
+    private IReadOnlyList<T> Rows<T>() where T : Row => (IReadOnlyList<T>)Snap(GalleryTables.ByType[typeof(T)], typeof(T)).Rows;
 
     private Snapshot SubSnap(SubmissionKind kind)
     {
-        var s = Snap(JsonTables.SubmissionTable(kind), JsonTables.SubmissionType(kind));
+        var s = Snap(GalleryTables.SubmissionTable(kind), GalleryTables.SubmissionType(kind));
         if (s.ById == null)
         {
             var subs = s.Rows.Cast<Submission>().ToList();
@@ -91,6 +95,24 @@ public sealed class JsonGalleryData : IGalleryData
     public Task<IReadOnlyList<WebsiteContent>> WebsiteContentAsync(CancellationToken ct = default) => Task.FromResult(Rows<WebsiteContent>());
     public Task<IReadOnlyList<AdminAudit>> AuditAsync(CancellationToken ct = default) => Task.FromResult(Rows<AdminAudit>());
 
+    public Task<AuditPage> AuditQueryAsync(AuditQuery q, CancellationToken ct = default)
+    {
+        var all = Rows<AdminAudit>();
+        var names = Rows<Employee>().ToDictionary(e => e.EpfNo, e => e.EmployeeName, StringComparer.OrdinalIgnoreCase);
+        var text = q.Text?.Trim();
+        var rows = all.Where(a =>
+            (string.IsNullOrEmpty(q.Epf) || string.Equals(a.EpfNo, q.Epf, StringComparison.OrdinalIgnoreCase))
+            && (string.IsNullOrEmpty(q.Module) || a.Module == q.Module) && (string.IsNullOrEmpty(q.Action) || a.Action == q.Action)
+            && (q.FromUtc == null || string.CompareOrdinal(a.CreatedAt, q.FromUtc) >= 0) && (q.ToUtc == null || string.CompareOrdinal(a.CreatedAt, q.ToUtc) < 0)
+            && (string.IsNullOrEmpty(text) || a.Description.Contains(text, StringComparison.OrdinalIgnoreCase) || (a.EpfNo ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)
+                || (a.ReferenceId ?? "").Contains(text, StringComparison.OrdinalIgnoreCase) || (a.EpfNo != null && names.GetValueOrDefault(a.EpfNo, "").Contains(text, StringComparison.OrdinalIgnoreCase))))
+            .OrderByDescending(a => a.AuditId).ToList();
+        IReadOnlyList<AdminAudit> page = q.Limit < 0 ? rows : rows.Skip(Math.Max(0, q.Offset)).Take(q.Limit).ToList();
+        return Task.FromResult(new AuditPage(page, rows.Count,
+            q.Facets ? all.Select(a => a.Action).Distinct().OrderBy(x => x).ToList() : Array.Empty<string>(),
+            q.Facets ? all.Where(a => a.EpfNo != null).Select(a => a.EpfNo!).Distinct(StringComparer.OrdinalIgnoreCase).ToList() : Array.Empty<string>()));
+    }
+
     public Task<GalleryRecord?> RecordAsync(SubmissionKind? kind, string id, CancellationToken ct = default) => Task.FromResult(FindRecord(Rows<GalleryEvent>(), Rows<Competition>(), kind, id));
 
     private static GalleryRecord? FindRecord(IEnumerable<GalleryEvent> events, IEnumerable<Competition> comps, SubmissionKind? kind, string id) =>
@@ -109,9 +131,16 @@ public sealed class JsonGalleryData : IGalleryData
 
     public Task<IReadOnlyList<ReviewHistory>> ReviewsOfAsync(SubmissionKind kind, long submissionId, CancellationToken ct = default)
     {
-        var s = Snap(JsonTables.ReviewHistory, typeof(ReviewHistory));
+        var s = Snap(GalleryTables.ReviewHistory, typeof(ReviewHistory));
         s.Reviews ??= s.Rows.Cast<ReviewHistory>().ToLookup(r => (r.SubmissionType, r.SubmissionId));
         return Task.FromResult<IReadOnlyList<ReviewHistory>>(s.Reviews[(kind.Code(), submissionId)].OrderBy(r => r.ReviewId).ToList());
+    }
+
+    public async Task<IReadOnlyList<ReviewHistory>> ReviewsOfParentAsync(SubmissionKind kind, string parentId, CancellationToken ct = default)
+    {
+        var ids = (await SubmissionsOfAsync(kind, parentId, ct)).Select(s => s.SubmissionId).ToHashSet();
+        var s = Snap(GalleryTables.ReviewHistory, typeof(ReviewHistory));
+        return s.Rows.Cast<ReviewHistory>().Where(r => r.SubmissionType == kind.Code() && ids.Contains(r.SubmissionId)).OrderBy(r => r.ReviewId).ToList();
     }
 
     /* ---------------- writes ---------------- */
@@ -170,7 +199,7 @@ public sealed class JsonGalleryData : IGalleryData
     private static void WriteAtomic(string file, IList rows)
     {
         var tmp = file + "." + Environment.ProcessId + ".tmp";
-        var json = JsonSerializer.SerializeToUtf8Bytes(rows, rows.GetType(), JsonTables.Options);
+        var json = JsonSerializer.SerializeToUtf8Bytes(rows, rows.GetType(), GalleryTables.Options);
         using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
         {
             fs.Write(json);
@@ -198,14 +227,14 @@ public sealed class JsonGalleryData : IGalleryData
 
         private List<T> Table<T>(string? name = null) where T : Row
         {
-            name ??= JsonTables.ByType[typeof(T)];
+            name ??= GalleryTables.ByType[typeof(T)];
             if (!Tables.TryGetValue(name, out var list)) Tables[name] = list = _db.Load(name, typeof(T));
             return (List<T>)list;
         }
         private IList SubTable(SubmissionKind k)
         {
-            var name = JsonTables.SubmissionTable(k);
-            if (!Tables.TryGetValue(name, out var list)) Tables[name] = list = _db.Load(name, JsonTables.SubmissionType(k));
+            var name = GalleryTables.SubmissionTable(k);
+            if (!Tables.TryGetValue(name, out var list)) Tables[name] = list = _db.Load(name, GalleryTables.SubmissionType(k));
             return list;
         }
 
@@ -235,7 +264,7 @@ public sealed class JsonGalleryData : IGalleryData
             var list = SubTable(kind);
             var i = list.Cast<Submission>().ToList().FindIndex(s => s.SubmissionId == submission.SubmissionId);
             if (i >= 0) list[i] = submission; else list.Add(submission);
-            Dirty.Add(JsonTables.SubmissionTable(kind));
+            Dirty.Add(GalleryTables.SubmissionTable(kind));
             return Task.CompletedTask;
         }
 
@@ -244,7 +273,7 @@ public sealed class JsonGalleryData : IGalleryData
             var t = Table<AdminAudit>();
             entry.AuditId = (t.Count == 0 ? 0 : t[^1].AuditId) + 1;   // rows are appended in id order
             t.Add(entry);
-            Dirty.Add(JsonTables.AdminAudit);
+            Dirty.Add(GalleryTables.AdminAudit);
             return Task.CompletedTask;
         }
 
@@ -253,7 +282,7 @@ public sealed class JsonGalleryData : IGalleryData
             var t = Table<ReviewHistory>();
             review.ReviewId = t.Select(r => r.ReviewId).DefaultIfEmpty(0).Max() + 1;
             t.Add(review);
-            Dirty.Add(JsonTables.ReviewHistory);
+            Dirty.Add(GalleryTables.ReviewHistory);
             return Task.CompletedTask;
         }
 
@@ -269,7 +298,7 @@ public sealed class JsonGalleryData : IGalleryData
 
         public Task DeleteCategoryAsync(int categoryId)
         {
-            if (Table<Category>().RemoveAll(c => c.CategoryId == categoryId) > 0) Dirty.Add(JsonTables.Categories);
+            if (Table<Category>().RemoveAll(c => c.CategoryId == categoryId) > 0) Dirty.Add(GalleryTables.Categories);
             return Task.CompletedTask;
         }
 
@@ -277,9 +306,24 @@ public sealed class JsonGalleryData : IGalleryData
         public Task SaveDepartmentAsync(Department department) { Upsert(Table<Department>(), department, x => x.DepartmentId == department.DepartmentId); return Task.CompletedTask; }
         public Task<IReadOnlyList<RegionBranch>> BranchesAsync() => Task.FromResult<IReadOnlyList<RegionBranch>>(Table<RegionBranch>());
         public Task SaveBranchAsync(RegionBranch branch) { Upsert(Table<RegionBranch>(), branch, x => x.BranchId == branch.BranchId); return Task.CompletedTask; }
+        public Task<bool> SetBranchManagersAsync(RegionBranch expected, string? branchManager, string? regionalManager, string updatedAt)
+        {
+            var branch = Table<RegionBranch>().FirstOrDefault(b => b.BranchId == expected.BranchId && b.IsActive &&
+                b.BranchCode == expected.BranchCode && b.RegionName == expected.RegionName && b.BranchManager == expected.BranchManager && b.RegionalManager == expected.RegionalManager);
+            if (branch == null) return Task.FromResult(false);
+            branch.BranchManager = branchManager; branch.RegionalManager = regionalManager; branch.UpdatedAt = updatedAt;
+            Dirty.Add(GalleryTables.RegionBranch);
+            return Task.FromResult(true);
+        }
 
         public Task<Employee?> EmployeeAsync(string epfNo) => Task.FromResult(Table<Employee>().FirstOrDefault(e => e.EpfNo == epfNo));
         public Task SaveEmployeeAsync(Employee employee) { Upsert(Table<Employee>(), employee, x => x.EpfNo == employee.EpfNo); return Task.CompletedTask; }
+        public async Task<bool> InsertEmployeeIfMissingAsync(Employee employee)
+        {
+            if (await EmployeeAsync(employee.EpfNo) != null) return false;
+            await SaveEmployeeAsync(employee);
+            return true;
+        }
 
         public Task<IReadOnlyList<AdminUser>> AdminUsersAsync() => Task.FromResult<IReadOnlyList<AdminUser>>(Table<AdminUser>());
         public Task SaveAdminUserAsync(AdminUser user)
@@ -296,7 +340,7 @@ public sealed class JsonGalleryData : IGalleryData
         {
             var i = list.FindIndex(same);
             if (i >= 0) list[i] = row; else list.Add(row);
-            Dirty.Add(JsonTables.ByType[typeof(T)]);
+            Dirty.Add(GalleryTables.ByType[typeof(T)]);
         }
     }
 }

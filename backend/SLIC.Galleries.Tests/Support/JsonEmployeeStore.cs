@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Logging;
+using SLIC.Galleries.Api.Data;
 using SLIC.Galleries.Api.Data.Contracts;
 using SLIC.Galleries.Api.Models;
 
-namespace SLIC.Galleries.Api.Data.Json;
+namespace SLIC.Galleries.Tests;
 
 public sealed class JsonEmployeeStore(IGalleryData db) : IEmployeeStore
 {

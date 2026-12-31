@@ -8,7 +8,7 @@ namespace SLIC.Galleries.Api.Services;
 /* Saves uploaded photographs into the pending folder and records them in the submission tables (one submission row per batch).
    The rules are checked here, not in the browser: who may take part, the submission window, categories, age ranges and upload
    limits. Branch and department are copied from the employee record at the time of submission and never updated later. */
-public sealed class SubmissionService(IGalleryData db, ImageStorage images, OrganisationService org)
+public sealed partial class SubmissionService(IGalleryData db, ImageStorage images, OrganisationService org)
 {
     /// <summary>Who is submitting. Employees come from GALLERY_EMPLOYEES; open participants from their verified details.</summary>
     public sealed record Submitter(string? EpfNo, string? ParticipantName = null, string? MobileNo = null, string? Email = null, int? Age = null,
@@ -39,21 +39,22 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
         if (r.Kind == SubmissionKind.Open) return (true, null);
         if (e == null) return (false, "Sign in with your employee account to take part.");
         var aud = RecordRules.Audience(r);
-        var branch = await org.BranchAsync(e.BranchId);
-        var isHeadOffice = branch is { IsActive: true } && string.IsNullOrEmpty(branch.RegionName);
-        bool ok = aud switch
-        {
-            "branches" => branch is { IsActive: true } && !string.IsNullOrEmpty(branch.RegionName),
-            "selbranches" => e.BranchId != null && RecordRules.BranchList(r).Contains(e.BranchId),
-            "regions" => branch?.RegionName is { Length: > 0 } rn && RecordRules.Regions(r).Contains(rn, StringComparer.OrdinalIgnoreCase),
-            "depts" => RecordRules.DeptList(r).Any(d => d == e.DepartmentName || d == e.DepartmentId),
-            "ho" => isHeadOffice,
-            "people" or "bms" or "rms" or "brms" => RecordRules.People(r).Any(p => p == e.EpfNo || p == e.Name),
-            _ => true
-        };
+        var ok = IsEligible(r, aud, e.EpfNo, e.Name, e.BranchId, e.DepartmentId, e.DepartmentName, await org.BranchAsync(e.BranchId));
         var who = aud switch { "branches" => "branch teams", "selbranches" => "selected branches", "regions" => "selected regions", "depts" => "selected departments", "ho" => "Head Office", "people" => "selected employees", "bms" => "selected branch managers", "rms" => "selected regional managers", "brms" => "selected branch and regional managers", _ => "" };
         return ok ? (true, null) : (false, $"This {(r.Kind == SubmissionKind.Event ? "event" : "competition")} is open to {who} only.");
     }
+
+    /// <summary>The ONE eligibility rule (upload validation and the Submission Progress dashboard both use it).</summary>
+    internal static bool IsEligible(GalleryRecord r, string aud, string epf, string name, string? branchId, string? deptId, string? deptName, RegionBranch? branch) => aud switch
+    {
+        "branches" => branch is { IsActive: true } && !string.IsNullOrEmpty(branch.RegionName),
+        "selbranches" => branchId != null && RecordRules.BranchList(r).Contains(branchId),
+        "regions" => branch?.RegionName is { Length: > 0 } rn && RecordRules.Regions(r).Contains(rn, StringComparer.OrdinalIgnoreCase),
+        "depts" => RecordRules.DeptList(r).Any(d => d == deptName || d == deptId),
+        "ho" => branch is { IsActive: true } && string.IsNullOrEmpty(branch.RegionName),
+        "people" or "bms" or "rms" or "brms" => RecordRules.People(r).Any(p => p == epf || p == name),
+        _ => true
+    };
 
     /* ---------------- limits ----------------
        The allowance belongs to a unit: an employee (all / selected employees), a branch, a region, a department, Head Office
@@ -230,17 +231,14 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
     public async Task<object> ModifyAsync(SubmissionKind kind, string recordId, string epf, long submissionId, string fileName, UploadPhoto photo, bool replace, CancellationToken ct)
     {
         if (!Safe(fileName)) throw new ApiException(404, "Photograph not found", "PHOTO_NOT_FOUND");
-        if (photo.Length <= 0 || photo.Length > images.Options.MaxUploadBytes) throw new ApiException(400, $"Each photograph must be smaller than {images.Options.MaxUploadBytes / 1024 / 1024} MB");
-        var info = await ImageProbe.ReadAsync(photo.Content, ct) ?? throw new ApiException(400, "Only JPG, PNG or WebP photographs can be uploaded");
-        if (info.Width < 1 || info.Height < 1 || info.Width > images.Options.MaxImageSide || info.Height > images.Options.MaxImageSide)
-            throw new ApiException(400, $"Photographs can be at most {images.Options.MaxImageSide} pixels on a side");
+        var info = images.CheckPhoto(await ImageProbe.ReadAsync(photo.Content, ct), photo.Length);
         var pre = await db.RecordAsync(kind, recordId, ct) ?? throw new ApiException(404, "Event or competition not found");
         // staged first (hidden names), so the current photograph stays untouched until the new one is validated and recorded
         string? main = null, thumb = null; Action? commit = null;
         try
         {
             main = await images.StageAsync(pre.PendingFolderPath, info.Extension, photo.Content, ct);
-            if (photo.Thumbnail != null && await ImageProbe.ReadAsync(photo.Thumbnail, ct) is { } ti) thumb = await images.StageAsync(pre.PendingFolderPath, ti.Extension, photo.Thumbnail, ct);
+            if (photo.Thumbnail != null && await ImageProbe.ReadAsync(photo.Thumbnail, ct) is { Extension: "jpg" } ti && ti.Width <= images.Options.MaxImageSide && ti.Height <= images.Options.MaxImageSide) thumb = await images.StageAsync(pre.PendingFolderPath, ti.Extension, photo.Thumbnail, ct);
             var result = await db.WriteAsync(async w =>
             {
                 var (rec, sub, from, img) = await OwnPhotoAsync(w, kind, recordId, epf, submissionId, fileName);
@@ -328,6 +326,7 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
     private async Task<object> UploadCoreAsync(SubmissionKind? kind, string recordId, Submitter who, IReadOnlyList<UploadPhoto> photos, CancellationToken ct, int? requested)
     {
         if (photos.Count == 0) throw new ApiException(400, "Choose at least one photograph");
+        if (photos.Count > images.Options.MaxPhotosPerRequest) throw new ApiException(400, $"At most {images.Options.MaxPhotosPerRequest} photographs per request.");
         var record = await db.RecordAsync(kind, recordId, ct) ?? throw new ApiException(404, "Event or competition not found");
         var emp = await EmployeeAsync(who.EpfNo);
         if (record.Kind != SubmissionKind.Open && emp == null && !(who.AdminOverride && (who.BranchId != null || who.DepartmentId != null)))
@@ -347,10 +346,7 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
         var checkedPhotos = new List<(UploadPhoto p, ImageProbe.Info info)>();
         foreach (var p in photos)
         {
-            if (p.Length <= 0 || p.Length > images.Options.MaxUploadBytes) throw new ApiException(400, $"Each photograph must be smaller than {images.Options.MaxUploadBytes / 1024 / 1024} MB");
-            var info = await ImageProbe.ReadAsync(p.Content, ct) ?? throw new ApiException(400, "Only JPG, PNG or WebP photographs can be uploaded");
-            if (info.Width < 1 || info.Height < 1 || info.Width > images.Options.MaxImageSide || info.Height > images.Options.MaxImageSide)
-                throw new ApiException(400, $"Photographs can be at most {images.Options.MaxImageSide} pixels on a side");
+            var info = images.CheckPhoto(await ImageProbe.ReadAsync(p.Content, ct), p.Length);
             checkedPhotos.Add((p, info));
         }
         var cats = RecordRules.ActiveCategories(record);
@@ -362,9 +358,18 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
                 throw new ApiException(400, $"{cat.Name} is for ages {cat.AgeMin}–{cat.AgeMax}.");
         }
 
-        var saved = new List<string>();
+        // the files are written BEFORE the unit of work (hidden staged names), so no database connection or row lock is held
+        // during disk I/O; inside it they are only renamed (fast) and the rows saved
+        var saved = new List<string>(); var staged = new List<(string main, string? thumb)>();
         try
         {
+            foreach (var (p, info) in checkedPhotos)
+            {
+                var main = await images.StageAsync(record.PendingFolderPath, info.Extension, p.Content, ct);
+                string? thumb = null;
+                if (p.Thumbnail != null && await ImageProbe.ReadAsync(p.Thumbnail, ct) is { Extension: "jpg" } ti && ti.Width <= images.Options.MaxImageSide && ti.Height <= images.Options.MaxImageSide) thumb = await images.StageAsync(record.PendingFolderPath, ti.Extension, p.Thumbnail, ct);
+                staged.Add((main, thumb));
+            }
             return await db.WriteAsync(async w =>
             {
                 var rec = await w.RecordAsync(record.Kind, record.Id) ?? throw new ApiException(404, "Event or competition not found");
@@ -397,16 +402,17 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
                         ParticipantDetailsJson = who.ParticipantDetails ?? new JsonObject(), SubmittedAt = now, UpdatedAt = now },
                     _ => new EventSubmission { SubmissionId = id, EventId = rec.Id, EpfNo = emp?.EpfNo, BranchId = who.BranchId ?? emp?.BranchId, DepartmentId = who.DepartmentId ?? emp?.DepartmentId, SubmittedAt = now, UpdatedAt = now }
                 };
+                if (rec.PendingFolderPath != record.PendingFolderPath) throw new ApiException(409, "The event or competition has changed — please try again");
                 var seq = 1;
-                foreach (var (p, info) in checkedPhotos)
+                foreach (var ((p, info), (main, thumb)) in checkedPhotos.Zip(staged))
                 {
                     string file;
                     do file = $"{id}_{seq++:000}.{info.Extension}"; while (images.Exists(rec.PendingFolderPath + "/" + file));
-                    await images.SaveAsync(rec.PendingFolderPath, file, p.Content, ct);
+                    images.Place(main, rec.PendingFolderPath, file);
                     saved.Add(rec.PendingFolderPath + "/" + file);
-                    if (p.Thumbnail != null && await ImageProbe.ReadAsync(p.Thumbnail, ct) != null)
+                    if (thumb != null)
                     {
-                        await images.SaveAsync(rec.PendingFolderPath, ImageStorage.Thumb(file), p.Thumbnail, ct);
+                        images.Place(thumb, rec.PendingFolderPath, ImageStorage.Thumb(file));
                         saved.Add(rec.PendingFolderPath + "/" + ImageStorage.Thumb(file));
                     }
                     sub.PendingImagesJson.Add(new SubmissionImage
@@ -440,6 +446,10 @@ public sealed class SubmissionService(IGalleryData db, ImageStorage images, Orga
         {
             foreach (var f in saved) images.DeleteIfExists(f);    // nothing recorded → no orphan files
             throw;
+        }
+        finally
+        {
+            foreach (var (main, thumb) in staged) { images.DeleteIfExists(main); if (thumb != null) images.DeleteIfExists(thumb); }   // only left over when not placed
         }
     }
 }

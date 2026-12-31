@@ -1,0 +1,569 @@
+[
+  {
+    "submission_id": 3001,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 1",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "kd-paint.jpg",
+        "category_id": "a2",
+        "caption": "Stop, Look, Listen",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3002,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 2",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "fa-2.jpg",
+        "category_id": "a1",
+        "caption": "Safe Crossing",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3003,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 3",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "fa-3.jpg",
+        "category_id": "a1",
+        "caption": "Helmet Hero",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3004,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 4",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "ny-games.jpg",
+        "category_id": "a1",
+        "caption": "Zebra Friends",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3005,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 5",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "sp-relay1.jpg",
+        "category_id": "a1",
+        "caption": "Walk on the Left",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3006,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 6",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "fa-1.jpg",
+        "category_id": "a2",
+        "caption": "The Careful Driver",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3007,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 7",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "sp-relay2.jpg",
+        "category_id": "a2",
+        "caption": "School Bus Morning",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3008,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 8",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-3.jpg",
+        "category_id": "a2",
+        "caption": "Green Means Go",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3009,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 9",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "ny-pot.jpg",
+        "category_id": "a3",
+        "caption": "Signals of Life",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3010,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 10",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-1.jpg",
+        "category_id": "a3",
+        "caption": "Rainy Road",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3011,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 11",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "sp-tug.jpg",
+        "category_id": "a3",
+        "caption": "Seat Belts Save",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3012,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 12",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "vs-workshop.jpg",
+        "category_id": "a3",
+        "caption": "Lights at Night",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3013,
+    "competition_id": "road-safety-art-2026",
+    "participant_name": "Participant 13",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-2.jpg",
+        "category_id": "a3",
+        "caption": "Road Rules Town",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3014,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 14",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "aw-selfie.jpg",
+        "caption": "Inspiring Leader",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3015,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 15",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "aw-trophy-selfie.jpg",
+        "caption": "Community Champion",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3016,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 16",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {
+      "entrant_type": "team",
+      "members": "Sample members"
+    },
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "an-team.jpg",
+        "caption": "Team Spirit",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3017,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 17",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "aw-bluegold.jpg",
+        "caption": "Creative Voice",
+        "width": 1100,
+        "height": 618
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3018,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 18",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "aw-group-certs.jpg",
+        "caption": "Rising Star",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3019,
+    "competition_id": "womens-day-2026",
+    "participant_name": "Participant 19",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "aw-crystal.jpg",
+        "caption": "Lifetime of Service",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3020,
+    "competition_id": "womens-day-2026",
+    "participant_name": null,
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "an-winners.jpg",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3021,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 21",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-2.jpg",
+        "category_id": "l2",
+        "caption": "Roots of Tomorrow",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3022,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 22",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "ny-tug3.jpg",
+        "category_id": "l1",
+        "caption": "Strength in Unity",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3023,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 23",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-1.jpg",
+        "category_id": "l2",
+        "caption": "Planting Hope",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3024,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 24",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "sp-relay1.jpg",
+        "category_id": "l1",
+        "caption": "The Handover",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3025,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 25",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "vs-workshop.jpg",
+        "category_id": "l1",
+        "caption": "Hands of Light",
+        "width": 1100,
+        "height": 619
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  },
+  {
+    "submission_id": 3026,
+    "competition_id": "island-lens-2025",
+    "participant_name": "Participant 26",
+    "mobile_no": null,
+    "email": null,
+    "participant_details_json": {},
+    "pending_images_json": [],
+    "approved_images_json": [
+      {
+        "file_name": "tr-3.jpg",
+        "category_id": "l2",
+        "caption": "Green Circle",
+        "width": 1100,
+        "height": 825
+      }
+    ],
+    "rejected_images_json": [],
+    "submitted_at": null,
+    "updated_at": null,
+    "is_admin_upload": false
+  }
+]

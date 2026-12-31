@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { booting, dismissBoot } from './boot.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { legacyTarget } from './routes/legacy.js';
-import { BrandLoader, LoadingMark, RouteLoadingIndicator } from './components/Loading.jsx';
+import { LoadingMark, RouteLoadingIndicator } from './components/Loading.jsx';
 
 /* Four sections, each loaded on demand with only its own styles (as the four static pages were):
    public website (/), admin portal (/admin/*), employee portal (/employee/*), open competition submissions (/submit/*).
@@ -13,10 +14,15 @@ const PortalApp = lazy(() => import('./portal/PortalApp.jsx'));
 const SubmitApp = lazy(() => import('./submit/SubmitApp.jsx'));
 const GuideApp = lazy(() => import('./guide/GuideApp.jsx'));   // /employee-guide — public employee training guide
 
-/* first visit: the branded loader while the section's code arrives; later section switches: the thin top line only */
-let firstSection = true;
-function SectionFallback() { const first = firstSection; return first ? <BrandLoader /> : <><LoadingMark /><RouteLoadingIndicator /></>; }
-const Ready = ({ children }) => { firstSection = false; return children; };
+/* while the branded loading screen (#boot, index.html / boot.js) is up nothing else is shown; later section switches: the thin
+   top line only. Every page except the homepage removes the branded screen as soon as it has rendered (the homepage waits for
+   its first slide — HomePage.jsx). */
+function SectionFallback() { return booting() ? <LoadingMark /> : <><LoadingMark /><RouteLoadingIndicator /></>; }
+function Ready({ children }) {
+  const { pathname } = useLocation();
+  useEffect(() => { if (pathname !== '/') dismissBoot(); }, [pathname]);
+  return children;
+}
 
 export default function App() {
   const location = useLocation();

@@ -25,6 +25,10 @@ const mem = {};
 export const decideOne = (r, i, decision, reason) => api.post('/api/reviews/decision', { kind: kindOf(r), record_id: r.id, submission_id: i.submissionId, file_name: i.file,
   decision, reason: reason || null, expect_status: i.status.toLowerCase(), expect_level: i.status === 'Pending' ? i.level : null });
 
+/* "who" filter (from Submission Progress): "<kind>:<id>|<label>" — branch / department / employee EPF / region / open participant */
+const whoOk = (w, i) => { if (!w) return true; const [k, id = ''] = w.split('|')[0].split(/:(.*)/s);
+  return k === 'branch' ? i.branchId === id : k === 'dept' ? String(i.deptId ?? '') === id : k === 'emp' ? i.empId === id : k === 'region' ? i.region === id
+    : k === 'participant' ? (i.by || '').trim().toLowerCase() === id.trim().toLowerCase() : true; };
 export default function Review({ recs, scope, single, anon, embed, q = {}, onChange, extra, startKey, startSignal }) {
   const { can } = useAuth(); const { toast, confirm } = useUi();
   const comp = recs.every(r => r.kind === 'competition'), evOnly = recs.every(r => r.kind === 'event');
@@ -34,13 +38,15 @@ export default function Review({ recs, scope, single, anon, embed, q = {}, onCha
   const [view, setView] = useState(LS.get('slic.admin.reviewView') || 'grid'), [fpc, setFpc] = useState(LS.get('slic.admin.fpCollapsed') === '1'), [sheet, setSheet] = useState(false);
   const [sel, setSel] = useState(new Set()), [fs, setFs] = useState(null), [stay] = useState(new Set());
   const canRev = r => can(r.kind === 'competition' ? 'judge' : 'review') && !r.archived;
-  useEffect(() => { if (q.status) setF({ status: q.status }); if (q.rec) setF({ rec: q.rec }); }, [q.status, q.rec]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (q.status) setF({ status: q.status }); if (q.rec) setF({ rec: q.rec }); }, [q.status, q.rec]);
+  useEffect(() => { if (q.who) setF({ who: q.who, status: 'All' }); }, [q.who, q.v]);   // Submission Progress → "View photographs"   // eslint-disable-line react-hooks/exhaustive-deps
 
   const all = useMemo(() => recs.filter(r => !r.archived || single).flatMap(r => r.items.map((i, n) => ({ r, i, n, k: r.kind + ':' + r.id + ':' + i.id }))), [recs, single]);
   const statusOk = (r, i, s) => s === 'All' || (s === 'Published' ? i.status === 'Approved' && r.pub === 'Published' : i.status === s);
   const pass = (x, ignoreStatus) => { const { r, i, k } = x;
     return (ignoreStatus || statusOk(r, i, F.status) || stay.has(k)) && (!F.type || kindOf(r) === F.type) && (!F.rec || r.kind + ':' + r.id === F.rec)
       && (!F.grp || i.region === F.grp) && (!F.branch || i.branch === F.branch) && (!F.dept || i.dept === F.dept) && (!F.cat || i.cat === F.cat) && (!F.date || i.date >= F.date)
+      && whoOk(F.who, i)
       && (!F.text || (anon ? `${ref(i)} ${catName(r, i.cat)}` : `${i.by} ${i.desc} ${i.branch} ${ref(i)} ${r.name}`).toLowerCase().includes(F.text.toLowerCase())); };
   const SORT = { new: (a, b) => (b.i.date || '').localeCompare(a.i.date || '') || a.n - b.n, old: (a, b) => (a.i.date || '').localeCompare(b.i.date || '') || a.n - b.n,
     by: (a, b) => (a.i.by || '').localeCompare(b.i.by || '') || a.n - b.n, branch: (a, b) => (a.i.branch || '').localeCompare(b.i.branch || '') || a.n - b.n, ref: (a, b) => ref(a.i).localeCompare(ref(b.i)) };
@@ -49,8 +55,8 @@ export default function Review({ recs, scope, single, anon, embed, q = {}, onCha
   const uniq = a => [...new Set(a.filter(Boolean))].sort();
   const r0 = recs[0], cats = single ? (r0.categories || []).filter(c => !c.archived || ctx.some(x => x.i.cat === c.id)) : [];
   const groups = uniq(ctx.map(x => x.i.region)), brs = uniq(ctx.filter(x => !F.grp || x.i.region === F.grp).map(x => x.i.branch)), depts = uniq(ctx.map(x => x.i.dept));
-  const FKEYS = ['text', 'type', 'rec', 'cat', 'grp', 'branch', 'dept', 'date'], active = FKEYS.filter(k => F[k]);
-  const CHIP = { text: v => `“${v}”`, rec: v => recs.find(r => r.kind + ':' + r.id === v)?.name, type: v => TYPE_N[v], cat: v => catName(r0, v), date: v => 'From ' + fmt(v) };
+  const FKEYS = ['text', 'type', 'rec', 'cat', 'grp', 'branch', 'dept', 'date', 'who'], active = FKEYS.filter(k => F[k]);
+  const CHIP = { who: v => v.split('|')[1] || 'Selected participant', text: v => `“${v}”`, rec: v => recs.find(r => r.kind + ':' + r.id === v)?.name, type: v => TYPE_N[v], cat: v => catName(r0, v), date: v => 'From ' + fmt(v) };
   const caption = ({ r, i }) => anon ? `${ref(i)}${i.cat ? ' · ' + catName(r, i.cat) : ''}` : `${i.by}${i.branch ? ' · ' + i.branch : ''}${comp && i.cat ? ' · ' + catName(r, i.cat) : ''}`;
 
   /* single + bulk decisions share one path; anything not done is reported */

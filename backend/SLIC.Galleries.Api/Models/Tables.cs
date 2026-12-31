@@ -99,6 +99,8 @@ public abstract class GalleryRecord : Row
     [JsonPropertyName("created_at"), JsonPropertyOrder(210)] public string? CreatedAt { get; set; }
     [JsonPropertyName("updated_by"), JsonPropertyOrder(220)] public string? UpdatedBy { get; set; }
     [JsonPropertyName("updated_at"), JsonPropertyOrder(230)] public string? UpdatedAt { get; set; }
+    /// <summary>Public cache revision (Oracle column; incremented when the published content of this record changes). Not written to the JSON files.</summary>
+    [JsonPropertyName("publication_version"), JsonPropertyOrder(240), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int PublicationVersion { get; set; }
 
     [JsonIgnore] public abstract string Id { get; }
     [JsonIgnore] public abstract string Name { get; }
@@ -269,12 +271,16 @@ public sealed class GallerySetting : Row
 public static class SettingKeys
 {
     public const string ShowCategoryFilter = "showCategoryFilter", ShowDepartmentFilter = "showDepartmentFilter", EmployeeDetailsApiKey = "employeDetailsApiKey";
+    /// <summary>Public Gallery Settings: the Branch Explorer, and whether the main Gallery also shows published competitions' approved photographs.</summary>
+    public const string ShowBranchExplorer = "showBranchExplorer", IncludeInternalInGallery = "includeInternalCompetitionsInGallery", IncludeOpenInGallery = "includeOpenCompetitionsInGallery";
+    /// <summary>Value of a true/false setting that was never saved (keeps the website as it was).</summary>
+    public static bool DefaultOf(string key) => key is not (IncludeInternalInGallery or IncludeOpenInGallery);
     /// <summary>Settings only a Super Administrator may see or change (API credentials). Never sent to the public site.</summary>
     public static readonly string[] SuperAdminOnly = { EmployeeDetailsApiKey };
-    public static readonly string[] Booleans = { ShowCategoryFilter, ShowDepartmentFilter };
-    public static readonly string[] All = { ShowCategoryFilter, ShowDepartmentFilter, EmployeeDetailsApiKey };
-    public static bool Bool(IEnumerable<GallerySetting> s, string key, bool fallback = true) =>
-        s.FirstOrDefault(x => x.SettingKey == key)?.SettingValue is { } v ? !string.Equals(v, "false", StringComparison.OrdinalIgnoreCase) : fallback;
+    public static readonly string[] Booleans = { ShowCategoryFilter, ShowDepartmentFilter, ShowBranchExplorer, IncludeInternalInGallery, IncludeOpenInGallery };
+    public static readonly string[] All = { ShowCategoryFilter, ShowDepartmentFilter, ShowBranchExplorer, IncludeInternalInGallery, IncludeOpenInGallery, EmployeeDetailsApiKey };
+    public static bool Bool(IEnumerable<GallerySetting> s, string key, bool? fallback = null) =>
+        s.FirstOrDefault(x => x.SettingKey == key)?.SettingValue is { } v ? !string.Equals(v, "false", StringComparison.OrdinalIgnoreCase) : fallback ?? DefaultOf(key);
 }
 
 public sealed class SliderImage : Row
@@ -297,6 +303,8 @@ public sealed class WebsiteContent : Row
     [JsonPropertyName("appearance_settings_json")] public JsonObject AppearanceSettingsJson { get; set; } = new();
     [JsonPropertyName("updated_by")] public string? UpdatedBy { get; set; }
     [JsonPropertyName("updated_at")] public string? UpdatedAt { get; set; }
+    /// <summary>Public cache revision (Oracle column; incremented when the published page content changes). Not written to the JSON files.</summary>
+    [JsonPropertyName("publication_version"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int PublicationVersion { get; set; }
 }
 
 public enum PhotoStatus { Pending, Approved, Rejected }

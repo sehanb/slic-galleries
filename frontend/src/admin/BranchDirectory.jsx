@@ -28,7 +28,7 @@ export default function BranchDirectory() {
   const L = (d?.branches || []).filter(b => (!q || `${b.branch_name} ${(b.branch_aliases || []).join(' ')} ${b.branch_code} ${b.branch_manager?.epf_no || ''} ${b.regional_manager?.epf_no || ''} ${b.branch_manager?.name || ''} ${b.regional_manager?.name || ''}`.toLowerCase().includes(q.toLowerCase()))
     && (!reg || b.region_name === reg) && (!mf || (mf === 'missing' ? !b.head_office && (!b.branch_manager || !b.regional_manager) : mf === 'assigned' ? b.branch_manager && b.regional_manager : mf === 'unregistered' ? [b.branch_manager, b.regional_manager].some(m => m && !m.registered) : true)));
   const pages = Math.max(1, Math.ceil(L.length / size)), p = Math.min(page, pages), shown = L.slice((p - 1) * size, p * size);
-  const Mgr = ({ m }) => !m ? <span className="bd-na">Not assigned</span> : <span className="bd-m"><b>{m.name || m.epf_no}</b><small>EPF {m.epf_no}{!m.registered && <em title="Not registered in the employee table yet"> · not registered</em>}</small></span>;
+  const Mgr = ({ m, vacant }) => !m ? <span className="bd-na">{vacant ? 'Vacant' : 'Not assigned'}</span> : <span className="bd-m"><b>{m.name || 'Awaiting registration'}</b><small>EPF {m.epf_no}{!m.registered && <em title="Not registered in the employee table yet"> · not registered</em>}</small></span>;
   return <section className="a-card bd">
     <header className="au-head"><span className="au-hi"><Ic n="globe" s={20} /></span><span className="au-ht"><h2>Branches &amp; Regions</h2><small>Personal Lines branch directory and managers · maintained in the corporate database</small></span>
       <button type="button" className={'a-btn' + (busy ? ' busy' : '')} disabled={busy} onClick={sync}><Ic n="cloud" s={16} />{busy ? 'Synchronising…' : 'Sync Branches'}</button></header>
@@ -45,7 +45,7 @@ export default function BranchDirectory() {
       {!d ? <p className="au-none">Loading…</p> : shown.map(b => <div key={b.branch_id} className="bd-row" role="row">
         <span role="cell" className="bd-code">{b.branch_code}</span><span role="cell" className="bd-name"><b>{b.branch_name}</b>{b.head_office && <em className="bd-ho">Head Office · kept locally</em>}
           {!b.head_office && <span className="bd-al">{(b.branch_aliases || []).map(a => <em key={a}>{a}</em>)}<button type="button" className="a-link" onClick={() => editAliases(b)}>{(b.branch_aliases || []).length ? 'Edit' : '+ Alternative name'}</button></span>}</span>
-        <span role="cell" className="bd-reg">{b.region_name || '—'}</span><span role="cell" data-l="Branch manager"><Mgr m={b.branch_manager} /></span><span role="cell" data-l="Regional manager"><Mgr m={b.regional_manager} /></span></div>)}
+        <span role="cell" className="bd-reg">{b.region_name || '—'}</span><span role="cell" data-l="Branch manager"><Mgr m={b.branch_manager} vacant={!b.head_office} /></span><span role="cell" data-l="Regional manager"><Mgr m={b.regional_manager} /></span></div>)}
       {d && !shown.length && <p className="au-none">No branches match.</p>}</div>
     {L.length > 0 && <footer className="au-pg"><span>{(p - 1) * size + 1}–{Math.min(L.length, p * size)} of {L.length}</span>
       <label className="au-f inline"><span>Per page</span><select value={size} onChange={e => { setSize(+e.target.value); setPage(1); }}>{SIZES.map(n => <option key={n}>{n}</option>)}</select></label>
@@ -56,7 +56,8 @@ export default function BranchDirectory() {
       <div className="us-db"><dl className="bd-sum">{[['Branches retrieved', res.branches_retrieved], ['New branches', res.new_branches], ['Updated branches', res.updated_branches], ['Unchanged branches', res.unchanged_branches],
           ['Branch manager changes', res.branch_manager_changes], ['Regional manager changes', res.regional_manager_changes], ['Missing branch managers', res.missing_branch_managers], ['Missing regional managers', res.missing_regional_managers]]
           .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {(res.conflicts?.length > 0 || res.missing_from_source?.length > 0 || res.invalid_rows > 0) && <div className="bd-att"><h4>Needs attention</h4>
+        {(res.conflicts?.length > 0 || res.missing_from_source?.length > 0 || res.invalid_rows > 0 || res.manager_assignment_conflicts?.length > 0) && <div className="bd-att"><h4>Needs attention</h4>
+          {res.manager_assignment_conflicts?.length > 0 && <p><b>Manager assignments retained:</b> {res.manager_assignment_conflicts.length} source rows differ from the approved manager list ({[...new Set(res.manager_assignment_conflicts.map(x => x.branch_code))].join(', ')}).</p>}
           {res.conflicts?.length > 0 && <p><b>Conflicting rows for branch code{res.conflicts.length === 1 ? '' : 's'}:</b> {res.conflicts.join(', ')} — left unchanged.</p>}
           {res.missing_from_source?.length > 0 && <p><b>{res.missing_from_source.length} branch{res.missing_from_source.length === 1 ? '' : 'es'} not returned by the source</b> (kept, not deleted): {res.missing_from_source.slice(0, 12).map(m => `${m.branch_name} (${m.branch_code})`).join(', ')}{res.missing_from_source.length > 12 ? '…' : ''}</p>}
           {res.invalid_rows > 0 && <p><b>{res.invalid_rows} row{res.invalid_rows === 1 ? '' : 's'}</b> without a branch code or name were skipped.</p>}</div>}</div>

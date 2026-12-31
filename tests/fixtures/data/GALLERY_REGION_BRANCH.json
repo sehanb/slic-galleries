@@ -1,0 +1,2162 @@
+[
+  {
+    "branch_id": "BR001",
+    "branch_code": "HO",
+    "branch_name": "Head Office",
+    "region_name": null,
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.923,
+      79.8535
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR057",
+    "branch_code": "172",
+    "branch_name": "Digana",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X094",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.295,
+      80.734
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR051",
+    "branch_code": "86",
+    "branch_name": "Gampola",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X095",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.131,
+      80.5657
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR143",
+    "branch_code": "173",
+    "branch_name": "Kandy City Branch",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X114",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.2936,
+      80.635
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR144",
+    "branch_code": "16",
+    "branch_name": "Kandy Main Branch",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X113",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.2906,
+      80.6337
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR055",
+    "branch_code": "414",
+    "branch_name": "Katugasthota",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X087",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      80.6167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR129",
+    "branch_code": "17",
+    "branch_name": "Kegalle",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X064",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.2508,
+      80.3464
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR048",
+    "branch_code": "35",
+    "branch_name": "Matale",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X093",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.4675,
+      80.6234
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR136",
+    "branch_code": "76",
+    "branch_name": "Mawanella",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X083",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.25,
+      80.45
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR052",
+    "branch_code": "69",
+    "branch_name": "Nawalapitiya",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X091",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.0458,
+      80.5331
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR145",
+    "branch_code": "171",
+    "branch_name": "Pilimathalawa",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X092",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.2647,
+      80.544
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR146",
+    "branch_code": "88",
+    "branch_name": "Rikillagaskada",
+    "region_name": "Central",
+    "branch_manager": "SAMPLE-X041",
+    "regional_manager": "SAMPLE-X122",
+    "branch_aliases": null,
+    "location": [
+      7.145,
+      80.78
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR091",
+    "branch_code": "343",
+    "branch_name": "Akkaraipattu",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X063",
+    "regional_manager": "SAMPLE-X121",
+    "branch_aliases": null,
+    "location": [
+      7.2167,
+      81.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR089",
+    "branch_code": "48",
+    "branch_name": "Ampara",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X090",
+    "regional_manager": "SAMPLE-X129",
+    "branch_aliases": null,
+    "location": [
+      7.297,
+      81.6829
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR088",
+    "branch_code": "22",
+    "branch_name": "Batticaloa",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X040",
+    "regional_manager": "SAMPLE-X121",
+    "branch_aliases": null,
+    "location": [
+      7.7102,
+      81.6924
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR090",
+    "branch_code": "49",
+    "branch_name": "Kalmunai",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X082",
+    "regional_manager": "SAMPLE-X121",
+    "branch_aliases": null,
+    "location": [
+      7.4167,
+      81.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR092",
+    "branch_code": "161",
+    "branch_name": "Kanthale",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X130",
+    "regional_manager": "SAMPLE-X121",
+    "branch_aliases": null,
+    "location": [
+      8.354,
+      80.964
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR147",
+    "branch_code": "228",
+    "branch_name": "Samanthurai",
+    "region_name": "Eastern",
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      7.373,
+      81.832
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR087",
+    "branch_code": "36",
+    "branch_name": "Trincomalee",
+    "region_name": "Eastern",
+    "branch_manager": "SAMPLE-X089",
+    "regional_manager": "SAMPLE-X121",
+    "branch_aliases": null,
+    "location": [
+      8.5874,
+      81.2152
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR110",
+    "branch_code": "18",
+    "branch_name": "Anuradhapura",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X062",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.3114,
+      80.4037
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR148",
+    "branch_code": "407",
+    "branch_name": "Aralaganvila",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X131",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      7.781,
+      81.172
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR149",
+    "branch_code": "406",
+    "branch_name": "Bakamoona",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X132",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      7.786,
+      80.816
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR150",
+    "branch_code": "186",
+    "branch_name": "Dehiattakandiya",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X039",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      7.689,
+      81.048
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR116",
+    "branch_code": "37",
+    "branch_name": "Hingurakgoda",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X061",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.05,
+      80.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR151",
+    "branch_code": "203",
+    "branch_name": "Horowpathana Branch",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X112",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.544,
+      80.874
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR152",
+    "branch_code": "96",
+    "branch_name": "Kaduruwela",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X081",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      7.935,
+      81.013
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR112",
+    "branch_code": "91",
+    "branch_name": "Kekirawa",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X133",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.0333,
+      80.6
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR113",
+    "branch_code": "427",
+    "branch_name": "Medawachchiya",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X088",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.5333,
+      80.4667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR153",
+    "branch_code": "408",
+    "branch_name": "Padawi Parakramapura",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X134",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.76,
+      80.78
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR114",
+    "branch_code": "123",
+    "branch_name": "Tambuttegama",
+    "region_name": "North Central",
+    "branch_manager": "SAMPLE-X135",
+    "regional_manager": "SAMPLE-X120",
+    "branch_aliases": null,
+    "location": [
+      8.164,
+      80.297
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR154",
+    "branch_code": "191",
+    "branch_name": "Chankani",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X136",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.657,
+      79.963
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR080",
+    "branch_code": "355",
+    "branch_name": "Chavakachcheri",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X018",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.661,
+      80.159
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR079",
+    "branch_code": "23",
+    "branch_name": "Jaffna",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X080",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.6615,
+      80.0255
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR082",
+    "branch_code": "362",
+    "branch_name": "Kilinochchi",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X017",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.3833,
+      80.4
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR083",
+    "branch_code": "187",
+    "branch_name": "Mannar",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X038",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      8.9814,
+      79.9037
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR085",
+    "branch_code": "188",
+    "branch_name": "Mullaitivu",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X137",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.2667,
+      80.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR086",
+    "branch_code": "101",
+    "branch_name": "Nelliadi",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X060",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      9.807,
+      80.207
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR084",
+    "branch_code": "24",
+    "branch_name": "Vavunia",
+    "region_name": "Northern",
+    "branch_manager": "SAMPLE-X138",
+    "regional_manager": "SAMPLE-X119",
+    "branch_aliases": null,
+    "location": [
+      8.7514,
+      80.4971
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR003",
+    "branch_code": "51",
+    "branch_name": "Awissawella",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X079",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.9515,
+      80.2111
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR130",
+    "branch_code": "93",
+    "branch_name": "Balangoda",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X016",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.65,
+      80.6833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR133",
+    "branch_code": "110",
+    "branch_name": "Eheliyagoda",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X059",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.85,
+      80.2667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR131",
+    "branch_code": "75",
+    "branch_name": "Embilipitiya",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X037",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.3431,
+      80.8492
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR135",
+    "branch_code": "94",
+    "branch_name": "Kahawatta",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X015",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.586,
+      80.565
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR141",
+    "branch_code": "109",
+    "branch_name": "Kalawana",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X036",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.5667,
+      80.4167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR155",
+    "branch_code": "411",
+    "branch_name": "Pallebedda",
+    "region_name": "Rathnapura",
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.533,
+      80.648
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR128",
+    "branch_code": "13",
+    "branch_name": "Ratnapura",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X078",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      6.6828,
+      80.3992
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR138",
+    "branch_code": "416",
+    "branch_name": "Ruwanwella",
+    "region_name": "Rathnapura",
+    "branch_manager": "SAMPLE-X058",
+    "regional_manager": "SAMPLE-X101",
+    "branch_aliases": null,
+    "location": [
+      7.0667,
+      80.2333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR002",
+    "branch_code": "95",
+    "branch_name": "Aluthgama",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X035",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.4333,
+      80
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR066",
+    "branch_code": "30",
+    "branch_name": "Ambalangoda",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X077",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.2372,
+      80.0542
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR069",
+    "branch_code": "151",
+    "branch_name": "Baddegama",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X057",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.1833,
+      80.2
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR005",
+    "branch_code": "121",
+    "branch_name": "Bandaragama",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X034",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.714,
+      79.988
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR067",
+    "branch_code": "77",
+    "branch_name": "Elpitiya",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X014",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.2833,
+      80.1667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR063",
+    "branch_code": "14",
+    "branch_name": "Galle",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X076",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.0329,
+      80.2168
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR015",
+    "branch_code": "67",
+    "branch_name": "Horana",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X013",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.7158,
+      80.0636
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR020",
+    "branch_code": "12",
+    "branch_name": "Kalutara",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X074",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.5854,
+      79.9607
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR030",
+    "branch_code": "84",
+    "branch_name": "Mathugama",
+    "region_name": "Southern 1",
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.522,
+      80.114
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR156",
+    "branch_code": "413",
+    "branch_name": "Neluwa",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X075",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.383,
+      80.367
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR038",
+    "branch_code": "83",
+    "branch_name": "Panadura",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X056",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.7122,
+      79.9026
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR157",
+    "branch_code": "74",
+    "branch_name": "Talgaswela",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X139",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.239,
+      80.22
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR158",
+    "branch_code": "78",
+    "branch_name": "Udugama",
+    "region_name": "Southern 1",
+    "branch_manager": "SAMPLE-X073",
+    "regional_manager": "SAMPLE-X118",
+    "branch_aliases": null,
+    "location": [
+      6.218,
+      80.337
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR071",
+    "branch_code": "85",
+    "branch_name": "Akuressa",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X072",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      6.0833,
+      80.4833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR074",
+    "branch_code": "33",
+    "branch_name": "Deniyaya",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X071",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      6.3333,
+      80.5667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR073",
+    "branch_code": "90",
+    "branch_name": "Dikwella",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X012",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      5.9667,
+      80.6667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR159",
+    "branch_code": "189",
+    "branch_name": "Hakmana Branch",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X140",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      6.08,
+      80.658
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR160",
+    "branch_code": "117",
+    "branch_name": "Kamburupitiya",
+    "region_name": "Southern 2",
+    "branch_manager": null,
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      6.075,
+      80.564
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR064",
+    "branch_code": "15",
+    "branch_name": "Matara",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X011",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      5.9549,
+      80.555
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR072",
+    "branch_code": "89",
+    "branch_name": "Weligama",
+    "region_name": "Southern 2",
+    "branch_manager": "SAMPLE-X055",
+    "regional_manager": "SAMPLE-X117",
+    "branch_aliases": null,
+    "location": [
+      5.9756,
+      80.4297
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR077",
+    "branch_code": "31",
+    "branch_name": "Ambalantota",
+    "region_name": "Southern 3",
+    "branch_manager": "SAMPLE-X141",
+    "regional_manager": "SAMPLE-X116",
+    "branch_aliases": null,
+    "location": [
+      6.1167,
+      81.0167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR078",
+    "branch_code": "32",
+    "branch_name": "Beliatta",
+    "region_name": "Southern 3",
+    "branch_manager": "SAMPLE-X070",
+    "regional_manager": "SAMPLE-X116",
+    "branch_aliases": null,
+    "location": [
+      6.0167,
+      80.75
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR065",
+    "branch_code": "357",
+    "branch_name": "Hambantota",
+    "region_name": "Southern 3",
+    "branch_manager": "SAMPLE-X142",
+    "regional_manager": "SAMPLE-X116",
+    "branch_aliases": null,
+    "location": [
+      6.1241,
+      81.1185
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR075",
+    "branch_code": "127",
+    "branch_name": "Tangalle",
+    "region_name": "Southern 3",
+    "branch_manager": "SAMPLE-X086",
+    "regional_manager": "SAMPLE-X116",
+    "branch_aliases": null,
+    "location": [
+      6.0236,
+      80.7897
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR076",
+    "branch_code": "97",
+    "branch_name": "Tissamaharama",
+    "region_name": "Southern 3",
+    "branch_manager": "SAMPLE-X033",
+    "regional_manager": "SAMPLE-X116",
+    "branch_aliases": null,
+    "location": [
+      6.2836,
+      81.2903
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR011",
+    "branch_code": "66",
+    "branch_name": "Gampaha",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X010",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.0917,
+      79.9992
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR017",
+    "branch_code": "29",
+    "branch_name": "Ja Ela",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X144",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.0833,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR021",
+    "branch_code": "158",
+    "branch_name": "Kandana",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X069",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.05,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR161",
+    "branch_code": "184",
+    "branch_name": "Kochchikade",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X032",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.26,
+      79.858
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR104",
+    "branch_code": "43",
+    "branch_name": "Marawila",
+    "region_name": "Upper Western",
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      7.45,
+      79.8167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR031",
+    "branch_code": "122",
+    "branch_name": "Minuwangoda",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X067",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.1667,
+      79.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR034",
+    "branch_code": "19",
+    "branch_name": "Negombo",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X068",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.2083,
+      79.8358
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR035",
+    "branch_code": "34",
+    "branch_name": "Nittambuwa",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X054",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.1428,
+      80.0989
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR043",
+    "branch_code": "64",
+    "branch_name": "Veyangoda",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X053",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.1667,
+      80.0833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR100",
+    "branch_code": "62",
+    "branch_name": "Wennappuwa",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X052",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.3667,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR046",
+    "branch_code": "128",
+    "branch_name": "Yakkala",
+    "region_name": "Upper Western",
+    "branch_manager": "SAMPLE-X066",
+    "regional_manager": "SAMPLE-X143",
+    "branch_aliases": null,
+    "location": [
+      7.0833,
+      80.0333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR118",
+    "branch_code": "21",
+    "branch_name": "Badulla",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X051",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.9934,
+      81.055
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR119",
+    "branch_code": "70",
+    "branch_name": "Bandarawela",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X031",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.8292,
+      80.9947
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR126",
+    "branch_code": "136",
+    "branch_name": "Bibile",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X145",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      7.16,
+      81.224
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR053",
+    "branch_code": "87",
+    "branch_name": "Hatton",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X050",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.8917,
+      80.5958
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR122",
+    "branch_code": "38",
+    "branch_name": "Mahiyanganaya",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X030",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      81.0167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR120",
+    "branch_code": "47",
+    "branch_name": "Monaragala",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X065",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.8725,
+      81.351
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR049",
+    "branch_code": "45",
+    "branch_name": "Nuwara Eliya",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X009",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.9497,
+      80.7891
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR121",
+    "branch_code": "46",
+    "branch_name": "Welimada",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X085",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.9167,
+      80.9
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR124",
+    "branch_code": "73",
+    "branch_name": "Wellawaya",
+    "region_name": "Uva",
+    "branch_manager": "SAMPLE-X007",
+    "regional_manager": "SAMPLE-X115",
+    "branch_aliases": null,
+    "location": [
+      6.7381,
+      81.1025
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR108",
+    "branch_code": "68",
+    "branch_name": "Giriulla",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X008",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.3167,
+      80.1167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR097",
+    "branch_code": "41",
+    "branch_name": "Kuliyapitiya",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X029",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.4667,
+      80.05
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR162",
+    "branch_code": "138",
+    "branch_name": "Kurunegala City branch",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X147",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.487,
+      80.365
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR163",
+    "branch_code": "20",
+    "branch_name": "Kurunegala Main Branch",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X148",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.486,
+      80.362
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR164",
+    "branch_code": "102",
+    "branch_name": "Malsiripura",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X149",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.604,
+      80.435
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR109",
+    "branch_code": "415",
+    "branch_name": "Mawathagama",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X049",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.432,
+      80.443
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR102",
+    "branch_code": "108",
+    "branch_name": "Narammala",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X006",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.4167,
+      80.25
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR165",
+    "branch_code": "430",
+    "branch_name": "Polgahawela",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X048",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.333,
+      80.3
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR139",
+    "branch_code": "426",
+    "branch_name": "Rambukkana",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X047",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.324,
+      80.393
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR166",
+    "branch_code": "428",
+    "branch_name": "Rideegama",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X150",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.55,
+      80.49
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR137",
+    "branch_code": "60",
+    "branch_name": "Warakapola",
+    "region_name": "Wayamba 1",
+    "branch_manager": "SAMPLE-X028",
+    "regional_manager": "SAMPLE-X146",
+    "branch_aliases": null,
+    "location": [
+      7.2333,
+      80.2167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR167",
+    "branch_code": "44",
+    "branch_name": "Anamaduwa",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X046",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.881,
+      80.008
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR099",
+    "branch_code": "40",
+    "branch_name": "Chilaw",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X045",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.5756,
+      79.7951
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR050",
+    "branch_code": "63",
+    "branch_name": "Dambulla",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X027",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.8567,
+      80.6518
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR168",
+    "branch_code": "39",
+    "branch_name": "Galewela",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X026",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.759,
+      80.567
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR107",
+    "branch_code": "65",
+    "branch_name": "Galgamuwa",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X025",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.9833,
+      80.2833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR169",
+    "branch_code": "429",
+    "branch_name": "Maho",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X024",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.822,
+      80.278
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR101",
+    "branch_code": "50",
+    "branch_name": "Nikaweratiya",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X005",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.7167,
+      80.1167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR098",
+    "branch_code": "42",
+    "branch_name": "Puttalam",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X023",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      8.0362,
+      79.8283
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR106",
+    "branch_code": "82",
+    "branch_name": "Wariyapola",
+    "region_name": "Wayamba 2",
+    "branch_manager": "SAMPLE-X022",
+    "regional_manager": "SAMPLE-X127",
+    "branch_aliases": null,
+    "location": [
+      7.628,
+      80.24
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR006",
+    "branch_code": "28",
+    "branch_name": "Battaramulla",
+    "region_name": "Western 1",
+    "branch_manager": null,
+    "regional_manager": null,
+    "branch_aliases": null,
+    "location": [
+      6.8992,
+      79.9181
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-24T00:00:00+05:30"
+  },
+  {
+    "branch_id": "BR170",
+    "branch_code": "11",
+    "branch_name": "City Office",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X004",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.935,
+      79.847
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR009",
+    "branch_code": "165",
+    "branch_name": "Dehiwela",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X151",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.8508,
+      79.864
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR171",
+    "branch_code": "156",
+    "branch_name": "Kirulapane",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X152",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.878,
+      79.877
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR033",
+    "branch_code": "111",
+    "branch_name": "Moratuwa",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X044",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.7731,
+      79.8816
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR036",
+    "branch_code": "79",
+    "branch_name": "Nugegoda",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X021",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.8649,
+      79.8997
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR172",
+    "branch_code": "162",
+    "branch_name": "Pitakotte",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X003",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.878,
+      79.91
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR042",
+    "branch_code": "72",
+    "branch_name": "Ratmalana",
+    "region_name": "Western 1",
+    "branch_manager": "SAMPLE-X020",
+    "regional_manager": "SAMPLE-X126",
+    "branch_aliases": null,
+    "location": [
+      6.8167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR173",
+    "branch_code": "353",
+    "branch_name": "Colombo Metro 01",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X019",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.937,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR174",
+    "branch_code": "140",
+    "branch_name": "Colombo Metro 02",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X002",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.918,
+      79.856
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR175",
+    "branch_code": "141",
+    "branch_name": "Colombo Metro 03",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X043",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.906,
+      79.853
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR176",
+    "branch_code": "147",
+    "branch_name": "Colombo Metro 04",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X084",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.893,
+      79.856
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR177",
+    "branch_code": "350",
+    "branch_name": "Colombo Metro 06",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X001",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.874,
+      79.861
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR178",
+    "branch_code": "354",
+    "branch_name": "Colombo Metro 10",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X111",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.92,
+      79.865
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR179",
+    "branch_code": "170",
+    "branch_name": "Colombo Metro 11",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X042",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.95,
+      79.87
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR018",
+    "branch_code": "114",
+    "branch_name": "Kadawata",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X153",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      7.0167,
+      79.95
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR024",
+    "branch_code": "81",
+    "branch_name": "Kiribathgoda",
+    "region_name": "Western 2",
+    "branch_manager": "SAMPLE-X103",
+    "regional_manager": "SAMPLE-X125",
+    "branch_aliases": null,
+    "location": [
+      6.9833,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR180",
+    "branch_code": "412",
+    "branch_name": "Athurugiriya",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X110",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.876,
+      79.99
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR014",
+    "branch_code": "98",
+    "branch_name": "Homagama",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X106",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.8667,
+      80
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR016",
+    "branch_code": "423",
+    "branch_name": "Ingiriya",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X102",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.744,
+      80.152
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR019",
+    "branch_code": "27",
+    "branch_name": "Kaduwela",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X109",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.9333,
+      79.9833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR026",
+    "branch_code": "424",
+    "branch_name": "Kottawa",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X105",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.8333,
+      79.9667
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR028",
+    "branch_code": "26",
+    "branch_name": "Maharagama",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X101",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.8458,
+      79.9269
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR029",
+    "branch_code": "154",
+    "branch_name": "Malabe",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X099",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.9,
+      79.9333
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR040",
+    "branch_code": "80",
+    "branch_name": "Piliyandala",
+    "region_name": "Western 3",
+    "branch_manager": "SAMPLE-X108",
+    "regional_manager": "SAMPLE-X124",
+    "branch_aliases": null,
+    "location": [
+      6.8,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR004",
+    "branch_code": "58",
+    "branch_name": "Bambalapitiya",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X098",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      6.8833,
+      79.8583
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR008",
+    "branch_code": "144",
+    "branch_name": "Borella Branch",
+    "region_name": "Western 4",
+    "branch_manager": null,
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      6.9167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR181",
+    "branch_code": "59",
+    "branch_name": "Kotahena",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X100",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      6.948,
+      79.862
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR182",
+    "branch_code": "422",
+    "branch_name": "Kotikawatta",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X107",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      6.93,
+      79.905
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR039",
+    "branch_code": "181",
+    "branch_name": "Pettah",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X104",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      6.9333,
+      79.85
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR041",
+    "branch_code": "405",
+    "branch_name": "Ragama",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X097",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      7.0333,
+      79.9167
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  },
+  {
+    "branch_id": "BR044",
+    "branch_code": "106",
+    "branch_name": "Wattala",
+    "region_name": "Western 4",
+    "branch_manager": "SAMPLE-X096",
+    "regional_manager": "SAMPLE-X123",
+    "branch_aliases": null,
+    "location": [
+      7.0167,
+      79.8833
+    ],
+    "is_active": true,
+    "updated_at": "2026-12-28T13:00:39+05:30"
+  }
+]

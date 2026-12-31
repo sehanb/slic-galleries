@@ -48,16 +48,22 @@ public sealed class AuthService
     private sealed record Captcha(int Answer, DateTime Expires);
     public sealed record DevIdentity(string Id, string Epf, string? Email, string? Mobile, string? PasswordHash);
 
-    public AuthService(IGalleryData db, IOptions<AuthOptions> opt, IOptions<DataStorageOptions> data, IWebHostEnvironment env, ILogger<AuthService> log,
-        IOptions<ApplicationSettings> app, IOptions<EmployeeAuthOptions> emp, EmployeeSyncService sync, AdAuthenticationService ad)
+    public AuthService(IGalleryData db, IOptions<AuthOptions> opt, IWebHostEnvironment env, ILogger<AuthService> log,
+        IOptions<ApplicationSettings> app, IOptions<EmployeeAuthOptions> emp, EmployeeSyncService sync, AdAuthenticationService ad, IOptions<OtpFeatureOptions> authn)
     {
+        OtpEnabled = authn.Value.EnableOtp;
         _db = db; _opt = opt.Value; _log = log; _app = app.Value; _emp = emp.Value; _sync = sync; _ad = ad;
         _devSignIn = (env.IsDevelopment() || env.IsEnvironment("Uat")) && _opt.DevelopmentSignIn;   // test identities: Development and UAT only
-        _devFile = Path.Combine(Paths.Resolve(env.ContentRootPath, data.Value.JsonDirectory), _opt.DevFile);
+        _devFile = Paths.Resolve(env.ContentRootPath, _opt.DevFile);
         if (_devSignIn) log.LogWarning("Development sign-in is ON (test identities from {File}). Never enable this in production.", _opt.DevFile);
     }
 
     public bool DevelopmentSignIn => _devSignIn;
+
+    /// <summary>Authentication:EnableOtp. While false every one-time-code path (request, resend, verify, CAPTCHA, open competition
+    /// entry) answers 404 before doing anything: no code is generated, sent or checked, and no session can be created through it.</summary>
+    public bool OtpEnabled { get; }
+    public void RequireOtp() { if (!OtpEnabled) throw new ApiException(404, "This option is not available.", "OTP_DISABLED"); }
     public string Mode => _app.Mode;
 
     private List<DevIdentity> DevIdentities()
@@ -113,6 +119,7 @@ public sealed class AuthService
     /* ---------------- CAPTCHA ---------------- */
     public object NewCaptcha()
     {
+        RequireOtp();   // the CAPTCHA only guards the participant code request
         var a = RandomNumberGenerator.GetInt32(2, 10); var b = RandomNumberGenerator.GetInt32(1, 10);
         var id = Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
         foreach (var old in _captchas.Where(x => x.Value.Expires < DateTime.UtcNow).Select(x => x.Key).ToList()) _captchas.TryRemove(old, out _);
@@ -172,6 +179,7 @@ public sealed class AuthService
     /* ---------------- employees: one-time code ---------------- */
     public async Task<object> RequestEmployeeOtpAsync(string portal, string epf, string contact)
     {
+        RequireOtp();
         if (!_devSignIn) throw new ApiException(503, "Sign-in codes need the e-mail / SMS service, which is not connected yet.");
         RateLimit("otp:" + Norm(epf));
         var c = contact.Trim().ToLowerInvariant();
@@ -184,6 +192,7 @@ public sealed class AuthService
 
     public async Task<string> VerifyAsync(string portal, string challengeId, string code)
     {
+        RequireOtp();
         var subject = Verify(portal, challengeId, code);
         if (portal != "participant" && await PrincipalAsync(portal, subject, "check") == null) throw new ApiException(403, "This account cannot use this portal.");
         return subject;
@@ -192,6 +201,7 @@ public sealed class AuthService
     /* ---------------- open competition participants ---------------- */
     public object RequestParticipantOtp(string captchaId, string captchaAnswer, string contact)
     {
+        RequireOtp();
         CheckCaptcha(captchaId, captchaAnswer);
         var c = contact.Trim().ToLowerInvariant();
         var phone = Phone(c);
@@ -204,6 +214,7 @@ public sealed class AuthService
 
     private object Issue(string portal, string subject, string channel, string masked)
     {
+        RequireOtp();
         var code = string.Concat(Enumerable.Range(0, _opt.OtpLength).Select(_ => RandomNumberGenerator.GetInt32(0, 10)));
         var id = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         foreach (var old in _challenges.Where(x => x.Value.Expires < DateTime.UtcNow).Select(x => x.Key).ToList()) _challenges.TryRemove(old, out _);

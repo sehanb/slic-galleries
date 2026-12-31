@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import MasonryGallery from '../components/MasonryGallery.jsx';
+import MasonryGallery, { GallerySkeleton } from '../components/MasonryGallery.jsx';
 import { fmt, newSeed } from '../utils/format.js';
 import { ClearAll, FilterBar, SORTS, SortPanel } from './Filters.jsx';
 import { Empty, Footer, Header, PageHero } from './Layout.jsx';
 import { BranchPanel, DeptPanel, photoLoader, useCounts, usePhotoMasterData } from './photoFilters.jsx';
 import { THEMES } from './theme.js';
+import { eventHeading } from './data.js';
 import Icon from '../components/Icon.jsx';
 import { useIsMobile } from '../hooks/useMedia.js';
 import Sheet from './Sheet.jsx';
@@ -17,7 +18,8 @@ export default function EventGalleryPage() {
   const e = M?.events.find(x => x.slug === slug || x.key === slug);
   return M ? e ? <Gallery key={e.key} e={e} M={M} />
     : <><Header active="Events" /><main className="wrap" style={{ padding: '60px 0' }}><Empty icon={null} title="Event not found" text="This gallery is not published." /></main><Footer /></>
-    : <><Header active="Events" /><main className="wrap" style={{ minHeight: '60vh' }} /><Footer /></>;
+    : <><Header active="Events" /><section className="page-hero hero-sk" aria-busy="true"><span className="ig-skel" /><span className="ig-skel" /><span className="ig-skel" /></section>
+      <main className="wrap wide overlap eg-main"><GallerySkeleton /></main><Footer /></>;
 }
 
 function Gallery({ e, M }) {
@@ -26,7 +28,7 @@ function Gallery({ e, M }) {
   const [active, setActive] = useState(null);
   const [total, setTotal] = useState(null);
   const mobile = useIsMobile(), [sheet, setSheet] = useState(false);
-  const A = e.album, th = A || THEMES.navy, words = e.name.split(' ');
+  const A = e.album, th = A || THEMES.navy;
   const tabs = [['all', 'All photographs'], ...(e.hasFeatured ? [['featured', 'Featured']] : []), ...e.photoCategories.map(c => ['cat:' + c, c])];
   const meta = [e.dateLabel || (e.date ? e.date.charAt(0) + e.date.slice(1).toLowerCase() : e.year), e.venue, e.photoCount ? `${fmt(e.photoCount)} photographs` : ''].filter(Boolean);
   const q = { event: e.key, branch: F.branch, department: F.dept, featured: F.tab === 'featured' || undefined, categoryName: F.tab.startsWith('cat:') ? F.tab.slice(4) : '' };
@@ -51,8 +53,7 @@ function Gallery({ e, M }) {
 
   return <>
     <Header active="Events" />
-    <PageHero back={['/events', 'All events']} eyebrow={A ? A.eyebrow : 'Event gallery'} pre={A ? A.pre : ''} hi={A ? A.hi : words[0]}
-      post={A ? A.post : (words.length > 1 ? ' ' + words.slice(1).join(' ') : '')} sub={e.slogan || ''} meta={meta}
+    <PageHero back={['/events', 'All events']} {...(h => ({ docTitle: true, banner: h.banner, hideText: h.hideText, eyebrow: h.eyebrow, pre: h.pre, hi: h.hi, post: h.post, sub: h.slogan }))(eventHeading(e))} meta={meta}
       bg={th.bg} eye={th.eye} title={th.title} hiC={th.hiC} subC={th.sub} />
     <main className="wrap wide overlap eg-main" style={{ paddingBottom: 40 }}>
       {!sheet && bar}
@@ -62,7 +63,7 @@ function Gallery({ e, M }) {
           onClick={() => setSheet(true)}><Icon name="filter" className="" /><span>Filter</span><i className="m-dot" aria-hidden="true" /></button>}</div>
       {mobile && chips.length > 0 && <div className="m-summary m-gsum"><div className="m-chips">{chips.map(c => <span key={c.key} className="m-tag">{c.value}
         <button aria-label={'Remove ' + c.value} onClick={() => set({ [c.key]: '' })}><Icon name="x" className="" /></button></span>)}</div></div>}
-      <div id="eg"><MasonryGallery load={load} reloadKey={load} title={A ? A.pre + A.hi + A.post : e.name} onTotal={onTotal}
+      <div id="eg"><MasonryGallery load={load} reloadKey={load} title={e.name} onTotal={onTotal}
         empty={<div className="gf-empty"><h3>No photographs here yet</h3><p>{F.branch || F.dept || F.tab !== 'all' ? 'Try another branch, department or tab.' : 'Photographs for this event will appear once they are published.'}</p></div>} /></div>
     </main>
     <Footer />
