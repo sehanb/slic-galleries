@@ -31,6 +31,9 @@ images/art_competition_2026/
 !images/*/.gitkeep
 !images/website-sliders/*/
 !images/website-sliders/*/.gitkeep
+/images/events/.gitkeep
+/images/internal-competitions/.gitkeep
+/images/open-competitions/.gitkeep
 **/thumbs/
 *.tmp
 # Runtime business data, database backups and exports
@@ -42,6 +45,7 @@ tests/fixtures/images/
 *-backup-*/
 database/backups/
 database/exports/
+database/reports/
 # Logs
 logs/
 *.log
